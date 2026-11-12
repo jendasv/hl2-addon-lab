@@ -226,4 +226,46 @@
   <data name="error.model.import" xml:space="preserve">
     <value>Soubor není model z katalogu: {0}</value>
   </data>
+  <data name="cli.prompt.description" xml:space="preserve">
+    <value>Prompty: upřesnění přes Claude Code CLI a použití</value>
+  </data>
+  <data name="cli.prompt.material" xml:space="preserve">
+    <value>Materiál vrstvy, např. wood/woodfloor007a</value>
+  </data>
+  <data name="cli.prompt.refine.description" xml:space="preserve">
+    <value>Upřesní prompt vrstvy přes Clauda (jen návrh, prompt.txt se nemění)</value>
+  </data>
+  <data name="cli.prompt.show.description" xml:space="preserve">
+    <value>Zobrazí uložený návrh</value>
+  </data>
+  <data name="cli.prompt.apply.description" xml:space="preserve">
+    <value>Použije návrh v prompt.txt (jen když se blok mezitím neměnil)</value>
+  </data>
+  <data name="cli.prompt.refine.running" xml:space="preserve">
+    <value>Upřesňuji {0} přes Clauda ({1}) – obvykle minuta až dvě…</value>
+  </data>
+  <data name="cli.prompt.refine.done" xml:space="preserve">
+    <value>Návrh uložen: {0} – použij příkazem: al prompt apply {1}</value>
+  </data>
+  <data name="cli.prompt.note" xml:space="preserve">
+    <value>Poznámka: {0}</value>
+  </data>
+  <data name="cli.prompt.apply.applied" xml:space="preserve">
+    <value>Použito: {0}</value>
+  </data>
+  <data name="cli.prompt.apply.conflict" xml:space="preserve">
+    <value>Blok PROMPT vrstvy {0} se po vzniku návrhu změnil – nic jsem nezměnil. Upřesni znovu nebo přenes ručně z {1}</value>
+  </data>
+  <data name="cli.prompt.apply.noProposal" xml:space="preserve">
+    <value>Pro {0} není návrh – nejdřív spusť: al prompt refine {0}</value>
+  </data>
+  <data name="cli.prompt.apply.noLayer" xml:space="preserve">
+    <value>Vrstva {0} v prompt.txt není</value>
+  </data>
+  <data name="error.task.notFound" xml:space="preserve">
+    <value>Pro materiál {0} není úkol v {1}</value>
+  </data>
+  <data name="error.prompt.refine" xml:space="preserve">
+    <value>Upřesnění selhalo: {0}</value>
+  </data>
 </root>

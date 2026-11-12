@@ -1,6 +1,8 @@
+using AddonLab.Ai.Claude;
 using AddonLab.Ai.Models;
 using AddonLab.Ai.Upscaling;
 using AddonLab.Core.Preservation;
+using AddonLab.Core.Prompts;
 using AddonLab.Core.Surface;
 using AddonLab.Host.Localization;
 using AddonLab.Host.Settings;
@@ -13,6 +15,13 @@ public sealed class AiContext(AppSettings settings, Preserve preserve, HttpClien
     public ModelStore Models { get; } = new(Path.Combine(settings.Paths.AddonlabRoot, "out", "app_models"), preserve, http);
 
     public AiSettings Settings => settings.Ai;
+
+    /// <summary>Guidelines for surfaces (<c>lessons\surfaces.md</c>) – read by Claude, always the current version.</summary>
+    public string Guidelines => Path.Combine(settings.Paths.AddonlabRoot, "lessons", "surfaces.md");
+
+    /// <summary>Prompt refinement through the Claude Code CLI from the settings (decision 12 Nov).</summary>
+    public PromptRefinement CreateRefinement(PreservingWriter writer, TimeProvider time) =>
+        new(new ClaudeCliRefiner(settings.Ai.ClaudeCli, settings.Ai.ClaudeModel), writer, time);
 
     /// <summary>
     /// Upscaler created on first use (loading the session takes seconds); a missing or corrupt model fails with a

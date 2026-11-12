@@ -226,4 +226,46 @@
   <data name="error.model.import" xml:space="preserve">
     <value>The file is not the catalog model: {0}</value>
   </data>
+  <data name="cli.prompt.description" xml:space="preserve">
+    <value>Prompts: refine through the Claude Code CLI and apply</value>
+  </data>
+  <data name="cli.prompt.material" xml:space="preserve">
+    <value>Layer material, e.g. wood/woodfloor007a</value>
+  </data>
+  <data name="cli.prompt.refine.description" xml:space="preserve">
+    <value>Refine the layer prompt with Claude (proposal only, prompt.txt is not changed)</value>
+  </data>
+  <data name="cli.prompt.show.description" xml:space="preserve">
+    <value>Show the stored proposal</value>
+  </data>
+  <data name="cli.prompt.apply.description" xml:space="preserve">
+    <value>Apply the proposal to prompt.txt (only if the block was not edited since)</value>
+  </data>
+  <data name="cli.prompt.refine.running" xml:space="preserve">
+    <value>Refining {0} with Claude ({1}) – usually a minute or two…</value>
+  </data>
+  <data name="cli.prompt.refine.done" xml:space="preserve">
+    <value>Proposal saved: {0} – apply with: al prompt apply {1}</value>
+  </data>
+  <data name="cli.prompt.note" xml:space="preserve">
+    <value>Note: {0}</value>
+  </data>
+  <data name="cli.prompt.apply.applied" xml:space="preserve">
+    <value>Applied: {0}</value>
+  </data>
+  <data name="cli.prompt.apply.conflict" xml:space="preserve">
+    <value>The PROMPT block of {0} was edited after the proposal was made – nothing changed. Refine again or copy it by hand from {1}</value>
+  </data>
+  <data name="cli.prompt.apply.noProposal" xml:space="preserve">
+    <value>No proposal for {0} – run first: al prompt refine {0}</value>
+  </data>
+  <data name="cli.prompt.apply.noLayer" xml:space="preserve">
+    <value>Layer {0} not found in prompt.txt</value>
+  </data>
+  <data name="error.task.notFound" xml:space="preserve">
+    <value>No task for material {0} in {1}</value>
+  </data>
+  <data name="error.prompt.refine" xml:space="preserve">
+    <value>Refinement failed: {0}</value>
+  </data>
 </root>

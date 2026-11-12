@@ -67,7 +67,7 @@ public static class Program
             return 0;
         });
 
-        var root = new RootCommand(T("cli.description")) { langOption, settingsCommand, TaskCommands.Build(services, language), SurfaceCommands.Build(services, language) };
+        var root = new RootCommand(T("cli.description")) { langOption, settingsCommand, TaskCommands.Build(services, language), SurfaceCommands.Build(services, language), PromptCommands.Build(services, language) };
         foreach (var c in ModelCommands.Build(services, language))
         {
             root.Subcommands.Add(c);
