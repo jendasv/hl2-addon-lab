@@ -85,6 +85,7 @@ Změna ADR = nový záznam s datem (starý se neruší, jen označí „nahrazen
 | ADR-10 (12. 11., upřesnění) | Aplikace jen pro povrchy. **Pipeline nasazení zůstává v Pythonu** (`tools\check_all`, `mask_audit`, `make_fixes`/`scale_fix_update`, `vpk_build`) a aplikace ji volá jako proces (Python z LibreOffice) | `0_fixes` generuje `make_fixes` vždy celé a sdílí ho s workflow zbraní/modelů v Claude CLI – druhý generátor by se s ním přetahoval; uživatel: „zbraně, modely a jiné implementace zatím nechány, jak jsou“ |
 | ADR-12 (12. 11.) | **Dvě oddělené funkce místo jednoho hlídače**: (a) **hlídač F7** běží na pozadí aplikace a spouští/zastavuje se v ní (jen čte `console.log` a zakládá úkoly); (b) **instalace povrchu** (zpracování obrázku + nasazení) se spouští **tlačítkem**, ne automaticky po uložení obrázku do `surfaces\` | uživatel: hlídač F7 má být součástí aplikace, instalace povrchu „se bude dělat na spuštění tlačítkem“ |
 | ADR-13 (12. 11.) | **Zámek nasazení `C:\addonlab\out\deploy.lock`** brání dalšímu nasazení, dokud jedno běží – platí pro aplikaci i pro Claude CLI (sdílený `vpk_build.py` zámek respektuje; úprava sdíleného nástroje schválena) | uživatel: „přidat zámek, který bude bránit dalšímu nasazení“ |
+| ADR-14 (12. 11.) | **Vícejazyčné UI**: přepínání jazyka v aplikaci (Nastavení + lišta), **výchozí angličtina**, čeština vyvíjená souběžně od F1 (každý nový text hned v `en` i `cs`). UI: `vue-i18n` (`ui\src\locales\en.json`, `cs.json`) + locale Naive UI; .NET (CLI, chyby, notifikace): `.resx` (`Strings.resx` = en, `Strings.cs.resx`). Core vrací kódy chyb/událostí s parametry, text vzniká až na okraji (UI/CLI). Další jazyk = nový soubor bez změny kódu. **Nepřekládá se**: obsah promptů pro generátor (šablona zůstává česká, ladění receptů), datové formáty (`stav`, `role`, prompt.txt, VMT) a legacy řádky `POVRCH:` v `out\povrch_watch.log` (parita). Test: oba jazyky mají stejné klíče (vitest + xUnit), žádný natvrdo psaný text v komponentách (ESLint `@intlify/vue-i18n/no-raw-text`) | uživatel: „možnost přepínat do jiných jazyků, default angličtina, rovnou vývoj i s českou mutací“ |
 | ADR-11 (12. 11.) | **AI upscale je součást aplikace** včetně správy modelu: aplikace sama nabídne stažení modelu (ESRGAN, ONNX) v Nastavení / při prvním použití, ukáže zdroj, licenci a velikost a stáhne až po potvrzení v UI | uživatel: „chci aby ta možnost byla součástí aplikace“ |
 
 ---
@@ -285,7 +286,7 @@ Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
    - indikátor hry a **indikátor zámku nasazení** (kdo nasazuje, od kdy);
    - nové obrázky připravené k instalaci s tlačítky „Instalovat“ / „Instalovat vybrané“;
    - fronta „čeká na zavření hry“ a tlačítko „Nasadit teď“.
-5. **Nastavení**: cesty (hra, workshop, custom_src), API klíče, model Claude, GPU a upscaler, jazyk (cs).
+5. **Nastavení**: cesty (hra, workshop, custom_src), API klíče, model Claude, GPU a upscaler, **jazyk UI (en výchozí / cs, ADR-14)** – přepnutí bez restartu; CLI bere jazyk z nastavení nebo `--lang=en|cs`.
 
 ---
 
@@ -341,7 +342,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | fáze | obsah | DoD |
 |---|---|---|
 | **F0 – specifikace a korpus** | `app\docs\spec\` (formáty, parser logu, BSP, recepty, prompt šablony, pipeline own_surface, rozhraní volání Python pipeline nasazení); parametr výstupního kořene v `legacy\povrch.py` (a pro korpus i v kopii own_surface); vygenerovaný korpus `app\parity\` | spec pokrývá všechny moduly z §4; korpus vznikne jedním příkazem a je reprodukovatelný (2× stejný výsledek) |
-| **F1 – kostra řešení** | sln a projekty §4 v `app\src\` (git a adresáře založeny 12. 11.), DI, nastavení, Preserve, EventBus, `al --version`, WPF okno s WebView2 a prázdnou Vue appkou, `build.cmd` | `dotnet build` a `dotnet test` zelené; GUI se otevře; Preserve má testy |
+| **F1 – kostra řešení** | sln a projekty §4 v `app\src\` (git a adresáře založeny 12. 11.), DI, nastavení, Preserve, EventBus, `al --version`, WPF okno s WebView2 a prázdnou Vue appkou, `build.cmd`; **lokalizace (ADR-14)**: vue-i18n + resx en/cs, přepínač jazyka, test shody klíčů; analyzátory (Nullable, warnings as errors, `latest-recommended`) | `dotnet build` a `dotnet test` zelené; GUI se otevře v angličtině a přepne do češtiny; Preserve má testy |
 | **F2 – hra a data** | GameFs (+ VPK), Vtf/Png dekód, ConsoleLogParser, Bsp (paprsek, kužel, překryvy), TaskFile, PromptFile (bloky, hash) | parita na korpusu: vzorky z logů, zásahy paprsku, překryvy, rozbory; round-trip prompt.txt bajtově |
 | **F3 – úkoly a prompty** | Analysis, recipe, šablony promptu, make_task (složky, PNG, JSON, prompt.txt append), `al task …` | založení úkolu z korpusových vzorků = bajtově stejné soubory jako Python |
 | **F4 – zpracování obrazu** | port pbrtool → Imaging, TilePrep, OwnSurface (bez upscale), `al surface build` | VTF, VMT a náhledy bajtově jako orákulum na všech obrázcích korpusu |
@@ -351,6 +352,20 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **12. 11. 2026 – F0 (specifikace a korpus)**:
+  - spec 14 souborů v `docs\spec\` (index `README.md`) – pokrývá všechny moduly §4 vč. pastí orákula a záměrných
+    odchylek (každá označená „odchylka“ s důvodem);
+  - generátor korpusu `legacy\korpus\make_corpus.py` → `app\parity\korpus\` (log, bsp 4 mapy, analýza 65 materiálů,
+    make_task 11 volání, 38 VTF + PNG + tile_prep, own_surface 27 receptů). **Rozhodnutí:** místo parametru výstupního
+    kořene v `povrch.py`/kopii own_surface je korpus obal s přesměrováním globálních cest a zmrazeným časem – orákulum
+    ani sdílené nástroje se nemění (`parity.md` §1);
+  - ověření reprodukovatelnosti: běží (`make_corpus.py --overit`);
+  - rozhodnuto: vícejazyčné UI, výchozí angličtina, čeština souběžně (ADR-14, ot. 6);
+  - **k odsouhlasení uživatelem** (spec): PNG parita pixely místo bajtů (zlib vs. zlib-ng, `imaging.md` §5);
+    odchylky `tasks.md` §3–4 (chybné nasazení = stav CHYBA, kolize stemu = nezaložit), `deploy.md` §1 (scale_fix_update
+    podle `full_scale`), §2 bod 5 (STOP při chybějící textuře nasazovaného VMT), §3 (`pid_start` v zámku, smazání
+    vlastního zámku), `watcher.md` §2 (obrázek do `obrazky` až po úspěchu).
+  **Další krok: F1** (kostra řešení) po odsouhlasení odchylek.
 - **12. 11. 2026** – projekt přepnut na aplikaci. Hotovo:
   - popis featury (`docs/obnova_povrchu.md`);
   - nový `CLAUDE.md`;
@@ -380,7 +395,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 4. **Claude API**: který model na upřesnění promptu, měsíční limit, a jestli se upřesnění má spouštět automaticky
    u každého nového úkolu.
 5. **OpenAI Images API** v2: ano/ne, rozpočet, kolik variant na vrstvu.
-6. **Jazyk UI**: jen čeština (navrženo), nebo připravit i angličtinu?
+6. ~~Jazyk UI~~ → **rozhodnuto 12. 11.: přepínatelné jazyky, výchozí angličtina, čeština souběžně** (ADR-14).
 7. **Mazání odvozené cache** (`out\app_cache\`, náhledy): smí aplikace cache mazat (výjimka z „nic nemazat“), nebo
    i ji přesouvat do `removed\`? Návrh: cache mazat smí, protože ji jde kdykoli vygenerovat znovu.
 8. **Hodnocení nových addonů do rezervy** (`rezerva.py add`) – v2, nebo už v1?

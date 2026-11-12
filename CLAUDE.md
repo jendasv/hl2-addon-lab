@@ -21,6 +21,10 @@ pipeline nasazení – ta zůstává v Pythonu a aplikace ji volá (PLAN ADR-10)
 - `AddonLab.Core` (logika, bez UI), `AddonLab.Imaging` (převzatý pbrtool), `AddonLab.Ai` (ONNX DirectML, Claude, OpenAI),
   `AddonLab.Host` (DI, zámek, pipe), `AddonLab.App` (WPF + WebView2), `AddonLab.Cli` (System.CommandLine)
 - UI: Vue 3 + TypeScript + Vite + Pinia + Naive UI v `ui/`, komunikace přes WebView2 `postMessage` (kontrakt v `AddonLab.Host/Contract`)
+- Lokalizace (ADR-14): `vue-i18n` (`ui/src/locales/en.json` výchozí, `cs.json`), .NET `.resx` (`Strings.resx` = en, `Strings.cs.resx`).
+  **Každý nový text v UI/CLI hned v obou jazycích** – žádný natvrdo psaný text v komponentách ani v CLI výpisech.
+  Core vrací kódy + parametry, překládá okraj (UI/CLI). Nepřekládá se obsah promptů, datové formáty (`stav`, prompt.txt,
+  VMT) ani legacy řádky `POVRCH:` (parita). Kód, identifikátory a komentáře v kódu anglicky; dokumentace (PLAN, spec, lessons) česky.
 - Testy: xUnit (+ FluentAssertions, Verify), paritní testy proti Python orákulu, vitest pro UI
 
 ## Tvrdá pravidla projektu
