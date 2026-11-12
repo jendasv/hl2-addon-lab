@@ -352,6 +352,23 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **12. 11. 2026 – F2 (hra a data) – hotovo**:
+  - `Py`: `PyFormat` (repr, round, %f, %g – přesně přes BigInteger), `PyJson` (json.dumps nad JsonNode, int/float podle
+    zdrojového tokenu), `PyText` (splitlines, zápis v textovém režimu); vektory z orákula `legacy\korpus\make_pyformat_vectors.py`;
+  - `Imaging`: VTF hlavička, mip offsety, dekód DXT1/3/5 a nekomprimovaných formátů, alfa, PNG čtení/zápis – parita na 38 VTF a
+    PNG ze `surfaces\`;
+  - `GameFs`: VPK v1/v2, zdroje, pořadí search paths (`custom_src` + base), `decode_text`; otisk vstupů korpusu
+    (`CorpusFingerprint`) – paritní testy čtoucí hru se přeskočí, když se `custom_src` nebo VPK hry od korpusu změnily;
+  - `Watch`: `ConsoleLogParser` (samples_from, base_material, pick_map), `LogPass` (logová část `step`, scénáře A/B/C);
+  - `Bsp`: plochy, paprsek, kužel, překryvy – **celé soubory korpusu textově shodné** (4 mapy + vzorky F7 ze všech logů);
+  - `Tasks`: `TaskFile` (bajtový round-trip `ukol_*.json`, neznámé klíče, `prompt_hash`, stavy vč. odchylky
+    `CHYBA nasazeni`), `PromptFile` (bloky, hashe, náhrada jen neupraveného bloku, připojení = výsledek orákula),
+    `PreservingWriter` (přepis jen přes Preserve, beze změny obsahu se nezapisuje);
+  - 164 testů zelených, `build.cmd` OK. Round-trip ověřen i na živých `app\data\povrchy` (vč. souboru ručně upraveného
+    Claudem bez patičky).
+  - **Posun z DoD**: parita „rozborů“ (`analyza\`) patří k modulu Analysis → F3 (je v obsahu F3); ověření FSW na
+    `console.log` (§6.1) potřebuje běžící hru → F6.
+  **Další krok: F3** (Analysis, recipe, šablony promptu, make_task, `al task …`).
 - **12. 11. 2026 – F1 (kostra řešení) – hotovo**:
   - `AddonLab.slnx` + projekty §4 (`Core` net10.0, ostatní net10.0-windows), `Directory.Build.props` (Nullable,
     TreatWarningsAsErrors, `latest-recommended`, CA1305/1307/1309/1310/1311 jako chyby), `.editorconfig`, `global.json`
@@ -366,7 +383,6 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     přepnutí klikem v GUI ověří uživatel;
   - knihovny: FluentAssertions 8 je zdarma jen pro nekomerční použití (Xceed) – pro tento projekt OK; při změně
     licence projektu nahradit (Shouldly / AwesomeAssertions).
-  **Další krok: F2** (hra a data – GameFs, Vtf/Png, ConsoleLogParser, Bsp, TaskFile, PromptFile).
 - **12. 11. 2026 – F0 (specifikace a korpus)**:
   - spec 14 souborů v `docs\spec\` (index `README.md`) – pokrývá všechny moduly §4 vč. pastí orákula a záměrných
     odchylek (každá označená „odchylka“ s důvodem);
