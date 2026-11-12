@@ -1,0 +1,54 @@
+# AI – upscaler, model store, prompt refinement (F5)
+
+Module `AddonLab.Ai` (+ `Core.Prompts.PromptRefinement`, `Imaging.Ssim`, `Host.AiContext`). No Python model apart from
+the Upscayl call ([own-surface.md](own-surface.md) §5). Decisions of 12 Nov 2026 (PLAN §16 q. 3, 4).
+
+## 1. Model store (`Ai.Models`, ADR-11)
+- Catalog `Models\models.json` (embedded): `id, name, author, file, size, sha256, license, licenseUrl, page, urls[], scale`.
+  Default upscaler `ultrasharp-v2` = **4x-UltraSharpV2 (DAT2), Kim2091, CC BY-NC-SA 4.0** (non-commercial),
+  `4x-UltraSharpV2_fp32_op17.onnx`, 51 800 517 B, SHA-256 `6c0201e3…bf0a5` – size and hash taken from OpenModelDB
+  (`OpenModelDB/open-model-database`, GitHub), i.e. independent of the download host.
+- Folder `C:\addonlab\out\app_models\`. State: `Missing | Ready | Corrupt` (size, then SHA-256).
+- Download only on an explicit request (UI button / `al model download [id] --yes`; without `--yes` it prints source,
+  licence and size and exits with code 3). URLs are tried in order (mirrors); the data go to `<file>.part` with an
+  incremental SHA-256; only a matching file is moved into place. A corrupt existing file is moved away via Preserve.
+- `al model import <file> [--id]`: a file downloaded by hand (blocked host) – size + SHA-256 checked, copied.
+- **Network trap [verified 12 Nov]:** `huggingface.co` is unreachable from this PC (TLS connection reset), `hf-mirror.com`
+  redirects back to it (308). The model has to be downloaded in a browser / another network and imported.
+
+## 2. Upscaler (`Ai.Upscaling.OnnxUpscaler`, ADR-5)
+- ONNX Runtime 1.24 + DirectML (`Microsoft.ML.OnnxRuntime.DirectML`), GPU adapter 0; on failure (or `ai.gpu = false`) CPU.
+  DirectML needs `EnableMemoryPattern = false`, sequential execution.
+- Input = first model input, NCHW float RGB 0..1; output ×scale. Tiles of 192 px with 16 px context (clamped to the
+  image), padded by mirror reflection to a multiple of 32; only the tile centre is written. Output byte = `round(v·255)`
+  clamped.
+- 4× model with output scale 2 → 2×2 area average (integer, half up) – the same as Upscayl `-s 2`.
+- `IUpscaler` for OwnSurface: `AiContext.CreateUpscaler` opens the session lazily on the first upscale; a missing model
+  fails with a localized message pointing to `al model download`. `al upscale <in> <out>` for manual tests.
+- **Parity**: metric, not bytes – `Imaging.Ssim` (luma BT.601, Gaussian 11×11 σ 1.5, K1 0.01, K2 0.03, valid interior)
+  against the corpus `up2.png` (Upscayl, **UltraSharp V1**); test `UpscalerParityTests` (cases with an upscale and
+  without tile_prep), threshold 0.98. With V2 the threshold is informative – V2 deliberately looks different (PLAN F5).
+
+## 3. Prompt refinement (`Core.Prompts.PromptRefinement`, `Ai.Claude.ClaudeCliRefiner`, PLAN §7.4)
+**Deviation from PLAN §7.4 (user decision 12 Nov):** not the Claude API but the user's **Claude Code CLI** (subscription,
+no API key, no extra cost). Manual trigger only (button / `al prompt refine <material>`). Model from the settings
+(`ai.claudeModel`, default `opus`), executable `ai.claudeCli` (default `claude`).
+
+- Request: task layer (`ukol_<stem>.json` + `prompt.txt` layer by material), current PROMPT text (without the header
+  line) and negative, `rozbor` as JSON, images that exist (`screen.jpg`, `hl2_<stem>.png`, `hra_<stem>.png`), guidelines
+  `C:\addonlab\lessons\surfaces.md` (read by Claude – always the current file, instead of an embedded system prompt).
+- Call: `claude -p --model <m> --output-format json --json-schema <schema> --allowedTools Read --add-dir <task folder>
+  [--add-dir <lessons>]`, request text (resource `Claude\refine_instructions.txt`, Czech – it is prompt content) on
+  stdin (UTF-8), working directory `%TEMP%\addonlab_claude` (outside `C:\addonlab` → no project CLAUDE.md is loaded),
+  timeout 10 min. Schema `{prompt, negativ, poznamka}` (strings, all required).
+- Result: `structured_output` of the JSON result; `is_error` or missing structured output → error with the result tail.
+- Executable: full `.exe` path, or PATH with `.exe`; an npm `.cmd` shim → the `"%dp0%\…\claude.exe"` it calls
+  (`Process` cannot start `.cmd` without a shell and JSON arguments would not survive `cmd.exe`).
+- **Proposal** `navrh_<stem>.json` next to the task (new file; UTF-8 without BOM, CRLF, indent 1):
+  `material, model, datum, zaklad_hash` (hash of the PROMPT sub-block the refiner saw), `prompt, negativ, poznamka,
+  obrazky, blok` (+ `pouzito` after applying). prompt.txt is not touched.
+- **Block**: `PROMPT (upřesněno Claudem dd. mm. podle <images>)`, empty line, paragraphs (split on empty lines, inner
+  newlines → space) separated by an empty line, empty line, `Negativně: <negative on one line>`; CRLF.
+- **Apply** (`al prompt apply <material>` = the user's confirmation): `PromptFile.TryReplacePrompt` with `zaklad_hash` –
+  already equal to the proposal → `AlreadyApplied`; replaced only when the block is still what the refiner saw; otherwise `Conflict`, nothing written (PLAN §7.3: manual
+  edits are never overwritten). prompt.txt and the task are written through PreservingWriter; `prompt_hash` updated.

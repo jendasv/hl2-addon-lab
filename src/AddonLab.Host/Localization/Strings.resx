@@ -268,4 +268,7 @@
   <data name="error.prompt.refine" xml:space="preserve">
     <value>Refinement failed: {0}</value>
   </data>
+  <data name="cli.prompt.apply.already" xml:space="preserve">
+    <value>Already applied: {0}</value>
+  </data>
 </root>

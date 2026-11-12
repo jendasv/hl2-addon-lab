@@ -77,3 +77,16 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   skript ve scratchpadu s `chr(92)`.
 - **Rozbitá diakritika ve výpisu z Python `print` v nástroji Bash není chyba `al` (12. 11.) [ověřeno]**: `al` píše UTF-8
   (ověřeno bajty), zkomolí to až výpis přes konzoli. Kontrolovat bajty (`od -c`, `repr`), ne zobrazení.
+- **huggingface.co je z tohoto PC blokovaný (12. 11.) [ověřeno]**: curl, PowerShell i .NET HttpClient – reset spojení
+  při TLS; `hf-mirror.com` vrací 308 zpět na huggingface.co; GitHub a NuGet fungují. Velikost a SHA-256 modelů brát
+  z OpenModelDB (`raw.githubusercontent.com/OpenModelDB/open-model-database/main/data/models/<id>.json`), soubor
+  stáhnout jinudy a `al model import`.
+- **`claude -p --json-schema` vrací odpověď v `structured_output` (12. 11.) [ověřeno, Claude Code 2.1]**: výstup
+  `--output-format json` je jeden objekt (`is_error`, `result`, `structured_output`, `total_cost_usd`…). Spouštět
+  mimo `C:\addonlab` (jinak se načtou CLAUDE.md projektu); `claude` z npm je `.cmd` shim → .NET `Process` ho bez
+  shellu nespustí, cesta k `claude.exe` je uvnitř shimu (`%dp0%\node_modules\@anthropic-ai\claude-code\bin\claude.exe`).
+- **Upřesnění Opusem trvá 30–40 s na vrstvu (12. 11.) [ověřeno na 3 vrstvách]**: Claude si sám přečte screen, hl2_,
+  hra_ a `lessons\surfaces.md` (nástroj Read, `--add-dir`) a recepty z lessons opravdu použije (měřítko překryvu 2×2,
+  spára na okraji kvůli `--crop=auto`).
+- **Python v Bash heredocu dál láme zpětná lomítka (12. 11.) [ověřeno – 5. výskyt]**: `"\n"` v řetězci uvnitř
+  heredocu skončil jako skutečný konec řádku → SyntaxError. Skripty jen přes Write, znaky přes `chr()`.

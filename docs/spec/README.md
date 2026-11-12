@@ -25,12 +25,12 @@ must stay byte-identical – they are not translated.
 | [reserve.md](reserve.md) | `Core.Reserve` | `rezerva()` in povrch.py, `rezerva.py`, `install_rezerva.py` |
 | [watcher.md](watcher.md) | `Core.Watch.F7Watcher`, `ImageDetector`, `IEventBus` | `step`, `main`, `process_image`, `POVRCH:` events |
 | [deploy.md](deploy.md) | `Core.Deploy.PythonPipeline`, deploy lock | `deploy`, `check_all`, `mask_audit`, `make_fixes`, `scale_fix_update`, `vpk_build` (not ported – ADR-10) |
+| [ai.md](ai.md) | `Ai.Models`, `Ai.Upscaling`, `Ai.Claude`, `Core.Prompts.PromptRefinement` | Upscayl call only (F5) |
 | [parity.md](parity.md) | `tests\…Parity` | `legacy\korpus\make_corpus.py`, `app\parity\` |
 
 ## Coverage of PLAN §4
 Every row of the §4 table has a spec above. `Core.Deploy.PythonPipeline` is not ported; its spec describes the call
-interface. `Ai.Upscaler` and `Ai.Claude` have no Python model apart from the Upscayl call – their contract is in
-[own-surface.md](own-surface.md) §5 and PLAN §7.4; a detailed spec follows in F5 (model choice – PLAN §16 q. 3).
+interface. `Ai.Upscaler` and `Ai.Claude` have no Python model apart from the Upscayl call – the F5 spec is [ai.md](ai.md).
 
 ## General porting rules (summary of `app\CLAUDE.md`)
 - Invariant culture, ordinal sorting, Python `round` = banker's rounding, `//` and `%` = floor semantics, `int` → `long` for offsets.

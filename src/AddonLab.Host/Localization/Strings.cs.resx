@@ -268,4 +268,7 @@
   <data name="error.prompt.refine" xml:space="preserve">
     <value>Upřesnění selhalo: {0}</value>
   </data>
+  <data name="cli.prompt.apply.already" xml:space="preserve">
+    <value>Už použito: {0}</value>
+  </data>
 </root>

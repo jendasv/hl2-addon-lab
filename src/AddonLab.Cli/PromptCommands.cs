@@ -113,6 +113,9 @@ internal static class PromptCommands
                 case ApplyOutcome.Applied:
                     Console.WriteLine(T("cli.prompt.apply.applied", prompt));
                     return 0;
+                case ApplyOutcome.AlreadyApplied:
+                    Console.WriteLine(T("cli.prompt.apply.already", prompt));
+                    return 0;
                 case ApplyOutcome.Conflict:
                     Console.Error.WriteLine(T("cli.prompt.apply.conflict", mat, PromptRefinement.ProposalPath(folder, stem)));
                     return 1;

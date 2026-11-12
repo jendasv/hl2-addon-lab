@@ -87,6 +87,8 @@ Změna ADR = nový záznam s datem (starý se neruší, jen označí „nahrazen
 | ADR-13 (12. 11.) | **Zámek nasazení `C:\addonlab\out\deploy.lock`** brání dalšímu nasazení, dokud jedno běží – platí pro aplikaci i pro Claude CLI (sdílený `vpk_build.py` zámek respektuje; úprava sdíleného nástroje schválena) | uživatel: „přidat zámek, který bude bránit dalšímu nasazení“ |
 | ADR-14 (12. 11.) | **Vícejazyčné UI**: přepínání jazyka v aplikaci (Nastavení + lišta), **výchozí angličtina**, čeština vyvíjená souběžně od F1 (každý nový text hned v `en` i `cs`). UI: `vue-i18n` (`ui\src\locales\en.json`, `cs.json`) + locale Naive UI; .NET (CLI, chyby, notifikace): `.resx` (`Strings.resx` = en, `Strings.cs.resx`). Core vrací kódy chyb/událostí s parametry, text vzniká až na okraji (UI/CLI). Další jazyk = nový soubor bez změny kódu. **Nepřekládá se**: obsah promptů pro generátor (šablona zůstává česká, ladění receptů), datové formáty (`stav`, `role`, prompt.txt, VMT) a legacy řádky `POVRCH:` v `out\povrch_watch.log` (parita). Test: oba jazyky mají stejné klíče (vitest + xUnit), žádný natvrdo psaný text v komponentách (ESLint `@intlify/vue-i18n/no-raw-text`) | uživatel: „možnost přepínat do jiných jazyků, default angličtina, rovnou vývoj i s českou mutací“ |
 | ADR-11 (12. 11.) | **AI upscale je součást aplikace** včetně správy modelu: aplikace sama nabídne stažení modelu (ESRGAN, ONNX) v Nastavení / při prvním použití, ukáže zdroj, licenci a velikost a stáhne až po potvrzení v UI | uživatel: „chci aby ta možnost byla součástí aplikace“ |
+| ADR-15 (12. 11.) | **Upřesnění promptu přes Claude Code CLI** (`claude -p --json-schema`, předplatné), ne přes placené Claude API; spouští se **ručně** (tlačítko / `al prompt refine`), model v nastavení (`ai.claudeModel`, výchozí Opus) | uživatel: „chci používat Claude cli, nechci za to platit extra“; „Opus 5.5, ale do apky pak dáme možnost nastavení“ |
+| ADR-16 (12. 11.) | **Model upscaleru 4x-UltraSharpV2** (DAT2, Kim2091, CC BY-NC-SA 4.0 – jen nekomerčně), ONNX fp32 opset 17; SHA-256 z OpenModelDB | volba uživatele; V2 vypadá jinak než dnešní Upscayl (V1) → SSIM proti Upscaylu jen informativní, rozhoduje test ve hře |
 
 ---
 
@@ -352,6 +354,24 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **12. 11. 2026 – F5 (AI) – kód hotový, DoD čeká na model a schválení**:
+  - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
+    `C:\addonlab\out\app_models\`, stažení až po potvrzení (`al model download --yes`), zrcadla, kontrola SHA-256, import
+    ručně staženého souboru (`al model import <soubor>`); poškozený soubor jde přes Preserve;
+  - **huggingface.co je z tohoto PC nedostupný** (TLS reset, `hf-mirror.com` přesměruje zpět) → model
+    `4x-UltraSharpV2_fp32_op17.onnx` stáhnout v prohlížeči / jiné síti a `al model import`; do té doby se paritní test
+    upscaleru (SSIM proti `up2.png` Upscaylu, 25 případů) přeskakuje;
+  - **OnnxUpscaler** (ONNX Runtime 1.24 DirectML, záložně CPU; dlaždice 192 + 16 px kontext, 4× → průměr 2×2 = 2×),
+    `Imaging.Ssim`; `al upscale`; `al surface build` bez `--up2` použije upscaler;
+  - **upřesnění promptu přes Claude Code CLI** (ADR-15): `al prompt refine|show|apply <materiál>`; návrh
+    `navrh_<stem>.json`, použití jen při nezměněném bloku (jinak konflikt, nic se nezapíše), `prompt_hash` se aktualizuje;
+    **ostrá zkouška na 3 vrstvách** (woodfloor007a, dirtfloor006a, překryv gravelpath01a) v kopii
+    `C:\addonlab\app\parity\cli_test\povrchy_refine\` – každé 30–40 s přes Opus, výsledky ve `vysledek.txt`;
+    **čeká na schválení uživatelem** (DoD);
+  - nastavení `ai` (upscalerModel, gpu, claudeCli, claudeModel); spec `docs\spec\ai.md`; OpenAI klient odložen (v2, ot. 5);
+  - 260 testů (235 zelených, 25 přeskočeno = SSIM bez modelu), `build.cmd fast` OK.
+  **Další krok:** stáhnout model v prohlížeči + `al model import` → změřit SSIM a vyzkoušet ve hře; schválit 3 návrhy;
+  pak **F6** (nasazení, hlídač F7, instalace tlačítkem).
 - **12. 11. 2026 – F4 (zpracování obrazu) – hotovo**:
   - **pbrtool převzat beze změny algoritmu**: `src\AddonLab.Imaging\Pbr\PbrToolLegacy.cs` generuje
     `legacy\korpus\port_pbrtool.py` z `C:\addonlab\tools\pbrtool\pbrtool.cs` (jen namespace, `Main` → `Execute`,
@@ -368,7 +388,6 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     `C:\addonlab\app\parity\cli_test\lab\` (nastavení `app_settings_own.json`) = shodné s korpusem;
   - náhled `novy_<stem>.png` dělá `process_image` hlídače → F6 (dekodér VTF má pixelovou paritu z F2);
   - 225 testů zelených, `build.cmd fast` OK; paritní testy OwnSurface + pbrtool trvají ~7 min (plné rozlišení 2048).
-  **Další krok: F5** (ONNX upscaler + správce modelů, upřesnění promptu přes Claude) – před stažením modelu se zeptat.
 - **12. 11. 2026 – F3 (úkoly a prompty) – hotovo**:
   - `Analysis`: `MaterialAnalyzer` (analyze – VMT klíče, rozměry, využitá oblast, bezešvost, struktura, alfa), `Recipe`
     (category, ratio, recipe), `PromptTemplate` (prompt_text; tabulky SLOVA/KAT jako resource `prompt_template.cs.json`
@@ -456,10 +475,8 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 1. ~~Umístění repozitáře~~ → **rozhodnuto 12. 11.: vlastní git** (`C:\addonlab\app\`), dnešní git se po F8 opouští (ADR-9).
 2. ~~make_fixes~~ → rozhodnuto 12. 11. „přepsat vše“, týž den **upřesněno: aplikace jen pro povrchy, pipeline nasazení
    zůstává v Pythonu** (ADR-10).
-3. **Model upscaleru** → **rozhodnuto 12. 11.: stahování a správa modelu je součást aplikace** (ADR-11). Zbývá vybrat
-   konkrétní model (licence musí dovolit použití; velikost) – návrh v F5, uživatel potvrdí.
-4. **Claude API**: který model na upřesnění promptu, měsíční limit, a jestli se upřesnění má spouštět automaticky
-   u každého nového úkolu.
+3. ~~Model upscaleru~~ → **rozhodnuto 12. 11.: 4x-UltraSharpV2** (ADR-16), správa modelu v aplikaci (ADR-11).
+4. ~~Claude API~~ → **rozhodnuto 12. 11.: Claude Code CLI místo API, ručně, model nastavitelný (výchozí Opus)** (ADR-15).
 5. **OpenAI Images API** v2: ano/ne, rozpočet, kolik variant na vrstvu.
 6. ~~Jazyk UI~~ → **rozhodnuto 12. 11.: přepínatelné jazyky, výchozí angličtina, čeština souběžně** (ADR-14).
 7. **Mazání odvozené cache** (`out\app_cache\`, náhledy): smí aplikace cache mazat (výjimka z „nic nemazat“), nebo

@@ -37,6 +37,9 @@ public enum ApplyOutcome
     Conflict,
     NoProposal,
     NoLayer,
+
+    /// <summary>The layer already contains exactly the proposed block.</summary>
+    AlreadyApplied,
 }
 
 /// <summary>
@@ -104,6 +107,11 @@ public sealed class PromptRefinement(IPromptRefiner refiner, PreservingWriter wr
         if (prompt.FindLayer(material) is null)
         {
             return ApplyOutcome.NoLayer;
+        }
+
+        if (prompt.FindLayer(material)!.PromptText == (string)proposal["blok"]!)
+        {
+            return ApplyOutcome.AlreadyApplied;
         }
 
         if (!prompt.TryReplacePrompt(material, (string)proposal["zaklad_hash"]!, (string)proposal["blok"]!))

@@ -73,6 +73,7 @@ public sealed class PromptRefinementTests : IDisposable
             "PROMPT (upřesněno Claudem 12. 11. podle screen.jpg, hl2_woodfloor007a.png)\r\n\r\nPrvní odstavec.\r\n\r\nDruhý odstavec.\r\n\r\nNegativně: lesk, stíny\r\n");
 
         r.Apply(_folder, Stem).Should().Be(ApplyOutcome.Applied);
+        r.Apply(_folder, Stem).Should().Be(ApplyOutcome.AlreadyApplied);
 
         var oldFile = PromptFile.Parse(before);
         var newFile = PromptFile.Load(promptPath);
