@@ -129,4 +129,31 @@
   <data name="error.formatUnknown" xml:space="preserve">
     <value>Neznámý formát výstupu „{0}“. Použij text nebo legacy.</value>
   </data>
+  <data name="cli.surface.description" xml:space="preserve">
+    <value>Vlastní povrchy: obrázek na texturu (VTF, VMT) bez nasazení</value>
+  </data>
+  <data name="cli.surface.build.description" xml:space="preserve">
+    <value>Zpracuje obrázek z generátoru na textury povrchu, VMT a paměť receptu</value>
+  </data>
+  <data name="cli.surface.build.image" xml:space="preserve">
+    <value>Vstupní obrázek PNG</value>
+  </data>
+  <data name="cli.surface.build.material" xml:space="preserve">
+    <value>Textura bez materials/, např. concrete/concretewall047c</value>
+  </data>
+  <data name="cli.surface.build.option" xml:space="preserve">
+    <value>Volba receptu klíč=hodnota (např. grid=648,1352/712,1372), lze opakovat</value>
+  </data>
+  <data name="cli.surface.build.up2" xml:space="preserve">
+    <value>Obrázek už zvětšený 2x (než bude vestavěný upscaler, F5)</value>
+  </data>
+  <data name="cli.surface.build.done" xml:space="preserve">
+    <value>Hotovo: {0} – nasazení spustí {1}</value>
+  </data>
+  <data name="error.surface.failed" xml:space="preserve">
+    <value>Zpracování selhalo: {0}</value>
+  </data>
+  <data name="error.surface.option" xml:space="preserve">
+    <value>Volba musí být ve tvaru klíč=hodnota: {0}</value>
+  </data>
 </root>

@@ -4,6 +4,7 @@ using AddonLab.Core.GameFs;
 using AddonLab.Core.Preservation;
 using AddonLab.Core.Prompts;
 using AddonLab.Core.Reserve;
+using AddonLab.Core.Surface;
 using AddonLab.Core.Tasks;
 using AddonLab.Host.Settings;
 
@@ -56,4 +57,8 @@ public sealed class GameContext
 
     public TaskMaker CreateTaskMaker(Preserve preserve, TimeProvider time, IEventBus events) =>
         new(TaskPaths, Game, Base, Maps, Reserve, PromptTemplate.Default, new PreservingWriter(preserve), time, events);
+
+    /// <summary>Own surface in the app layout (work folder in <c>out\app_cache\own</c>, output to custom_src).</summary>
+    public OwnSurface CreateOwnSurface(Preserve preserve, TimeProvider time, IUpscaler? upscaler) =>
+        new(OwnSurfacePaths.App(Paths.AddonlabRoot, Paths.CustomSrc), Base, upscaler, preserve, time);
 }

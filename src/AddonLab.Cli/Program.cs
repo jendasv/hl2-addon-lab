@@ -67,7 +67,7 @@ public static class Program
             return 0;
         });
 
-        return new RootCommand(T("cli.description")) { langOption, settingsCommand, TaskCommands.Build(services, language) };
+        return new RootCommand(T("cli.description")) { langOption, settingsCommand, TaskCommands.Build(services, language), SurfaceCommands.Build(services, language) };
     }
 
     /// <summary>Reads <c>--lang=xx</c> or <c>--lang xx</c> from raw arguments.</summary>

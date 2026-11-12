@@ -129,4 +129,31 @@
   <data name="error.formatUnknown" xml:space="preserve">
     <value>Unknown output format '{0}'. Use text or legacy.</value>
   </data>
+  <data name="cli.surface.description" xml:space="preserve">
+    <value>Own surfaces: image to texture (VTF, VMT) without deploying</value>
+  </data>
+  <data name="cli.surface.build.description" xml:space="preserve">
+    <value>Process a generator image into the surface textures, VMT and recipe memory</value>
+  </data>
+  <data name="cli.surface.build.image" xml:space="preserve">
+    <value>Input PNG image</value>
+  </data>
+  <data name="cli.surface.build.material" xml:space="preserve">
+    <value>Texture without materials/, e.g. concrete/concretewall047c</value>
+  </data>
+  <data name="cli.surface.build.option" xml:space="preserve">
+    <value>Recipe option key=value (e.g. grid=648,1352/712,1372), repeatable</value>
+  </data>
+  <data name="cli.surface.build.up2" xml:space="preserve">
+    <value>Image already upscaled 2x (until the built-in upscaler exists, F5)</value>
+  </data>
+  <data name="cli.surface.build.done" xml:space="preserve">
+    <value>Done: {0} – deploy runs {1}</value>
+  </data>
+  <data name="error.surface.failed" xml:space="preserve">
+    <value>Processing failed: {0}</value>
+  </data>
+  <data name="error.surface.option" xml:space="preserve">
+    <value>Option must be key=value: {0}</value>
+  </data>
 </root>
