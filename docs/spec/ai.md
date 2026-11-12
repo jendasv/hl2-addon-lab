@@ -32,7 +32,7 @@ the Upscayl call ([own-surface.md](own-surface.md) §5). Decisions of 12 Nov 202
 ## 3. Prompt refinement (`Core.Prompts.PromptRefinement`, `Ai.Claude.ClaudeCliRefiner`, PLAN §7.4)
 **Deviation from PLAN §7.4 (user decision 12 Nov):** not the Claude API but the user's **Claude Code CLI** (subscription,
 no API key, no extra cost). Manual trigger only (button / `al prompt refine <material>`). Model from the settings
-(`ai.claudeModel`, default `opus`), executable `ai.claudeCli` (default `claude`).
+(`ai.agent.model`, default `opus`), executable `ai.agent.executable` (default `claude`) – see §4.
 
 - Request: task layer (`ukol_<stem>.json` + `prompt.txt` layer by material), current PROMPT text (without the header
   line) and negative, `rozbor` as JSON, images that exist (`screen.jpg`, `hl2_<stem>.png`, `hra_<stem>.png`), guidelines
@@ -52,3 +52,18 @@ no API key, no extra cost). Manual trigger only (button / `al prompt refine <mat
 - **Apply** (`al prompt apply <material>` = the user's confirmation): `PromptFile.TryReplacePrompt` with `zaklad_hash` –
   already equal to the proposal → `AlreadyApplied`; replaced only when the block is still what the refiner saw; otherwise `Conflict`, nothing written (PLAN §7.3: manual
   edits are never overwritten). prompt.txt and the task are written through PreservingWriter; `prompt_hash` updated.
+
+## 4. Agent CLI layer and console (`Ai.Agents`, ADR-17/18)
+- `IAgentProvider`: `Headless(AgentCall)` (stdin request, JSON schema, read-only dirs, work dir) → `ParseHeadless` →
+  structured `JsonObject`; `Interactive(workDir, dirs)` → process for a console session (no redirection);
+  `InstructionFiles` (Claude: `CLAUDE.md`). `AgentProviders.Create(profile)` by `provider` id; unknown id → error
+  listing the supported ones. Only `claude` (`ClaudeCodeProvider`) exists now.
+- Settings `ai.agent`: `provider` (`claude`), `executable` (`claude`, PATH / npm shim resolved), `model` (`opus`),
+  `extraArgs` (appended to every call). Replaces the earlier `ai.claudeCli` / `ai.claudeModel` (same day, no users).
+- `AgentPromptRefiner` = §3 on top of any provider (work dir `%TEMP%\addonlab_agent`).
+- **Workspace** `C:\addonlab\out\app_agent\`: instruction files = provider's names + `AGENTS.md`, text from the
+  resource `Agents\agent_workspace.md` (Czech – it is the agent's working document; placeholders: file, language, al
+  path, tasks, surfaces, custom, lessons), CRLF, UTF-8 without BOM, written through PreservingWriter (only on change).
+  The folder lies outside `C:\addonlab\app` → the development CLAUDE.md is not loaded, `C:\addonlab\CLAUDE.md` (project rules) is.
+- `al agent [--prepare]`: writes the workspace and starts the interactive session in the terminal (with `--add-dir`
+  tasks and surfaces). The GUI console (F7) runs the same `Interactive` process in a ConPTY pseudo console + xterm.js.

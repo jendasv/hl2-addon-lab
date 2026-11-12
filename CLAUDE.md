@@ -16,6 +16,10 @@ s Python nástroji v `C:\addonlab\tools\` (pravidla v `C:\addonlab\CLAUDE.md`). 
 pipeline nasazení – ta zůstává v Pythonu a aplikace ji volá (PLAN ADR-10). Kromě hry, WebView2 a webových služeb
 (ChatGPT, Claude API, OpenAI API) tedy aplikace potřebuje i Python z LibreOffice a `C:\addonlab\tools\` pro nasazení.
 
+**AI co nejméně (ADR-18):** co jde naprogramovat, je funkce aplikace s příkazem `al`. AI agent (výchozí Claude Code CLI,
+univerzální vrstva `IAgentProvider`, ADR-17) jen pro úsudek nad obrázkem/textem. Konzole agenta běží v
+`C:\addonlab\out\app_agent\` – instrukce generuje aplikace (`Ai\Agents\agent_workspace.md`); nová funkce = doplnit i tam.
+
 ## Stack (neměnit bez nového ADR v PLAN.md)
 - .NET 10 (LTS), C#, self-contained publish `win-x64`
 - `AddonLab.Core` (logika, bez UI), `AddonLab.Imaging` (převzatý pbrtool), `AddonLab.Ai` (ONNX DirectML, Claude, OpenAI),

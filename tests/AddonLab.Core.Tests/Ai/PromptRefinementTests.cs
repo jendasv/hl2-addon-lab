@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
-using AddonLab.Ai.Claude;
+using AddonLab.Ai.Agents;
+using AddonLab.Ai.Prompts;
 using AddonLab.Core.Preservation;
 using AddonLab.Core.Prompts;
 using AddonLab.Core.Tasks;
@@ -104,6 +105,8 @@ public sealed class PromptRefinementTests : IDisposable
     [Fact]
     public void Apply_without_proposal() => Refinement(new FakeRefiner()).Apply(_folder, Stem).Should().Be(ApplyOutcome.NoProposal);
 
+    private static AgentProfile Profile(string exe) => new("claude", exe, "opus", []);
+
     [Fact]
     public async Task Claude_cli_arguments_input_and_parsing()
     {
@@ -113,7 +116,7 @@ public sealed class PromptRefinementTests : IDisposable
         var exe = Path.Combine(_root, "bin", "claude.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(exe)!);
         File.WriteAllBytes(exe, []);
-        var refiner = new ClaudeCliRefiner(exe, "opus", (psi, input, _) =>
+        var refiner = new AgentPromptRefiner(AgentProviders.Create(Profile(exe)), (psi, input, _) =>
         {
             (seen, stdin) = (psi, input);
             return Task.FromResult(new ProcessOutput(0,
@@ -124,7 +127,7 @@ public sealed class PromptRefinementTests : IDisposable
 
         answer.Should().Be(new RefineAnswer("P", "N", "Q"));
         seen!.FileName.Should().Be(exe);
-        seen.ArgumentList.Should().ContainInOrder("-p", "--model", "opus", "--output-format", "json", "--json-schema", ClaudeCliRefiner.Schema);
+        seen.ArgumentList.Should().ContainInOrder("-p", "--model", "opus", "--output-format", "json", "--json-schema", AgentPromptRefiner.Schema);
         seen.ArgumentList.Should().ContainInOrder("--allowedTools", "Read", "--add-dir", _folder);
         seen.WorkingDirectory.Should().NotStartWith(@"C:\addonlab", "no project CLAUDE.md");
         stdin.Should().Contain(Material).And.Contain("hl2_woodfloor007a.png").And.Contain("Fotorealistická").And.Contain("surfaces.md")
@@ -132,18 +135,46 @@ public sealed class PromptRefinementTests : IDisposable
     }
 
     [Fact]
-    public void Claude_cli_error_and_shim_resolution()
+    public void Claude_cli_error_shim_resolution_and_unknown_provider()
     {
-        var bad = () => ClaudeCliRefiner.Parse(new ProcessOutput(1, """{"is_error":true,"result":"limit reached"}""", ""));
-        bad.Should().Throw<ClaudeCliException>().WithMessage("*limit reached*");
-        var garbage = () => ClaudeCliRefiner.Parse(new ProcessOutput(1, "not json", "boom"));
-        garbage.Should().Throw<ClaudeCliException>().WithMessage("*boom*");
+        var exe0 = Path.Combine(_root, "bin0", "claude.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(exe0)!);
+        File.WriteAllBytes(exe0, []);
+        var provider = AgentProviders.Create(Profile(exe0));
+        var bad = () => provider.ParseHeadless(new ProcessOutput(1, """{"is_error":true,"result":"limit reached"}""", ""));
+        bad.Should().Throw<AgentCliException>().WithMessage("*limit reached*");
+        var garbage = () => provider.ParseHeadless(new ProcessOutput(1, "not json", "boom"));
+        garbage.Should().Throw<AgentCliException>().WithMessage("*boom*");
+        var unknown = () => AgentProviders.Create(new AgentProfile("other", "x", "m", []));
+        unknown.Should().Throw<AgentCliException>().WithMessage("*claude*");
 
         var npm = Path.Combine(_root, "npm");
         var exe = Path.Combine(npm, "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(exe)!);
         File.WriteAllBytes(exe, []);
         File.WriteAllText(Path.Combine(npm, "claude.cmd"), "@ECHO off\r\n\"%dp0%\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe\"   %*\r\n");
-        ClaudeCliRefiner.Resolve(Path.Combine(npm, "claude")).Should().Be(exe);
+        ClaudeCodeProvider.Resolve(Path.Combine(npm, "claude")).Should().Be(exe);
+
+        var interactive = provider.Interactive(@"C:\w", [@"C:\t"]);
+        interactive.RedirectStandardInput.Should().BeFalse("the user types into the session");
+        interactive.ArgumentList.Should().Equal("--model", "opus", "--add-dir", @"C:\t");
+    }
+
+    [Fact]
+    public void Workspace_instructions_are_written_once_and_preserved_on_change()
+    {
+        var exe = Path.Combine(_root, "bin1", "claude.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(exe)!);
+        File.WriteAllBytes(exe, []);
+        var writer = new PreservingWriter(new Preserve(new PreserveOptions(_root, Path.Combine(_root, "custom_src")), _time));
+        var info = new AgentWorkspaceInfo(Path.Combine(_root, "out", "app_agent"), @"C:\x\al.exe", "cs", @"C:\t", @"C:\s", @"C:\c", @"C:\l\surfaces.md");
+
+        AgentWorkspace.Ensure(info, AgentProviders.Create(Profile(exe)), writer).Should().Equal("CLAUDE.md", "AGENTS.md");
+        var text = File.ReadAllText(Path.Combine(info.Directory, "CLAUDE.md"));
+        text.Should().Contain(@"""C:\x\al.exe"" …").And.Contain("`cs`").And.Contain(@"C:\t").And.NotContain("{al}").And.Contain("\r\n");
+        AgentWorkspace.Ensure(info, AgentProviders.Create(Profile(exe)), writer);
+        Directory.Exists(Path.Combine(_root, "removed")).Should().BeFalse("unchanged content is not rewritten");
+        AgentWorkspace.Ensure(info with { Language = "en" }, AgentProviders.Create(Profile(exe)), writer);
+        Directory.EnumerateFiles(Path.Combine(_root, "removed"), "CLAUDE.md", SearchOption.AllDirectories).Should().ContainSingle();
     }
 }

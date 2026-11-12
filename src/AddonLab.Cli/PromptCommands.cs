@@ -1,6 +1,6 @@
 using System.CommandLine;
 using System.Text.Json.Nodes;
-using AddonLab.Ai.Claude;
+using AddonLab.Ai.Agents;
 using AddonLab.Core.Preservation;
 using AddonLab.Core.Prompts;
 using AddonLab.Core.Py;
@@ -62,15 +62,15 @@ internal static class PromptCommands
             }
 
             var ai = services.GetRequiredService<AiContext>();
-            Console.WriteLine(T("cli.prompt.refine.running", mat, ai.Settings.ClaudeModel));
+            Console.WriteLine(T("cli.prompt.refine.running", mat, $"{ai.Settings.Agent.Provider}/{ai.Settings.Agent.Model}"));
             try
             {
-                var proposal = await Refinement().RefineAsync(folder, stem, ai.Guidelines, ai.Settings.ClaudeModel, ct);
+                var proposal = await Refinement().RefineAsync(folder, stem, ai.Guidelines, $"{ai.Settings.Agent.Provider}/{ai.Settings.Agent.Model}", ct);
                 Show(proposal);
                 Console.WriteLine(T("cli.prompt.refine.done", PromptRefinement.ProposalPath(folder, stem), mat));
                 return 0;
             }
-            catch (ClaudeCliException ex)
+            catch (AgentCliException ex)
             {
                 await Console.Error.WriteLineAsync(T("error.prompt.refine", ex.Message));
                 return 1;

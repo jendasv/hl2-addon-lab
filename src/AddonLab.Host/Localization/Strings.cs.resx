@@ -271,4 +271,19 @@
   <data name="cli.prompt.apply.already" xml:space="preserve">
     <value>Už použito: {0}</value>
   </data>
+  <data name="cli.agent.description" xml:space="preserve">
+    <value>Konzole agenta aplikace: připraví pracovní prostor a spustí AI CLI (výchozí Claude Code)</value>
+  </data>
+  <data name="cli.agent.prepare" xml:space="preserve">
+    <value>Jen zapsat instrukce pracovního prostoru, agenta nespouštět</value>
+  </data>
+  <data name="cli.agent.workspace" xml:space="preserve">
+    <value>Pracovní prostor: {0} ({1})</value>
+  </data>
+  <data name="cli.agent.starting" xml:space="preserve">
+    <value>Spouštím agenta {0} – ukončení /exit</value>
+  </data>
+  <data name="error.agent" xml:space="preserve">
+    <value>AI CLI: {0}</value>
+  </data>
 </root>

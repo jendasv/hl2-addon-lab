@@ -60,8 +60,8 @@ public sealed class AppPaths
 }
 
 /// <summary>
-/// AI settings (F5, decisions 12 Nov): upscaler model from the catalog, GPU on/off; prompt refinement through the
-/// user's Claude Code CLI (<c>claude -p</c>, subscription – no API key), model alias configurable (default Opus).
+/// AI settings (F5, decisions 12 Nov): upscaler model from the catalog, GPU on/off; the agent CLI (ADR-15/17) used for
+/// prompt refinement and the app console – default the user's Claude Code CLI (subscription, no API key), Opus.
 /// </summary>
 public sealed class AiSettings
 {
@@ -71,13 +71,29 @@ public sealed class AiSettings
     [JsonPropertyName("gpu")]
     public bool Gpu { get; set; } = true;
 
-    /// <summary>Claude Code executable (found on PATH by default).</summary>
-    [JsonPropertyName("claudeCli")]
-    public string ClaudeCli { get; set; } = "claude";
+    [JsonPropertyName("agent")]
+    public AgentSettings Agent { get; set; } = new();
 
-    /// <summary>Model alias or full name passed as <c>--model</c>.</summary>
-    [JsonPropertyName("claudeModel")]
-    public string ClaudeModel { get; set; } = "opus";
+    [JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; set; }
+}
+
+/// <summary>Agent CLI profile (ADR-17): provider id (<c>claude</c>; others later), executable, model, extra arguments.</summary>
+public sealed class AgentSettings
+{
+    [JsonPropertyName("provider")]
+    public string Provider { get; set; } = "claude";
+
+    /// <summary>Executable (found on PATH by default; an npm .cmd shim is resolved to its exe).</summary>
+    [JsonPropertyName("executable")]
+    public string Executable { get; set; } = "claude";
+
+    /// <summary>Model alias or full name passed to the CLI.</summary>
+    [JsonPropertyName("model")]
+    public string Model { get; set; } = "opus";
+
+    [JsonPropertyName("extraArgs")]
+    public List<string> ExtraArgs { get; set; } = [];
 
     [JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; set; }

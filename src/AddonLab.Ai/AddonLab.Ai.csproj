@@ -6,7 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Models/models.json" LogicalName="AddonLab.Ai.Models.models.json" />
-    <EmbeddedResource Include="Claude/refine_instructions.txt" LogicalName="AddonLab.Ai.Claude.refine_instructions.txt" />
+    <EmbeddedResource Include="Prompts/refine_instructions.txt" LogicalName="AddonLab.Ai.Prompts.refine_instructions.txt" />
+    <EmbeddedResource Include="Agents/agent_workspace.md" LogicalName="AddonLab.Ai.Agents.agent_workspace.md" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AddonLab.Core.Tests" />

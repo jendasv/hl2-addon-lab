@@ -1,4 +1,5 @@
-using AddonLab.Ai.Claude;
+using AddonLab.Ai.Agents;
+using AddonLab.Ai.Prompts;
 using AddonLab.Ai.Models;
 using AddonLab.Ai.Upscaling;
 using AddonLab.Core.Preservation;
@@ -19,9 +20,18 @@ public sealed class AiContext(AppSettings settings, Preserve preserve, HttpClien
     /// <summary>Guidelines for surfaces (<c>lessons\surfaces.md</c>) – read by Claude, always the current version.</summary>
     public string Guidelines => Path.Combine(settings.Paths.AddonlabRoot, "lessons", "surfaces.md");
 
-    /// <summary>Prompt refinement through the Claude Code CLI from the settings (decision 12 Nov).</summary>
+    /// <summary>The agent CLI from the settings (ADR-17; default Claude Code).</summary>
+    public IAgentProvider Agent => AgentProviders.Create(new AgentProfile(
+        settings.Ai.Agent.Provider, settings.Ai.Agent.Executable, settings.Ai.Agent.Model, settings.Ai.Agent.ExtraArgs));
+
+    /// <summary>Prompt refinement through the agent CLI (decision 12 Nov).</summary>
     public PromptRefinement CreateRefinement(PreservingWriter writer, TimeProvider time) =>
-        new(new ClaudeCliRefiner(settings.Ai.ClaudeCli, settings.Ai.ClaudeModel), writer, time);
+        new(new AgentPromptRefiner(Agent), writer, time);
+
+    /// <summary>Console workspace <c>out\app_agent</c> (ADR-17).</summary>
+    public AgentWorkspaceInfo Workspace(string alPath, string language) => new(
+        Path.Combine(settings.Paths.AddonlabRoot, "out", "app_agent"), alPath, language, settings.Paths.Tasks,
+        Path.Combine(settings.Paths.AddonlabRoot, "surfaces"), settings.Paths.CustomSrc, Guidelines);
 
     /// <summary>
     /// Upscaler created on first use (loading the session takes seconds); a missing or corrupt model fails with a

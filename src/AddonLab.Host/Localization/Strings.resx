@@ -271,4 +271,19 @@
   <data name="cli.prompt.apply.already" xml:space="preserve">
     <value>Already applied: {0}</value>
   </data>
+  <data name="cli.agent.description" xml:space="preserve">
+    <value>Agent console of the app: prepare the workspace and start the AI CLI (default Claude Code)</value>
+  </data>
+  <data name="cli.agent.prepare" xml:space="preserve">
+    <value>Only write the workspace instructions, do not start the agent</value>
+  </data>
+  <data name="cli.agent.workspace" xml:space="preserve">
+    <value>Workspace: {0} ({1})</value>
+  </data>
+  <data name="cli.agent.starting" xml:space="preserve">
+    <value>Starting the agent {0} – end with /exit</value>
+  </data>
+  <data name="error.agent" xml:space="preserve">
+    <value>Agent CLI: {0}</value>
+  </data>
 </root>
