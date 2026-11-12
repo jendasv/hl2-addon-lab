@@ -51,3 +51,16 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **Živé `prompt.txt` nemusí mít strukturu orákula (12. 11.) [ověřeno `data\povrchy\nature_blendgrassgravel001b`]**:
   Claude při upřesnění odstranil patičku a přeskládal technické řádky. Parser bloků nesmí nic vyžadovat; jen
   rozdělí podle oddělovačů a round-trip musí být bajtový vždy.
+- **`.gitignore` vzor bez lomítka na začátku platí v každé hloubce a na Windows bez ohledu na velikost písmen
+  (12. 11.) [ověřeno – chyba]**: `parity/` a `data/` (myšleno kořenové složky s daty) tiše ignorovaly
+  `tests\AddonLab.Core.Tests\Parity\` i `\Data\` – paritní testy se necommitovaly. Kořenové složky vždy `/parity/`;
+  po přidání nové složky zkontrolovat `git status --ignored --short`.
+- **Resource `*.cs.json` = satelitní sestava (12. 11.) [ověřeno]**: SDK bere `.cs.` v názvu jako kulturu (čeština) a
+  resource přesune do `cs\AddonLab.Core.resources.dll` → `GetManifestResourceStream` vrátí null. Řešení: `WithCulture="false"`
+  u `EmbeddedResource`.
+- **Zpětná lomítka nepsat přes Bash nástroj vůbec (12. 11.) [ověřeno 3× – chyba]**: ani heredoc s uvozovkami `<<'EOF'`
+  s Python řetězcem nepomohl – `C:\\addonlab\\app` skončil jako `C:` + BEL + `ddonlab` + BEL + `pp`. Skripty s cestami psát
+  nástrojem Write do scratchpadu a znaky skládat přes `chr(92)`; po zápisu kontrolovat řídicí znaky.
+- **make_task parita na první pokus díky skládání z hotových portů (12. 11.) [ověřeno]**: TaskMaker jen skládá
+  ConsoleLogParser, Bsp, Analysis, PromptTemplate, ReserveIndex, TaskFile a PromptFile, které už měly vlastní paritní
+  testy. Mutační kontrola (změna jednoho znaku textu) test shodí – porovnání je skutečné.

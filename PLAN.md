@@ -352,6 +352,24 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **12. 11. 2026 – F3 (úkoly a prompty) – hotovo**:
+  - `Analysis`: `MaterialAnalyzer` (analyze – VMT klíče, rozměry, využitá oblast, bezešvost, struktura, alfa), `Recipe`
+    (category, ratio, recipe), `PromptTemplate` (prompt_text; tabulky SLOVA/KAT jako resource `prompt_template.cs.json`
+    generovaný z `povrch.py` skriptem `legacy\korpus\make_prompt_template.py`, test hlídá rozjetí), `ReserveIndex`;
+    **parita celého `analyza.json` (65 materiálů × 4 normály), `ratio.json`, `category.json`** – tím splněn i bod
+    „rozbory“ z DoD F2;
+  - `TaskMaker` (make_task) + typované události (`OverlayFound`, `BlendFound`, `ReserveCandidates`, `LayerWithoutHl2Texture`,
+    `SampleAppended`, `TaskCreated`, `TaskStemCollision`) a jejich legacy text `POVRCH:`; **celý korpus `ukoly\` shodný**
+    (11 volání: 8 vzorků F7, opakovaný vzorek, 2 ruční úkoly – soubory bajtově, PNG po pixelech, řádky událostí);
+  - odchylka (spec tasks.md §4): kolize stemu s jiným materiálem → vrstva se nezaloží (událost), cizí úkol zůstane;
+    přepisy jdou přes Preserve, prompt.txt jen připojením;
+  - CLI `al task list`, `al task create <material> [--map] [--format=text|legacy]`; texty událostí, stavů a verdiktů
+    rezervy en/cs; nastavení `paths.tasks` (výchozí `C:\addonlab\app\data\povrchy`);
+    ověřeno ručním úkolem do `C:\addonlab\app\parity\cli_test\` = shodné s korpusem;
+  - **oprava `.gitignore`**: vzory `data/` a `parity/` ignorovaly i `tests\…\Data\` a `tests\…\Parity\` → paritní testy F2
+    se do gitu dostaly až dodatečně (commit ff2d343);
+  - 174 testů zelených, `build.cmd` OK.
+  **Další krok: F4** (zpracování obrazu – port pbrtool → Imaging, TilePrep, OwnSurface bez upscale, `al surface build`).
 - **12. 11. 2026 – F2 (hra a data) – hotovo**:
   - `Py`: `PyFormat` (repr, round, %f, %g – přesně přes BigInteger), `PyJson` (json.dumps nad JsonNode, int/float podle
     zdrojového tokenu), `PyText` (splitlines, zápis v textovém režimu); vektory z orákula `legacy\korpus\make_pyformat_vectors.py`;
@@ -368,7 +386,6 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     Claudem bez patičky).
   - **Posun z DoD**: parita „rozborů“ (`analyza\`) patří k modulu Analysis → F3 (je v obsahu F3); ověření FSW na
     `console.log` (§6.1) potřebuje běžící hru → F6.
-  **Další krok: F3** (Analysis, recipe, šablony promptu, make_task, `al task …`).
 - **12. 11. 2026 – F1 (kostra řešení) – hotovo**:
   - `AddonLab.slnx` + projekty §4 (`Core` net10.0, ostatní net10.0-windows), `Directory.Build.props` (Nullable,
     TreatWarningsAsErrors, `latest-recommended`, CA1305/1307/1309/1310/1311 jako chyby), `.editorconfig`, `global.json`
