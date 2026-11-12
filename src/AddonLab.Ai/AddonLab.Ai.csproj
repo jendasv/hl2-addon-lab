@@ -5,6 +5,15 @@
     <RootNamespace>AddonLab.Ai</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Models/models.json" LogicalName="AddonLab.Ai.Models.models.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AddonLab.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AddonLab.Core\AddonLab.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.24.4" />
   </ItemGroup>
 </Project>

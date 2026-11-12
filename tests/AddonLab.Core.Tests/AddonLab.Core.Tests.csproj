@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AddonLab.Core\AddonLab.Core.csproj" />
+    <ProjectReference Include="..\..\src\AddonLab.Ai\AddonLab.Ai.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

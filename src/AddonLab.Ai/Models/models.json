@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ultrasharp-v2",
+    "name": "4x-UltraSharpV2 (DAT2)",
+    "author": "Kim2091",
+    "file": "4x-UltraSharpV2_fp32_op17.onnx",
+    "size": 51800517,
+    "sha256": "6c0201e3403745f39a9aa5273c50ed084cf6c4af5a71a4654c30252cf19bf0a5",
+    "license": "CC-BY-NC-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "page": "https://openmodeldb.info/models/4x-UltraSharpV2",
+    "urls": [
+      "https://huggingface.co/Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_fp32_op17.onnx",
+      "https://hf-mirror.com/Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_fp32_op17.onnx"
+    ],
+    "scale": 4
+  }
+]

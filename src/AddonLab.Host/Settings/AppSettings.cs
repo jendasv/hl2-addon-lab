@@ -20,6 +20,10 @@ public sealed class AppSettings
     [JsonPropertyName("paths")]
     public AppPaths Paths { get; set; } = new();
 
+    /// <summary>Upscaler and prompt refinement (F5).</summary>
+    [JsonPropertyName("ai")]
+    public AiSettings Ai { get; set; } = new();
+
     /// <summary>Name → DPAPI (CurrentUser) protected value, base64. Use <see cref="SecretProtector"/>.</summary>
     [JsonPropertyName("secrets")]
     public Dictionary<string, string> Secrets { get; set; } = new(StringComparer.Ordinal);
@@ -50,6 +54,30 @@ public sealed class AppPaths
 
     [JsonPropertyName("python")]
     public string Python { get; set; } = @"C:\Program Files\LibreOffice\program\python.exe";
+
+    [JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; set; }
+}
+
+/// <summary>
+/// AI settings (F5, decisions 12 Nov): upscaler model from the catalog, GPU on/off; prompt refinement through the
+/// user's Claude Code CLI (<c>claude -p</c>, subscription – no API key), model alias configurable (default Opus).
+/// </summary>
+public sealed class AiSettings
+{
+    [JsonPropertyName("upscalerModel")]
+    public string UpscalerModel { get; set; } = "ultrasharp-v2";
+
+    [JsonPropertyName("gpu")]
+    public bool Gpu { get; set; } = true;
+
+    /// <summary>Claude Code executable (found on PATH by default).</summary>
+    [JsonPropertyName("claudeCli")]
+    public string ClaudeCli { get; set; } = "claude";
+
+    /// <summary>Model alias or full name passed as <c>--model</c>.</summary>
+    [JsonPropertyName("claudeModel")]
+    public string ClaudeModel { get; set; } = "opus";
 
     [JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; set; }

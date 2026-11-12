@@ -145,7 +145,7 @@
     <value>Recipe option key=value (e.g. grid=648,1352/712,1372), repeatable</value>
   </data>
   <data name="cli.surface.build.up2" xml:space="preserve">
-    <value>Image already upscaled 2x (until the built-in upscaler exists, F5)</value>
+    <value>Image already upscaled 2x instead of running the upscaler</value>
   </data>
   <data name="cli.surface.build.done" xml:space="preserve">
     <value>Done: {0} – deploy runs {1}</value>
@@ -155,5 +155,75 @@
   </data>
   <data name="error.surface.option" xml:space="preserve">
     <value>Option must be key=value: {0}</value>
+  </data>
+  <data name="cli.model.description" xml:space="preserve">
+    <value>AI models (upscaler): list and download</value>
+  </data>
+  <data name="cli.model.list.description" xml:space="preserve">
+    <value>List models from the catalog with their state</value>
+  </data>
+  <data name="cli.model.download.description" xml:space="preserve">
+    <value>Download a model (after confirmation with --yes) and verify its SHA-256</value>
+  </data>
+  <data name="cli.model.download.id" xml:space="preserve">
+    <value>Model id (default: the upscaler from the settings)</value>
+  </data>
+  <data name="cli.model.download.yes" xml:space="preserve">
+    <value>Confirm the download (source, licence and size were shown)</value>
+  </data>
+  <data name="cli.model.info" xml:space="preserve">
+    <value>{0}: {1}, author {2}, licence {3} ({4}), {5} MB, source {6}</value>
+  </data>
+  <data name="cli.model.state.missing" xml:space="preserve">
+    <value>not downloaded ({0})</value>
+  </data>
+  <data name="cli.model.state.ready" xml:space="preserve">
+    <value>ready, SHA-256 verified ({0})</value>
+  </data>
+  <data name="cli.model.state.corrupt" xml:space="preserve">
+    <value>file differs from the catalog – download again ({0})</value>
+  </data>
+  <data name="cli.model.confirm" xml:space="preserve">
+    <value>Nothing downloaded. To download, repeat the command with --yes.</value>
+  </data>
+  <data name="cli.model.progress" xml:space="preserve">
+    <value>{0} / {1} MB ({2})</value>
+  </data>
+  <data name="cli.model.downloaded" xml:space="preserve">
+    <value>Model ready: {0}</value>
+  </data>
+  <data name="error.model.unknown" xml:space="preserve">
+    <value>Unknown model: {0}</value>
+  </data>
+  <data name="error.model.download" xml:space="preserve">
+    <value>Download failed (if the host is blocked, download the file in a browser and run: al model import &lt;file&gt;)
+{0}</value>
+  </data>
+  <data name="error.model.missing" xml:space="preserve">
+    <value>Upscaler model {0} is not downloaded or is damaged – run: al model download {0} --yes</value>
+  </data>
+  <data name="cli.upscale.description" xml:space="preserve">
+    <value>Upscale an image 2x with the upscaler model (ONNX)</value>
+  </data>
+  <data name="cli.upscale.input" xml:space="preserve">
+    <value>Input PNG</value>
+  </data>
+  <data name="cli.upscale.output" xml:space="preserve">
+    <value>Output PNG</value>
+  </data>
+  <data name="cli.upscale.tiles" xml:space="preserve">
+    <value>tile {0} / {1}</value>
+  </data>
+  <data name="cli.upscale.done" xml:space="preserve">
+    <value>Done in {0} s ({1}): {2}</value>
+  </data>
+  <data name="cli.model.import.description" xml:space="preserve">
+    <value>Import a model file downloaded by hand (size and SHA-256 are verified)</value>
+  </data>
+  <data name="cli.model.import.file" xml:space="preserve">
+    <value>Downloaded model file</value>
+  </data>
+  <data name="error.model.import" xml:space="preserve">
+    <value>The file is not the catalog model: {0}</value>
   </data>
 </root>

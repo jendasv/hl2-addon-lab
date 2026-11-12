@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AddonLab.Cli;
 
-/// <summary><c>al surface build &lt;image&gt; &lt;material&gt; [--opt k=v]… [--up2 png]</c> (F4, without deploy).</summary>
+/// <summary><c>al surface build &lt;image&gt; &lt;material&gt; [--opt k=v]… [--up2 png]</c> (F4/F5, without deploy; ONNX upscaler unless --up2).</summary>
 internal static class SurfaceCommands
 {
     public static Command Build(IServiceProvider services, string language)
@@ -36,7 +36,7 @@ internal static class SurfaceCommands
             var up2Path = parse.GetValue(up2);
             var own = services.GetRequiredService<GameContext>().CreateOwnSurface(
                 services.GetRequiredService<Preserve>(), services.GetRequiredService<TimeProvider>(),
-                up2Path is null ? null : new FileUpscaler(Path.GetFullPath(up2Path)));
+                up2Path is null ? services.GetRequiredService<AiContext>().CreateUpscaler(language) : new FileUpscaler(Path.GetFullPath(up2Path)));
             try
             {
                 var r = await own.RunAsync(parse.GetValue(image)!, parse.GetValue(material)!, args, ct);

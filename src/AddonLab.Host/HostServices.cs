@@ -35,6 +35,9 @@ public static class HostServices
         services.AddSingleton(sp => new Preserve(sp.GetRequiredService<PreserveOptions>(), sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton(sp => new SettingsStore(path, sp.GetRequiredService<Preserve>()));
         services.AddSingleton(sp => new GameContext(sp.GetRequiredService<SettingsStore>().Load().Paths));
+        services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromMinutes(30) });
+        services.AddSingleton(sp => new AiContext(sp.GetRequiredService<SettingsStore>().Load(), sp.GetRequiredService<Preserve>(),
+            sp.GetRequiredService<HttpClient>()));
         return services;
     }
 

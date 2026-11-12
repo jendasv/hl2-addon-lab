@@ -145,7 +145,7 @@
     <value>Volba receptu klíč=hodnota (např. grid=648,1352/712,1372), lze opakovat</value>
   </data>
   <data name="cli.surface.build.up2" xml:space="preserve">
-    <value>Obrázek už zvětšený 2x (než bude vestavěný upscaler, F5)</value>
+    <value>Obrázek už zvětšený 2x místo spuštění upscaleru</value>
   </data>
   <data name="cli.surface.build.done" xml:space="preserve">
     <value>Hotovo: {0} – nasazení spustí {1}</value>
@@ -155,5 +155,75 @@
   </data>
   <data name="error.surface.option" xml:space="preserve">
     <value>Volba musí být ve tvaru klíč=hodnota: {0}</value>
+  </data>
+  <data name="cli.model.description" xml:space="preserve">
+    <value>AI modely (upscaler): seznam a stažení</value>
+  </data>
+  <data name="cli.model.list.description" xml:space="preserve">
+    <value>Vypíše modely z katalogu a jejich stav</value>
+  </data>
+  <data name="cli.model.download.description" xml:space="preserve">
+    <value>Stáhne model (po potvrzení přes --yes) a ověří SHA-256</value>
+  </data>
+  <data name="cli.model.download.id" xml:space="preserve">
+    <value>Id modelu (výchozí: upscaler z nastavení)</value>
+  </data>
+  <data name="cli.model.download.yes" xml:space="preserve">
+    <value>Potvrdit stažení (zdroj, licence a velikost byly zobrazeny)</value>
+  </data>
+  <data name="cli.model.info" xml:space="preserve">
+    <value>{0}: {1}, autor {2}, licence {3} ({4}), {5} MB, zdroj {6}</value>
+  </data>
+  <data name="cli.model.state.missing" xml:space="preserve">
+    <value>nestaženo ({0})</value>
+  </data>
+  <data name="cli.model.state.ready" xml:space="preserve">
+    <value>připraveno, SHA-256 ověřeno ({0})</value>
+  </data>
+  <data name="cli.model.state.corrupt" xml:space="preserve">
+    <value>soubor neodpovídá katalogu – stáhnout znovu ({0})</value>
+  </data>
+  <data name="cli.model.confirm" xml:space="preserve">
+    <value>Nic se nestáhlo. Ke stažení zopakuj příkaz s --yes.</value>
+  </data>
+  <data name="cli.model.progress" xml:space="preserve">
+    <value>{0} / {1} MB ({2})</value>
+  </data>
+  <data name="cli.model.downloaded" xml:space="preserve">
+    <value>Model připraven: {0}</value>
+  </data>
+  <data name="error.model.unknown" xml:space="preserve">
+    <value>Neznámý model: {0}</value>
+  </data>
+  <data name="error.model.download" xml:space="preserve">
+    <value>Stažení selhalo (je-li server blokovaný, stáhni soubor v prohlížeči a spusť: al model import &lt;soubor&gt;)
+{0}</value>
+  </data>
+  <data name="error.model.missing" xml:space="preserve">
+    <value>Model upscaleru {0} není stažený nebo je poškozený – spusť: al model download {0} --yes</value>
+  </data>
+  <data name="cli.upscale.description" xml:space="preserve">
+    <value>Zvětší obrázek 2x modelem upscaleru (ONNX)</value>
+  </data>
+  <data name="cli.upscale.input" xml:space="preserve">
+    <value>Vstupní PNG</value>
+  </data>
+  <data name="cli.upscale.output" xml:space="preserve">
+    <value>Výstupní PNG</value>
+  </data>
+  <data name="cli.upscale.tiles" xml:space="preserve">
+    <value>dlaždice {0} / {1}</value>
+  </data>
+  <data name="cli.upscale.done" xml:space="preserve">
+    <value>Hotovo za {0} s ({1}): {2}</value>
+  </data>
+  <data name="cli.model.import.description" xml:space="preserve">
+    <value>Naimportuje ručně stažený soubor modelu (ověří velikost a SHA-256)</value>
+  </data>
+  <data name="cli.model.import.file" xml:space="preserve">
+    <value>Stažený soubor modelu</value>
+  </data>
+  <data name="error.model.import" xml:space="preserve">
+    <value>Soubor není model z katalogu: {0}</value>
   </data>
 </root>
