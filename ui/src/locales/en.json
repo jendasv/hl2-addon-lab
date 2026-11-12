@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "AddonLab Surfaces",
+    "subtitle": "New map surfaces for HL2: MMod"
+  },
+  "language": {
+    "label": "Language",
+    "name": "English"
+  },
+  "host": {
+    "connected": "Connected to the app",
+    "browserMode": "Browser mode (no host)"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "empty": "No tasks yet. Press F7 in the game to sample a surface."
+  }
+}

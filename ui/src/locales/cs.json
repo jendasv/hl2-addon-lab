@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "AddonLab Povrchy",
+    "subtitle": "Nové povrchy map pro HL2: MMod"
+  },
+  "language": {
+    "label": "Jazyk",
+    "name": "Čeština"
+  },
+  "host": {
+    "connected": "Připojeno k aplikaci",
+    "browserMode": "Režim prohlížeče (bez hostitele)"
+  },
+  "tasks": {
+    "title": "Úkoly",
+    "empty": "Zatím žádné úkoly. Ve hře zmáčkni F7 a vzorkuj povrch."
+  }
+}
