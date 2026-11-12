@@ -363,11 +363,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     (vč. `up2.png` z Upscaylu – na tomto PC deterministický); běh ~16 min; finální korpus = 1. běh → `app\parity\korpus\`;
   - spec a popis featury přeloženy do angličtiny (`docs\surface-renewal.md`, dřív `obnova_povrchu.md`); pravidlo jazyka v CLAUDE.md;
   - rozhodnuto: vícejazyčné UI, výchozí angličtina, čeština souběžně (ADR-14, ot. 6);
-  - **k odsouhlasení uživatelem** (spec): PNG parita pixely místo bajtů (zlib vs. zlib-ng, `imaging.md` §5);
+  - **odsouhlaseno uživatelem 12. 11.** (spec): PNG parita pixely místo bajtů (zlib vs. zlib-ng, `imaging.md` §5);
     odchylky `tasks.md` §3–4 (chybné nasazení = stav CHYBA, kolize stemu = nezaložit), `deploy.md` §1 (scale_fix_update
     podle `full_scale`), §2 bod 5 (STOP při chybějící textuře nasazovaného VMT), §3 (`pid_start` v zámku, smazání
     vlastního zámku), `watcher.md` §2 (obrázek do `obrazky` až po úspěchu).
-  **Další krok: F1** (kostra řešení) po odsouhlasení odchylek.
+  **F0 hotová. Další krok: F1** (kostra řešení).
 - **12. 11. 2026** – projekt přepnut na aplikaci. Hotovo:
   - popis featury (`docs/surface-renewal.md`);
   - nový `CLAUDE.md`;
