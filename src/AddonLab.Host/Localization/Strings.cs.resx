@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="cli.description" xml:space="preserve">
+    <value>AddonLab Povrchy – nové povrchy map pro HL2: MMod.</value>
+  </data>
+  <data name="cli.option.lang" xml:space="preserve">
+    <value>Jazyk výstupu (en, cs). Výchozí: jazyk z nastavení.</value>
+  </data>
+  <data name="cli.settings.description" xml:space="preserve">
+    <value>Zobrazí nebo změní nastavení aplikace.</value>
+  </data>
+  <data name="cli.settings.language.description" xml:space="preserve">
+    <value>Zobrazí nebo nastaví jazyk UI a CLI.</value>
+  </data>
+  <data name="cli.settings.language.argument" xml:space="preserve">
+    <value>Kód jazyka, který se má nastavit (en, cs).</value>
+  </data>
+  <data name="cli.settings.language.current" xml:space="preserve">
+    <value>Jazyk: {0}</value>
+  </data>
+  <data name="cli.settings.language.changed" xml:space="preserve">
+    <value>Jazyk nastaven na {0}.</value>
+  </data>
+  <data name="cli.settings.path" xml:space="preserve">
+    <value>Soubor nastavení: {0}</value>
+  </data>
+  <data name="error.unsupportedLanguage" xml:space="preserve">
+    <value>Nepodporovaný jazyk „{0}“. Podporované: {1}.</value>
+  </data>
+  <data name="app.alreadyRunning" xml:space="preserve">
+    <value>AddonLab už běží.</value>
+  </data>
+  <data name="app.webView2Missing" xml:space="preserve">
+    <value>Nenalezen Microsoft Edge WebView2 Runtime. Nainstaluj ho, nebo použij nástroj příkazové řádky al.exe.</value>
+  </data>
+  <data name="app.uiMissing" xml:space="preserve">
+    <value>Nenalezeny soubory UI ({0}). Sestav UI pomocí build.cmd.</value>
+  </data>
+</root>

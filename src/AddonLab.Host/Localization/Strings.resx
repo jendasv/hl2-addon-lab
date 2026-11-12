@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="cli.description" xml:space="preserve">
+    <value>AddonLab Surfaces – new map surfaces for HL2: MMod.</value>
+  </data>
+  <data name="cli.option.lang" xml:space="preserve">
+    <value>Output language (en, cs). Default: language from the settings.</value>
+  </data>
+  <data name="cli.settings.description" xml:space="preserve">
+    <value>Show or change the app settings.</value>
+  </data>
+  <data name="cli.settings.language.description" xml:space="preserve">
+    <value>Show or set the UI and CLI language.</value>
+  </data>
+  <data name="cli.settings.language.argument" xml:space="preserve">
+    <value>Language code to set (en, cs).</value>
+  </data>
+  <data name="cli.settings.language.current" xml:space="preserve">
+    <value>Language: {0}</value>
+  </data>
+  <data name="cli.settings.language.changed" xml:space="preserve">
+    <value>Language set to {0}.</value>
+  </data>
+  <data name="cli.settings.path" xml:space="preserve">
+    <value>Settings file: {0}</value>
+  </data>
+  <data name="error.unsupportedLanguage" xml:space="preserve">
+    <value>Unsupported language '{0}'. Supported: {1}.</value>
+  </data>
+  <data name="app.alreadyRunning" xml:space="preserve">
+    <value>AddonLab is already running.</value>
+  </data>
+  <data name="app.webView2Missing" xml:space="preserve">
+    <value>Microsoft Edge WebView2 Runtime was not found. Install it, or use the command line tool al.exe.</value>
+  </data>
+  <data name="app.uiMissing" xml:space="preserve">
+    <value>The UI files were not found ({0}). Build the UI with build.cmd.</value>
+  </data>
+</root>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AddonLab.App</RootNamespace>
+    <AssemblyName>AddonLab</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AddonLab.Host\AddonLab.Host.csproj" />
+  </ItemGroup>
+  <!-- Built Vue app (npm run build) is copied next to the exe and served via a WebView2 virtual host. -->
+  <ItemGroup>
+    <Content Include="..\..\ui\dist\**\*" LinkBase="ui" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+</Project>

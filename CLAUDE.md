@@ -75,7 +75,9 @@ pipeline nasazení – ta zůstává v Pythonu a aplikace ji volá (PLAN ADR-10)
 - Core neví o UI ani CLI; ven jen přes návratové hodnoty a `IEventBus`.
 - Async všude s `CancellationToken`; žádné blokování UI vlákna WPF.
 - Skripty s češtinou a zpětnými lomítky piš do souboru, ne přes bash heredoc.
-- Příkazy: `dotnet build`, `dotnet test`, `dotnet test --filter Category=Parity`, `npm --prefix ui run dev|build|test`.
+- Příkazy: `build.cmd` (vše: lint, typy, testy, build; `build.cmd fast` bez npm ci a dotnet format), `dotnet build AddonLab.slnx`,
+  `dotnet test --solution AddonLab.slnx` (MTP, viz `global.json`), filtr paritních testů `--filter-trait "Category=Parity"`,
+  `npm --prefix ui run dev|build|test|lint`. `dotnet` je v `C:\Program Files\dotnet` (v bash doplnit do PATH).
 - Po fázi aktualizuj stav v PLAN §15 a zapiš nové pasti do `C:\addonlab\app\lessons\app.md` (pravidla zápisu viz níže).
 - Commity malé, česky, prefix fáze: `F3: PromptFile – round-trip bloků`.
 

@@ -352,6 +352,21 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **12. 11. 2026 – F1 (kostra řešení) – hotovo**:
+  - `AddonLab.slnx` + projekty §4 (`Core` net10.0, ostatní net10.0-windows), `Directory.Build.props` (Nullable,
+    TreatWarningsAsErrors, `latest-recommended`, CA1305/1307/1309/1310/1311 jako chyby), `.editorconfig`, `global.json`
+    (SDK 10.0.404, Microsoft Testing Platform);
+  - Core: `Preserve` (port `srclib.preserve` + rozšíření `_app\`, kolize `.HHmmss_n`), `EventBus`; Host: nastavení
+    `outpp_settings.json` (stará verze přes Preserve, klíče DPAPI, neznámé klíče se zachovají), `Text` + `Strings.resx`/`Strings.cs.resx`,
+    kontrakt `HostMessage`, `SingleInstance` (mutex; pipe až F6);
+  - CLI `al --version`, `al settings [language [en|cs]]`, `--lang`; GUI WPF + WebView2 (UI z `ui\` u exe, dev
+    `ADDONLAB_UI_DEV_URL`); UI Vue 3 + vue-i18n en/cs s přepínačem;
+  - `build.cmd` (npm ci, lint, typy, vitest, build UI, dotnet format, build Release, testy) – **BUILD OK**: 30 xUnit + 9 vitest zelených;
+  - DoD ověřeno snímkem okna: GUI se otevře anglicky, po `al settings language cs` česky (přepínač ukazuje Čeština);
+    přepnutí klikem v GUI ověří uživatel;
+  - knihovny: FluentAssertions 8 je zdarma jen pro nekomerční použití (Xceed) – pro tento projekt OK; při změně
+    licence projektu nahradit (Shouldly / AwesomeAssertions).
+  **Další krok: F2** (hra a data – GameFs, Vtf/Png, ConsoleLogParser, Bsp, TaskFile, PromptFile).
 - **12. 11. 2026 – F0 (specifikace a korpus)**:
   - spec 14 souborů v `docs\spec\` (index `README.md`) – pokrývá všechny moduly §4 vč. pastí orákula a záměrných
     odchylek (každá označená „odchylka“ s důvodem);

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ONNX upscaler, Claude and OpenAI clients (F5). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>AddonLab.Ai</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AddonLab.Core\AddonLab.Core.csproj" />
+  </ItemGroup>
+</Project>

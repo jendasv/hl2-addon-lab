@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- VTF/PNG codecs, tile_prep, taken-over pbrtool (F2/F4). Windows: pbrtool uses GDI+ (System.Drawing). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>AddonLab.Imaging</RootNamespace>
+  </PropertyGroup>
+</Project>

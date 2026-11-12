@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AddonLab.Ai/AddonLab.Ai.csproj" />
+    <Project Path="src/AddonLab.App/AddonLab.App.csproj" />
+    <Project Path="src/AddonLab.Cli/AddonLab.Cli.csproj" />
+    <Project Path="src/AddonLab.Core/AddonLab.Core.csproj" />
+    <Project Path="src/AddonLab.Host/AddonLab.Host.csproj" />
+    <Project Path="src/AddonLab.Imaging/AddonLab.Imaging.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AddonLab.Core.Tests/AddonLab.Core.Tests.csproj" />
+    <Project Path="tests/AddonLab.Host.Tests/AddonLab.Host.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,26 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+[*.{json,ts,vue,js,yml,props,csproj,slnx}]
+indent_size = 2
+
+[*.cs]
+# Culture and comparison rules (CLAUDE.md parity traps): always explicit.
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1309.severity = error
+dotnet_diagnostic.CA1310.severity = error
+dotnet_diagnostic.CA1311.severity = error
+# Not useful for an app (no library consumers awaiting on a sync context).
+dotnet_diagnostic.CA2007.severity = none
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_prefer_braces = when_multiline:suggestion
+
+[tests/**.cs]
+# Test method names use underscores.
+dotnet_diagnostic.CA1707.severity = none
