@@ -1,0 +1,14 @@
+# data featury (ukoly, stav hlidace) a korpus paritnich testu - mimo git
+data/
+parity/
+# .NET
+bin/
+obj/
+*.user
+.vs/
+# UI
+ui/node_modules/
+ui/dist/
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,370 @@
+# PLAN – AddonLab Povrchy (desktop aplikace)
+
+Založeno 12. 11. 2026, rozsah upřesněn týž den (jen povrchy). Pravidla pro práci: `C:\addonlab\app\CLAUDE.md`.
+Popis dnešní (Python) featury, ze které aplikace vychází: `C:\addonlab\app\docs\obnova_povrchu.md`.
+Zkušenosti: `C:\addonlab\lessons\` (Source, povrchy) a `C:\addonlab\app\lessons\app.md` (aplikace).
+Historie předchozího projektu: `C:\addonlab\removed\koren_md_20261112\plan.md`.
+
+**Stav – začni tady: §15.**
+
+---
+
+## 1. Cíl a rozsah
+
+Jedna aplikace pro Windows 11 jako **nástroj pro snazší implementaci nově vygenerovaných povrchů** HL2 MMod.
+Zbraně, modely a ostatní implementace zůstávají, jak jsou – řeší je Claude CLI s nástroji v `C:\addonlab\tools\`.
+
+**Tok:**
+1. Ve hře stiskneš F7 a vznikne úkol.
+2. Prompt připraví aplikace, Claude ho upřesní.
+3. Obrázek vygeneruje ChatGPT: dnes ručně, později přes API.
+4. Aplikace obrázek převede na texturu.
+5. Po zavření hry ji nasadí.
+6. Výsledek otestuješ ve hře.
+
+**V rozsahu (v1):**
+- hlídač F7 a založení úkolu;
+- analýza mapy a textury;
+- prompty a jejich upřesnění přes Claude API;
+- příjem obrázku a zpracování (port `own_surface`, `tile_prep` a pbrtool do aplikace);
+- AI upscale bez Upscaylu;
+- kandidáti z rezervy addonů;
+- nasazení: aplikace **volá sdílenou Python pipeline** v `C:\addonlab\tools\` (check_all, mask_audit,
+  make_fixes/scale_fix_update, vpk_build) – ADR-10;
+- přehled úkolů, porovnání verzí;
+- CLI na všechno.
+
+**Mimo rozsah v1:**
+- zbraně, modely, decaly, mapy, katalogy HD a import workshopu – **zůstávají v Claude CLI + `tools\`** (rozhodnutí 12. 11.);
+- port pipeline nasazení a `make_fixes` (sdílené s ostatními workflow);
+- hromadná modernizace PBR (`surf.py`);
+- editace map.
+
+**Hotovo, když:**
+- celý tok povrchu jde provést v aplikaci (GUI i CLI) bez `legacy\povrch.py`, pbrtoolu a Upscaylu; Python zůstává
+  jen jako sdílená pipeline nasazení;
+- výsledek je bajtově stejný jako u orákula (nebo je rozdíl zdůvodněný v `docs/spec/`);
+- stávající úkoly v `app\data\povrchy\` fungují bez migrace.
+
+---
+
+## 2. Výchozí stav (12. 11.)
+
+| oblast | dnes | řádků |
+|---|---|---|
+| hlídač, úkoly, BSP paprsek, překryvy, rozbor, recept, prompt | `app\legacy\povrch.py` (přesunuto 12. 11.) | 760 |
+| zpracování obrázku | `tools/own_surface.py` + `tile_prep.py` (sdílené; kopie v `app\legacy\vzor\`) | 358 + 99 |
+| úpravy obrazu, normály, VTF | `tools/pbrtool/pbrtool.cs` (C#, příkazy own, self, planks, bake, vtf, setalpha, mask, normgloss, stats, fillblack, text) | 1 107 |
+| AI upscale | Upscayl `ultrasharp-4x` (externí exe) | – |
+| souborový systém hry, VPK, preserve, VTF info | `tools/srclib.py` | 547 |
+| dekód VTF a PNG, alfa | `tools/vtf2png.py`, `ai_package.py` | 173 + 200 |
+| kontroly a nasazení (sdílené, **zůstávají v Pythonu**) | `check_all.py`, `mask_audit.py`, `make_fixes.py`, `scale_fix_update.py`, `vpk_build.py`, `lint_vmt.py` | 126 + 91 + 860 + 153 + 282 + 75 |
+| rezerva addonů | `rezerva.py`, `install_rezerva.py`, `samples.py` (hodnocení) | 121 + 113 + 585 |
+
+Vzorové úkoly jsou v `C:\addonlab\app\data\povrchy\` (`nature_blendgrassgravel001b`, `wood_woodfloor007a`), stav hlídače
+v `app\data\povrch_state.json`. Obrázky jsou ve sdíleném `C:\addonlab\surfaces\`, paměť voleb v `C:\addonlab\out\own_surfaces.json`.
+
+---
+
+## 3. Architektura a rozhodnutí (ADR)
+
+Změna ADR = nový záznam s datem (starý se neruší, jen označí „nahrazeno ADR-n“).
+
+| # | rozhodnutí | důvod |
+|---|---|---|
+| ADR-1 | **.NET 10 LTS, C#**, self-contained `win-x64` | pbrtool už je C#; jeden runtime |
+| ADR-2 | GUI = **WPF + WebView2**, UI **Vue 3 + TS + Vite + Pinia + Naive UI** | bohaté UI (náhledy, slidery), web stack; WebView2 je ve Win 11 |
+| ADR-3 | **Core bez UI**; GUI `AddonLab.exe` i CLI `al.exe` nad stejným `AddonLab.Host` | CLI = automatizace a ověřování bez GUI (i pro Claude) |
+| ADR-4 | **Port 1:1 s paritními testy** proti Python orákulu, ne přepis „po svém“ | recepty jsou vyladěné na hře, každá odchylka = vizuální regrese |
+| ADR-5 | Upscale přes **ONNX Runtime + DirectML** (model ESRGAN, stejná rodina jako `ultrasharp-4x`) | bez externího exe; GPU bez CUDA |
+| ADR-6 | Datové formáty beze změny (`ukol_*.json`, `prompt.txt`, `povrch_state.json`, `own_surfaces.json`) | stávající úkoly bez migrace; souběh s Pythonem do cutoveru |
+| ADR-7 | Jedna instance: **mutex + named pipe** (`AddonLab.Host`); CLI při běžícím GUI posílá příkazy do něj | hlídač nesmí běžet dvakrát (dvojí zpracování) |
+| ADR-8 | API klíče (Anthropic, OpenAI) přes **DPAPI** (CurrentUser) v `out\app_settings.json` | ne v čitelném textu, ne v gitu |
+| ADR-9 (12. 11.) | Aplikace má **vlastní git** v `C:\addonlab\app\` (v gitu `C:\addonlab` ignorováno). Vše, co patří jen k featuře povrchů, je v `app\` (CLAUDE, PLAN, docs, legacy hlídač, data úkolů). Git `C:\addonlab` zatím slouží ostatním workflow; uživatel ho chce nakonec opustit | uživatel: „vlastní git, současný git bude nakonec opuštěn“; „co bylo součástí featury pro nové textury, přesuneme do app“ |
+| ~~ADR-10a (12. 11.)~~ | ~~Přepsat vše vč. celého `make_fixes`~~ – **nahrazeno ADR-10** | |
+| ADR-10 (12. 11., upřesnění) | Aplikace jen pro povrchy. **Pipeline nasazení zůstává v Pythonu** (`tools\check_all`, `mask_audit`, `make_fixes`/`scale_fix_update`, `vpk_build`) a aplikace ji volá jako proces (Python z LibreOffice) | `0_fixes` generuje `make_fixes` vždy celé a sdílí ho s workflow zbraní/modelů v Claude CLI – druhý generátor by se s ním přetahoval; uživatel: „zbraně, modely a jiné implementace zatím nechány, jak jsou“ |
+| ADR-11 (12. 11.) | **AI upscale je součást aplikace** včetně správy modelu: aplikace sama nabídne stažení modelu (ESRGAN, ONNX) v Nastavení / při prvním použití, ukáže zdroj, licenci a velikost a stáhne až po potvrzení v UI | uživatel: „chci aby ta možnost byla součástí aplikace“ |
+
+---
+
+## 4. Projekty a mapování modulů
+
+```
+app\
+  src\AddonLab.Core      – doména a logika (bez UI, bez síťování kromě rozhraní)
+  src\AddonLab.Imaging   – převzatý pbrtool (+ tile_prep, vtf2png), VTF/PNG kodeky
+  src\AddonLab.Ai        – ONNX upscaler, Claude klient, OpenAI klient
+  src\AddonLab.Host      – DI, nastavení, zámek instance, pipe, IEventBus, Contract (zprávy UI↔host)
+  src\AddonLab.App       – WPF okno + WebView2
+  src\AddonLab.Cli       – al.exe (System.CommandLine)
+  ui\                    – Vue aplikace
+  tests\                 – xUnit (Unit, Parity), vitest
+  docs\                  – ADR detaily, kontrakt
+```
+
+| Python | C# (Core / Imaging) | poznámka |
+|---|---|---|
+| `srclib.FileSystem`, `Source`, `winner`, `custom_addons`, `base_sources` | `Core.GameFs` | pořadí search paths, VPK čtení (`lessons/source-filesystem.md`) |
+| `srclib.preserve`, journal | `Core.Preserve` | jediné místo, kde se přepisuje nebo přesouvá |
+| `srclib.vtf_info`, `vtf2png.decode`, `write_png`, `read_png_any` | `Imaging.Vtf`, `Imaging.Png` | DXT1/5, mipy; PNG bez externí knihovny (parita) |
+| `ai_package.decode_alpha` | `Imaging.Vtf.Alpha` | |
+| `povrch.samples_from`, `read_log` | `Core.Watch.ConsoleLogParser` | značka přilepená za F6, 30 řádků zpět, latin-1 |
+| `povrch.map_faces`, `face_ray`, `cone`, `overlays_at`, `lump` | `Core.Bsp` | lumpy 1,2,3,6,7,12,13,43,44,45,58 |
+| `povrch.analyze`, `category`, `recipe`, `ratio` | `Core.Analysis` | |
+| `povrch.prompt_text`, `SLOVA`, `KAT` | `Core.Prompts.Template` | texty v češtině, datově (JSON resource) |
+| `povrch.make_task`, `tasks` | `Core.Tasks` | §7 |
+| `povrch.step`, `process_image`, `deploy`, `main` | `Core.Watch.Watcher` | §6 |
+| `own_surface.py` | `Core.Surface.OwnSurface` + `Imaging` | §8 |
+| `tile_prep.py` (`auto_crop`, prolnutí, `repeat`) | `Imaging.TilePrep` | |
+| `pbrtool.cs` | `Imaging.Pbr` | kód převzít, měnit jen namespace a API (bajtová parita) |
+| `check_all.py`, `mask_audit.py`, `make_fixes.py` / `scale_fix_update.py`, `vpk_build.py` | `Core.Deploy.PythonPipeline` | **neportuje se** (ADR-10) – volání procesů v pevném pořadí, čtení výstupu („chybejici textury“, „lisi se 0“), zámek hry |
+| úprava VMT a `out\scale_fix.json` v `own_surface` (vlastní VMT, odraz, měřítko) | `Core.Surface.Vmt` | port – je to část zpracování obrázku |
+| `rezerva.py`, `install_rezerva.py`, `samples` (hodnocení) | `Core.Reserve` | v1 jen čtení `out\rezerva\*.json` + instalace; hodnocení addonu (add) až v2 |
+
+---
+
+## 5. Datové formáty (kompatibilní s dneškem)
+
+Přesný popis je v `docs/obnova_povrchu.md` §5. Vzniká `docs/spec/formats.md` (F0).
+
+| soubor | kódování | zápis |
+|---|---|---|
+| `app\data\povrchy\<mat>\prompt.txt` | UTF-8 s BOM, CRLF | po blocích (§7.3) |
+| `app\data\povrchy\<mat>\ukol_<stem>.json` | UTF-8 bez BOM, `indent=1`, `ensure_ascii=False` | `JsonNode`, neznámé klíče a pořadí zachovat |
+| `app\data\povrch_state.json` | UTF-8, `indent=1` | |
+| `out\own_surfaces.json` | UTF-8, `indent=1`, `ensure_ascii=False` | |
+| `out\scale_fix.json`, `mask_audit.json` | dle Pythonu | stav nasazení |
+| VMT | latin-1, CRLF, jen ASCII v komentářích | |
+| `out\app_settings.json` | UTF-8 | nové: cesty, klíče (DPAPI), volby |
+| `out\app_cache\` | – | nové: odvozená data (náhledy, rozbory BSP) |
+
+---
+
+## 6. Hlídač a události
+
+- `Watcher` (BackgroundService) dělá totéž co `povrch.step`, ale místo smyčky po 2 s reaguje na události
+  `FileSystemWatcher` na `console.log` a `surfaces\`. Polling á 2 s zůstává jako záloha, protože FSW na logu,
+  do kterého zapisuje hra, není spolehlivý (ověřit v F2).
+- Hra běží: sleduje se proces `hl2.exe` (WMI nebo polling á 5 s). Nasazení čeká na ukončení hry.
+- `IEventBus` posílá typované události, které odpovídají řádkům `POVRCH:` (`docs/obnova_povrchu.md` §6.2):
+  `TaskCreated`, `SampleAppended`, `OverlayFound`, `BlendFound`, `ReserveCandidates`, `ProcessingStarted`,
+  `ProcessingFailed`, `WaitingForGameExit`, `Deployed`, `WatcherError`.
+  UI je dostává přes WebView2 a CLI je vypisuje (`al watch` ve stejném textovém formátu jako dnes).
+- Chyba jednoho vzorku nesmí shodit hlídač.
+
+---
+
+## 7. Úkoly a prompty
+
+### 7.1 Založení úkolu
+Logika `make_task` 1:1:
+- jeden vzorek = jedna složka;
+- vrstvy = překryvy + materiál pod zaměřovačem, nebo 2 textury prolínacího materiálu;
+- existující vrstva dostane jen nový vzorek a `screen_HHMMSS.jpg`;
+- nové vrstvy se do prompt.txt připojí jako „DALŠÍ VZOREK“.
+
+### 7.2 `ukol_<stem>.json`
+Model `TaskFile` nad `JsonNode`:
+- typované přístupové metody pro známé klíče;
+- neznámé klíče a pořadí se zachovají;
+- stavový automat `stav` podle `docs/obnova_povrchu.md` §5.5. Texty stavů zůstávají česky bez diakritiky, kvůli kompatibilitě s Pythonem.
+
+### 7.3 Zápis `prompt.txt` po blocích
+`prompt.txt` je soubor pro člověka a Claude ho ručně upřesňuje, proto aplikace nikdy nepřepisuje celý soubor.
+1. Parser rozdělí soubor na bloky:
+   - hlavička;
+   - `VRSTVA n` (PROMPT, Negativně, REZERVA, technické řádky);
+   - `DALŠÍ VZOREK`;
+   - patička.
+   Každý blok má **hash obsahu**, uložený v `ukol_<stem>.json` jako `prompt_hash`.
+2. Aplikace smí blok přepsat jen tehdy, když jeho aktuální hash = uložený hash, tedy když blok nikdo ručně neměnil.
+   Jinak nový text nabídne v UI jako návrh (diff) a soubor nezmění.
+3. Přidání bloku (nová vrstva nebo vzorek) je vždy jen připojení na konec.
+4. Round-trip test: parse → serialize musí vrátit bajtově stejný soubor (BOM, CRLF) na všech vzorech.
+
+### 7.4 Upřesnění promptu (Claude API)
+- Vstup:
+  - `screen.jpg`, `hl2_<stem>.png` a `hra_<stem>.png`;
+  - kostra promptu ze šablony;
+  - rozbor (struktura, bezešvost, role vrstvy);
+  - zásady z `lessons/surfaces.md` (systémový prompt jako resource).
+- Výstup: strukturovaně (JSON) `prompt`, `negativ` a `poznamka`. Zapíše se jako návrh, uživatel ho potvrdí.
+  Po potvrzení se uloží do bloku a hlavička PROMPT dostane „(upřesněno Claudem …)“.
+- Model a rozpočet se nastavují (ot. 4). Bez klíče funkce chybí, ale aplikace běží dál.
+
+---
+
+## 8. Zpracování obrázku (port `own_surface`)
+
+Kroky podle `docs/obnova_povrchu.md` §7. Volby receptu (`--crop`, `--normala`, `--relief`, `--meritko`, `--odraz`, `--alfa`,
+`--prolnutx/y`, `--opakovat`, `--oblast`, `--sirka/--vyska`, `--grid`, `--liny`, …) jako typovaný `SurfaceOptions`.
+Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
+- Upscale: obrázek < cíl → `Ai.Upscaler` (ONNX DirectML, ×2/×4). Bez GPU použije CPU, s varováním na dobu.
+  Parita s Upscaylem nebude bajtová, ověřuje se metrikou (SSIM ≥ 0,98 proti Upscaylu na korpusu) a ve hře.
+- Výstup do `custom_src\hd_aa_vlastni_povrchy\` přes `Preserve`. Náhled `novy_<stem>.png`, log `zpracovani_<stem>.log`.
+
+---
+
+## 9. Generování obrázku
+
+- **v1: ručně v ChatGPT**, jako dnes.
+  - UI nabídne „Kopírovat prompt“, „Otevřít hl2_*.png“ (přiložení) a drop zónu.
+  - Přetažený nebo vložený obrázek uloží jako `surfaces\<stem>_NN.png` (další volné NN). Hlídač ho zpracuje.
+- **v2 (volitelně): OpenAI Images API** – prompt + `hl2_<stem>.png` jako reference, 1–4 varianty, výběr v UI.
+  Cena a model v nastavení (ot. 5).
+- Kontrola obrázku před zpracováním:
+  - rozměr (≥ 1024, překryvy ≥ 2048);
+  - poměr stran proti úkolu;
+  - varování, je-li obrázek průhledný, nebo má-li u překryvu bílé nebo prázdné okraje.
+
+---
+
+## 10. Nasazení
+
+- Pořadí je pevné: CheckAll před → MaskAudit → Fixes/ScaleFix → CheckAll po → VpkBuild → „lisi se 0“. Všechny kroky
+  jsou Python skripty v `C:\addonlab\tools\` (ADR-10), aplikace je spouští a vyhodnocuje. Cesta k Pythonu v nastavení.
+  Při chybě se pipeline zastaví a ukáže krok a log.
+- Zámek: proces `hl2.exe` běží → nic se nenasazuje (stav „čeká na zavření hry“). Při nasazení se hra nesmí spustit,
+  takže UI ukáže varování.
+- Po nasazení se `console.log` archivuje do `measure\povrch_MMDD_HHMM.log` a smaže, jak to dělá dnes `deploy`.
+- Nasazení nesmí běžet souběžně s jiným nasazením z Claude CLI (sdílený `custom_src`): zámkový soubor
+  `out\deploy.lock` (ot. 11).
+
+---
+
+## 11. UI (obrazovky)
+
+1. **Úkoly**:
+   - seznam složek a vrstev se stavem, mapou a náhledy hl2 / hra / nový;
+   - filtry podle stavu a mapy;
+   - hledání podle materiálu.
+2. **Detail vrstvy**:
+   - prompt a negativ (editor s diffem návrhu z §7.3, tlačítka „Upřesnit Claudem“ a „Kopírovat“);
+   - obrázky k přiložení a drop zóna;
+   - formulář receptu;
+   - log zpracování;
+   - `setpos` ke zkopírování;
+   - kandidáti z rezervy.
+3. **Porovnání**:
+   - slider hl2 / hra / nový;
+   - verze `_01`, `_02`… a návrat k předchozí (`removed\`);
+   - náhled dlaždice 3×3 kvůli opakování.
+4. **Hlídač**:
+   - start a stop;
+   - živý proud událostí;
+   - indikátor hry;
+   - fronta „čeká na nasazení“ a tlačítko „Nasadit teď“.
+5. **Nastavení**: cesty (hra, workshop, custom_src), API klíče, model Claude, GPU a upscaler, jazyk (cs).
+
+---
+
+## 12. CLI (`al.exe`)
+
+Každá funkce GUI má příkaz. Výstup je textový a čitelný, `--json` dává strojový výstup.
+
+```
+al watch [--once]                         al task new <materiál> [--mapa=…]
+al task list [--stav=…]                   al task show <složka|stem>
+al prompt refine <stem>                   al prompt accept <stem>
+al image add <png> <stem>                 al surface build <png> <materiál> [volby…] [--nasad]
+al deploy [--dry]                         al check pred|po
+al reserve list <materiál>                al reserve install <wid> --material=…
+al log parse <console.log>                al bsp ray <mapa> --pos=… --ang=…
+```
+
+---
+
+## 13. Testy a parita
+
+- **Korpus (F0)**: Python orákulum se spustí s parametrem výstupního kořene (jediná povolená změna Pythonu) nad:
+  - vzory v `povrchy\` a obrázky v `surfaces\`;
+  - logy v `measure\` (vzorky F7 i F6 s přilepenou značkou);
+  - mapami d2_coast_07 a 2–3 dalšími.
+
+  Výstupy (JSON, prompt.txt, PNG, VTF, VMT) se uloží do `C:\addonlab\app\parity\`, mimo git.
+- **Paritní testy** (`Category=Parity`) porovnávají výstup C# s korpusem:
+  - JSON a texty bajtově;
+  - VTF a PNG bajtově (pbrtool port), u upscaleru metrikou.
+- **Kultura**: testy běží i pod `cs-CZ` a `de-AT`.
+- **Unit testy** pro parser logu, BSP, bloky prompt.txt, stavový automat a TaskFile (round-trip).
+- **UI**: vitest pro store a kontrakt. E2E jen ruční kontrolní seznam (v1).
+- **Ve hře**: každá fáze, která mění výstup, končí testem uživatele ve hře (pravidlo 12).
+
+---
+
+## 14. Nastavení, logy, bezpečnost
+
+- `out\app_settings.json`: cesty, volby a klíče (DPAPI).
+- Logy aplikace jsou v `out\app_logs\` (rotace 10 × 5 MB). Události hlídače se zapisují i do `out\povrch_watch.log`, ve stejném formátu jako dnes.
+- Síťová volání jdou jen do Anthropic a OpenAI API. Neposílají osobní údaje, pouze obrázky povrchů a prompty.
+- Stažení modelu upscaleru dělá aplikace sama až po potvrzení v UI (ADR-11): zdroj, licence, velikost, SHA-256
+  kontrola, uložení do `out\app_models\`. Během vývoje stahování jiných nástrojů dál jen po dotazu (pravidlo 5).
+
+---
+
+## 15. Fáze a stav
+
+Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější nahoře v sekci **Stav**.
+
+| fáze | obsah | DoD |
+|---|---|---|
+| **F0 – specifikace a korpus** | `app\docs\spec\` (formáty, parser logu, BSP, recepty, prompt šablony, pipeline own_surface, rozhraní volání Python pipeline nasazení); parametr výstupního kořene v `legacy\povrch.py` (a pro korpus i v kopii own_surface); vygenerovaný korpus `app\parity\` | spec pokrývá všechny moduly z §4; korpus vznikne jedním příkazem a je reprodukovatelný (2× stejný výsledek) |
+| **F1 – kostra řešení** | sln a projekty §4 v `app\src\` (git a adresáře založeny 12. 11.), DI, nastavení, Preserve, EventBus, `al --version`, WPF okno s WebView2 a prázdnou Vue appkou, `build.cmd` | `dotnet build` a `dotnet test` zelené; GUI se otevře; Preserve má testy |
+| **F2 – hra a data** | GameFs (+ VPK), Vtf/Png dekód, ConsoleLogParser, Bsp (paprsek, kužel, překryvy), TaskFile, PromptFile (bloky, hash) | parita na korpusu: vzorky z logů, zásahy paprsku, překryvy, rozbory; round-trip prompt.txt bajtově |
+| **F3 – úkoly a prompty** | Analysis, recipe, šablony promptu, make_task (složky, PNG, JSON, prompt.txt append), `al task …` | založení úkolu z korpusových vzorků = bajtově stejné soubory jako Python |
+| **F4 – zpracování obrazu** | port pbrtool → Imaging, TilePrep, OwnSurface (bez upscale), `al surface build` | VTF, VMT a náhledy bajtově jako orákulum na všech obrázcích korpusu |
+| **F5 – AI** | ONNX upscaler (DirectML) + **správce modelů v aplikaci** (nabídka stažení, licence, SHA-256), Claude upřesnění promptu (§7.4), (volitelně) OpenAI klient | upscale SSIM ≥ 0,98 vůči Upscaylu; model se stáhne a ověří z UI; upřesnění promptu na 3 vzorech schválí uživatel |
+| **F6 – nasazení a hlídač** | PythonPipeline (volání sdílené pipeline, zámek hry a nasazení), Watcher, `al watch`, `al deploy` | celý tok F7 → nasazeno; „lisi se 0“; test ve hře |
+| **F7 – UI** | obrazovky §11, kontrakt, notifikace | uživatel projde celý tok jen v GUI na novém povrchu; kontrolní seznam UI |
+| **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
+
+### Stav
+- **12. 11. 2026** – projekt přepnut na aplikaci. Hotovo:
+  - popis featury (`docs/obnova_povrchu.md`);
+  - nový `CLAUDE.md`;
+  - úklid kořene a `out\`, `work\`, `screenshots\` do `removed\`;
+  - tento plán.
+
+  Ze starého projektu: nasazené povrchy (cesta gravelpath01a/01b, metalwall066c, woodfloor007a,
+  concretefloor026a) **čekají na test ve hře**. Úkol dirtfloor006a čeká na obrázek. Úkol plasterwall013c je v
+  `removed\uklid_20261112\povrchy\`.
+  Rozhodnuto: vlastní git aplikace (ADR-9), AI upscale se správou modelu v aplikaci (ADR-11).
+  **Rozsah upřesněn (12. 11.)**: aplikace jen pro nové povrchy; zbraně, modely a ostatní zůstávají v Claude CLI;
+  pipeline nasazení zůstává v Pythonu (ADR-10). Založen `C:\addonlab\app\` (vlastní git, struktura dle CLAUDE.md),
+  přesunuty: CLAUDE.md, PLAN.md, docs, `povrch.py` + hlídač (`legacy\`, běží odtud), úkoly a stav (`data\`).
+  **Další krok: F0.**
+
+---
+
+## 16. Otevřené otázky (rozhoduje uživatel)
+
+1. ~~Umístění repozitáře~~ → **rozhodnuto 12. 11.: vlastní git** (`C:\addonlab\app\`), dnešní git se po F8 opouští (ADR-9).
+2. ~~make_fixes~~ → rozhodnuto 12. 11. „přepsat vše“, týž den **upřesněno: aplikace jen pro povrchy, pipeline nasazení
+   zůstává v Pythonu** (ADR-10).
+3. **Model upscaleru** → **rozhodnuto 12. 11.: stahování a správa modelu je součást aplikace** (ADR-11). Zbývá vybrat
+   konkrétní model (licence musí dovolit použití; velikost) – návrh v F5, uživatel potvrdí.
+4. **Claude API**: který model na upřesnění promptu, měsíční limit, a jestli se upřesnění má spouštět automaticky
+   u každého nového úkolu.
+5. **OpenAI Images API** v2: ano/ne, rozpočet, kolik variant na vrstvu.
+6. **Jazyk UI**: jen čeština (navrženo), nebo připravit i angličtinu?
+7. **Mazání odvozené cache** (`out\app_cache\`, náhledy): smí aplikace cache mazat (výjimka z „nic nemazat“), nebo
+   i ji přesouvat do `removed\`? Návrh: cache mazat smí, protože ji jde kdykoli vygenerovat znovu.
+8. **Hodnocení nových addonů do rezervy** (`rezerva.py add`) – v2, nebo už v1?
+9. **Distribuce**: jen pro tebe (složka s exe), nebo instalátor (MSIX) pro sdílení?
+10. ~~Nástroje mimo nasazení~~ → **rozhodnuto 12. 11.: zůstávají, jak jsou** (Claude CLI + `tools\`).
+11. **Zámek nasazení** mezi aplikací a Claude CLI: stačí `out\deploy.lock`, který respektuje aplikace i `vpk_build`
+    (vyžaduje malou úpravu sdíleného `vpk_build.py`), nebo jen varování v aplikaci?
+
+---
+
+## 17. Rizika
+
+| riziko | dopad | opatření |
+|---|---|---|
+| bajtová parita pbrtoolu po portu (float, SIMD, pořadí operací) | jiné textury | kód převzít beze změn, testy na korpusu, stejné `MathF`/`Math` volání |
+| upscaler ≠ Upscayl | jiný vzhled zvětšených textur | metrika + test ve hře; Upscayl jako volitelný fallback do F8 |
+| FileSystemWatcher na console.log | zmeškané vzorky | polling jako záloha, 30 řádků zpět, hotové značky podle řádků |
+| souběh Python hlídače a aplikace | dvojí zpracování | do F8 nespouštět oba; aplikace detekuje běžící `povrch.py watch` a varuje |
+| ruční úpravy prompt.txt | ztráta práce | bloky s hashem (§7.3), nikdy celý přepis |
+| WebView2 chybí / jiná verze | GUI nejde | kontrola při startu, CLI funguje vždy |
+| sdílená Python pipeline se změní (úprava pro zbraně/modely) | aplikace přestane správně číst výstup | aplikace čte jen stabilní řádky („chybejici textury“, „lisi se 0“, návratový kód); změny pipeline zapisovat do `C:\addonlab\lessons\tools-workflow.md` |
