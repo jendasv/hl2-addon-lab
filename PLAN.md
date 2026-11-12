@@ -83,6 +83,8 @@ Změna ADR = nový záznam s datem (starý se neruší, jen označí „nahrazen
 | ADR-9 (12. 11.) | Aplikace má **vlastní git** v `C:\addonlab\app\` (v gitu `C:\addonlab` ignorováno). Vše, co patří jen k featuře povrchů, je v `app\` (CLAUDE, PLAN, docs, legacy hlídač, data úkolů). Git `C:\addonlab` zatím slouží ostatním workflow; uživatel ho chce nakonec opustit | uživatel: „vlastní git, současný git bude nakonec opuštěn“; „co bylo součástí featury pro nové textury, přesuneme do app“ |
 | ~~ADR-10a (12. 11.)~~ | ~~Přepsat vše vč. celého `make_fixes`~~ – **nahrazeno ADR-10** | |
 | ADR-10 (12. 11., upřesnění) | Aplikace jen pro povrchy. **Pipeline nasazení zůstává v Pythonu** (`tools\check_all`, `mask_audit`, `make_fixes`/`scale_fix_update`, `vpk_build`) a aplikace ji volá jako proces (Python z LibreOffice) | `0_fixes` generuje `make_fixes` vždy celé a sdílí ho s workflow zbraní/modelů v Claude CLI – druhý generátor by se s ním přetahoval; uživatel: „zbraně, modely a jiné implementace zatím nechány, jak jsou“ |
+| ADR-12 (12. 11.) | **Dvě oddělené funkce místo jednoho hlídače**: (a) **hlídač F7** běží na pozadí aplikace a spouští/zastavuje se v ní (jen čte `console.log` a zakládá úkoly); (b) **instalace povrchu** (zpracování obrázku + nasazení) se spouští **tlačítkem**, ne automaticky po uložení obrázku do `surfaces\` | uživatel: hlídač F7 má být součástí aplikace, instalace povrchu „se bude dělat na spuštění tlačítkem“ |
+| ADR-13 (12. 11.) | **Zámek nasazení `C:\addonlab\out\deploy.lock`** brání dalšímu nasazení, dokud jedno běží – platí pro aplikaci i pro Claude CLI (sdílený `vpk_build.py` zámek respektuje; úprava sdíleného nástroje schválena) | uživatel: „přidat zámek, který bude bránit dalšímu nasazení“ |
 | ADR-11 (12. 11.) | **AI upscale je součást aplikace** včetně správy modelu: aplikace sama nabídne stažení modelu (ESRGAN, ONNX) v Nastavení / při prvním použití, ukáže zdroj, licenci a velikost a stáhne až po potvrzení v UI | uživatel: „chci aby ta možnost byla součástí aplikace“ |
 
 ---
@@ -140,17 +142,35 @@ Přesný popis je v `docs/obnova_povrchu.md` §5. Vzniká `docs/spec/formats.md`
 
 ---
 
-## 6. Hlídač a události
+## 6. Hlídač F7, instalace povrchu a události
 
-- `Watcher` (BackgroundService) dělá totéž co `povrch.step`, ale místo smyčky po 2 s reaguje na události
-  `FileSystemWatcher` na `console.log` a `surfaces\`. Polling á 2 s zůstává jako záloha, protože FSW na logu,
-  do kterého zapisuje hra, není spolehlivý (ověřit v F2).
-- Hra běží: sleduje se proces `hl2.exe` (WMI nebo polling á 5 s). Nasazení čeká na ukončení hry.
+Dnešní `povrch.step` dělá obojí najednou (vzorky F7 i automatické zpracování obrázků). Aplikace to **rozděluje** (ADR-12):
+
+### 6.1 Hlídač F7 (součást aplikace)
+- `F7Watcher` (BackgroundService) jen **čte `console.log` a zakládá úkoly** (§7.1) – logika `samples_from` + `make_task`.
+- **Spouští a zastavuje se v aplikaci** (přepínač na obrazovce Hlídač a v liště; volba „spustit hlídač při startu
+  aplikace“). Stav (běží / zastaven / chyba) je vidět stále. CLI: `al watch start|stop|status`.
+- Reaguje na `FileSystemWatcher` na `console.log` s pollingem á 2 s jako zálohou (FSW na logu, do kterého zapisuje hra,
+  není spolehlivý – ověřit v F2); 30 řádků zpět a hotové značky podle řádků (`povrch_state.json`).
+- Chyba jednoho vzorku hlídač neshodí. Nový úkol → notifikace (Windows toast) + zvýraznění v seznamu úkolů.
+
+### 6.2 Instalace povrchu (tlačítkem)
+- Obrázky v `surfaces\<stem>_NN.png` se **jen detekují** (FSW + sken při otevření) a u vrstvy se ukážou jako
+  „nový obrázek – připraven k instalaci“ s náhledem. **Nic se nezpracuje samo.**
+- Tlačítko **„Instalovat“** u vrstvy (a „Instalovat vybrané“ v seznamu) spustí:
+  kontrolu obrázku (§9) → zpracování (§8) → náhled `novy_<stem>.png` → nasazení (§10) pod zámkem.
+  Volitelně dvoukrokově: „Zpracovat“ (jen zdroj + náhled k porovnání) a pak „Nasadit“.
+- Hra běží → zpracování proběhne, nasazení čeká ve frontě „čeká na zavření hry“ a po ukončení hry se spustí samo
+  jen tehdy, když to uživatel u instalace potvrdil („nasadit po zavření hry“); jinak čeká na tlačítko „Nasadit“.
+- CLI: `al install <stem> [--soubor=<png>] [--jen-zpracovat]`.
+
+### 6.3 Společné
+- Hra běží: sleduje se proces `hl2.exe` (WMI nebo polling á 5 s).
 - `IEventBus` posílá typované události, které odpovídají řádkům `POVRCH:` (`docs/obnova_povrchu.md` §6.2):
   `TaskCreated`, `SampleAppended`, `OverlayFound`, `BlendFound`, `ReserveCandidates`, `ProcessingStarted`,
-  `ProcessingFailed`, `WaitingForGameExit`, `Deployed`, `WatcherError`.
+  `ProcessingFailed`, `WaitingForGameExit`, `Deployed`, `WatcherError`, `WatcherStarted`, `WatcherStopped`,
+  `ImageDetected`, `DeployLocked`.
   UI je dostává přes WebView2 a CLI je vypisuje (`al watch` ve stejném textovém formátu jako dnes).
-- Chyba jednoho vzorku nesmí shodit hlídač.
 
 ---
 
@@ -209,7 +229,7 @@ Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
 
 - **v1: ručně v ChatGPT**, jako dnes.
   - UI nabídne „Kopírovat prompt“, „Otevřít hl2_*.png“ (přiložení) a drop zónu.
-  - Přetažený nebo vložený obrázek uloží jako `surfaces\<stem>_NN.png` (další volné NN). Hlídač ho zpracuje.
+  - Přetažený nebo vložený obrázek uloží jako `surfaces\<stem>_NN.png` (další volné NN). Zpracuje se až tlačítkem „Instalovat“ (§6.2).
 - **v2 (volitelně): OpenAI Images API** – prompt + `hl2_<stem>.png` jako reference, 1–4 varianty, výběr v UI.
   Cena a model v nastavení (ot. 5).
 - Kontrola obrázku před zpracováním:
@@ -227,8 +247,18 @@ Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
 - Zámek: proces `hl2.exe` běží → nic se nenasazuje (stav „čeká na zavření hry“). Při nasazení se hra nesmí spustit,
   takže UI ukáže varování.
 - Po nasazení se `console.log` archivuje do `measure\povrch_MMDD_HHMM.log` a smaže, jak to dělá dnes `deploy`.
-- Nasazení nesmí běžet souběžně s jiným nasazením z Claude CLI (sdílený `custom_src`): zámkový soubor
-  `out\deploy.lock` (ot. 11).
+- **Zámek nasazení** (ADR-13) – `C:\addonlab\out\deploy.lock`:
+  - vytváří se atomicky (`CreateNew`) na **celou** pipeline (CheckAll před … VpkBuild), obsah JSON: `kdo` (app / cli /
+    legacy), `pid`, `od` (čas), `material`, `token`;
+  - drží-li zámek někdo jiný a jeho proces žije → nasazení se **odmítne** (UI: „nasazení běží: kdo, od kdy, co“,
+    událost `DeployLocked`, instalace zůstane ve frontě); proces neexistuje → zámek je mrtvý, převezme se se zápisem
+    do logu (starý obsah do `removed\` přes Preserve);
+  - aplikace předává `token` kroků pipeline proměnnou prostředí `ADDONLAB_DEPLOY_TOKEN` – vlastní kroky tak zámek
+    projdou, cizí ne;
+  - sdílený `tools\vpk_build.py nasad` (a `legacy\povrch.py deploy`) zámek respektují: bez platného tokenu
+    a s živým držitelem skončí hláškou „NASAZENI BEZI …“ a nic nezmění; když zámek neexistuje, vytvoří si vlastní
+    na dobu svého běhu. Úprava sdíleného nástroje je schválená (12. 11.), ostatní workflow tím nic neztrácí;
+  - zámek se uvolní i při chybě (finally); `al deploy unlock` jen po potvrzení a jen u mrtvého držitele.
 
 ---
 
@@ -240,7 +270,7 @@ Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
    - hledání podle materiálu.
 2. **Detail vrstvy**:
    - prompt a negativ (editor s diffem návrhu z §7.3, tlačítka „Upřesnit Claudem“ a „Kopírovat“);
-   - obrázky k přiložení a drop zóna;
+   - obrázky k přiložení a drop zóna; obrázky `_NN` ve `surfaces\` s tlačítkem **„Instalovat“** (§6.2);
    - formulář receptu;
    - log zpracování;
    - `setpos` ke zkopírování;
@@ -249,11 +279,12 @@ Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
    - slider hl2 / hra / nový;
    - verze `_01`, `_02`… a návrat k předchozí (`removed\`);
    - náhled dlaždice 3×3 kvůli opakování.
-4. **Hlídač**:
-   - start a stop;
+4. **Hlídač a instalace**:
+   - hlídač F7: start / stop, „spustit při startu aplikace“, stav (také stále v liště okna);
    - živý proud událostí;
-   - indikátor hry;
-   - fronta „čeká na nasazení“ a tlačítko „Nasadit teď“.
+   - indikátor hry a **indikátor zámku nasazení** (kdo nasazuje, od kdy);
+   - nové obrázky připravené k instalaci s tlačítky „Instalovat“ / „Instalovat vybrané“;
+   - fronta „čeká na zavření hry“ a tlačítko „Nasadit teď“.
 5. **Nastavení**: cesty (hra, workshop, custom_src), API klíče, model Claude, GPU a upscaler, jazyk (cs).
 
 ---
@@ -263,11 +294,12 @@ Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
 Každá funkce GUI má příkaz. Výstup je textový a čitelný, `--json` dává strojový výstup.
 
 ```
-al watch [--once]                         al task new <materiál> [--mapa=…]
+al watch start|stop|status|--once        al task new <materiál> [--mapa=…]
 al task list [--stav=…]                   al task show <složka|stem>
 al prompt refine <stem>                   al prompt accept <stem>
 al image add <png> <stem>                 al surface build <png> <materiál> [volby…] [--nasad]
-al deploy [--dry]                         al check pred|po
+al install <stem> [--soubor=…] [--jen-zpracovat]
+al deploy [--dry]   al deploy unlock      al check pred|po
 al reserve list <materiál>                al reserve install <wid> --material=…
 al log parse <console.log>                al bsp ray <mapa> --pos=… --ang=…
 ```
@@ -314,7 +346,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F3 – úkoly a prompty** | Analysis, recipe, šablony promptu, make_task (složky, PNG, JSON, prompt.txt append), `al task …` | založení úkolu z korpusových vzorků = bajtově stejné soubory jako Python |
 | **F4 – zpracování obrazu** | port pbrtool → Imaging, TilePrep, OwnSurface (bez upscale), `al surface build` | VTF, VMT a náhledy bajtově jako orákulum na všech obrázcích korpusu |
 | **F5 – AI** | ONNX upscaler (DirectML) + **správce modelů v aplikaci** (nabídka stažení, licence, SHA-256), Claude upřesnění promptu (§7.4), (volitelně) OpenAI klient | upscale SSIM ≥ 0,98 vůči Upscaylu; model se stáhne a ověří z UI; upřesnění promptu na 3 vzorech schválí uživatel |
-| **F6 – nasazení a hlídač** | PythonPipeline (volání sdílené pipeline, zámek hry a nasazení), Watcher, `al watch`, `al deploy` | celý tok F7 → nasazeno; „lisi se 0“; test ve hře |
+| **F6 – nasazení, hlídač F7, instalace** | PythonPipeline, **zámek nasazení** (+ úprava sdíleného `vpk_build.py` a `legacy\povrch.py`), F7Watcher se start/stop, instalace tlačítkem (§6.2), `al watch`, `al install`, `al deploy` | celý tok F7 → úkol → obrázek → „Instalovat“ → nasazeno; „lisi se 0“; dvě souběžná nasazení (app + CLI) → druhé odmítnuto; test ve hře |
 | **F7 – UI** | obrazovky §11, kontrakt, notifikace | uživatel projde celý tok jen v GUI na novém povrchu; kontrolní seznam UI |
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
@@ -332,6 +364,8 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   **Rozsah upřesněn (12. 11.)**: aplikace jen pro nové povrchy; zbraně, modely a ostatní zůstávají v Claude CLI;
   pipeline nasazení zůstává v Pythonu (ADR-10). Založen `C:\addonlab\app\` (vlastní git, struktura dle CLAUDE.md),
   přesunuty: CLAUDE.md, PLAN.md, docs, `povrch.py` + hlídač (`legacy\`, běží odtud), úkoly a stav (`data\`).
+  Doplněno: hlídač F7 jako součást aplikace (start/stop), instalace povrchu tlačítkem (ADR-12), zámek nasazení
+  `out\deploy.lock` pro aplikaci i Claude CLI (ADR-13).
   **Další krok: F0.**
 
 ---
@@ -352,8 +386,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 8. **Hodnocení nových addonů do rezervy** (`rezerva.py add`) – v2, nebo už v1?
 9. **Distribuce**: jen pro tebe (složka s exe), nebo instalátor (MSIX) pro sdílení?
 10. ~~Nástroje mimo nasazení~~ → **rozhodnuto 12. 11.: zůstávají, jak jsou** (Claude CLI + `tools\`).
-11. **Zámek nasazení** mezi aplikací a Claude CLI: stačí `out\deploy.lock`, který respektuje aplikace i `vpk_build`
-    (vyžaduje malou úpravu sdíleného `vpk_build.py`), nebo jen varování v aplikaci?
+11. ~~Zámek nasazení~~ → **rozhodnuto 12. 11.: zámek, který brání dalšímu nasazení** (ADR-13, §10).
 
 ---
 
@@ -364,7 +397,8 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | bajtová parita pbrtoolu po portu (float, SIMD, pořadí operací) | jiné textury | kód převzít beze změn, testy na korpusu, stejné `MathF`/`Math` volání |
 | upscaler ≠ Upscayl | jiný vzhled zvětšených textur | metrika + test ve hře; Upscayl jako volitelný fallback do F8 |
 | FileSystemWatcher na console.log | zmeškané vzorky | polling jako záloha, 30 řádků zpět, hotové značky podle řádků |
-| souběh Python hlídače a aplikace | dvojí zpracování | do F8 nespouštět oba; aplikace detekuje běžící `povrch.py watch` a varuje |
+| souběh Python hlídače a aplikace | dvojí zpracování | do F8 nespouštět oba; aplikace detekuje běžící `povrch.py watch` a hlídač F7 nespustí; legacy hlídač zpracovává obrázky automaticky – po spuštění aplikace ho vypnout |
+| zapomenutý / mrtvý zámek nasazení | nic nejde nasadit | kontrola živého PID, převzetí mrtvého zámku, `al deploy unlock` |
 | ruční úpravy prompt.txt | ztráta práce | bloky s hashem (§7.3), nikdy celý přepis |
 | WebView2 chybí / jiná verze | GUI nejde | kontrola při startu, CLI funguje vždy |
 | sdílená Python pipeline se změní (úprava pro zbraně/modely) | aplikace přestane správně číst výstup | aplikace čte jen stabilní řádky („chybejici textury“, „lisi se 0“, návratový kód); změny pipeline zapisovat do `C:\addonlab\lessons\tools-workflow.md` |
