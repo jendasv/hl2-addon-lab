@@ -1,6 +1,6 @@
 # CLAUDE.md – AddonLab Povrchy (all-in-one aplikace, C#/.NET)
 
-Pravidla pro Claude CLI. Úplný plán: `PLAN.md`. Popis původní featury: `docs/obnova_povrchu.md`.
+Pravidla pro Claude CLI. Úplný plán: `PLAN.md`. Popis původní featury: `docs/surface-renewal.md`.
 Specifikace portovaných modulů: `docs/spec/` (vzniká v F0).
 
 **Uživatel komunikuje česky – VŽDY odpovídat česky** (opakovaně připomínal). V odpovědích psát **absolutní cesty**
@@ -90,7 +90,7 @@ pipeline nasazení – ta zůstává v Pythonu a aplikace ji volá (PLAN ADR-10)
 | `app\src\` | C# projekty (AddonLab.Core, .Imaging, .Ai, .Host, .App, .Cli) – vzniká v F1 |
 | `app\ui\` | Vue aplikace – vzniká v F1 |
 | `app\tests\` | xUnit, paritní testy, vitest |
-| `app\docs\obnova_povrchu.md` | popis dnešní featury (vzor) |
+| `app\docs\surface-renewal.md` | popis dnešní featury (vzor) |
 | `app\docs\spec\` | specifikace portovaných modulů (F0) |
 | `app\lessons\app.md` | pasti vývoje aplikace |
 | `app\legacy\povrch.py`, `hlidac_povrchu.cmd` | **dnešní běžící hlídač** (do cutoveru F8), zároveň orákulum pro paritu |

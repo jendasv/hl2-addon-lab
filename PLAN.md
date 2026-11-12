@@ -1,7 +1,7 @@
 # PLAN – AddonLab Povrchy (desktop aplikace)
 
 Založeno 12. 11. 2026, rozsah upřesněn týž den (jen povrchy). Pravidla pro práci: `C:\addonlab\app\CLAUDE.md`.
-Popis dnešní (Python) featury, ze které aplikace vychází: `C:\addonlab\app\docs\obnova_povrchu.md`.
+Popis dnešní (Python) featury, ze které aplikace vychází: `C:\addonlab\app\docs\surface-renewal.md`.
 Zkušenosti: `C:\addonlab\lessons\` (Source, povrchy) a `C:\addonlab\app\lessons\app.md` (aplikace).
 Historie předchozího projektu: `C:\addonlab\removed\koren_md_20261112\plan.md`.
 
@@ -128,7 +128,7 @@ app\
 
 ## 5. Datové formáty (kompatibilní s dneškem)
 
-Přesný popis je v `docs/obnova_povrchu.md` §5. Vzniká `docs/spec/formats.md` (F0).
+Přesný popis je v `docs/surface-renewal.md` §5. Vzniká `docs/spec/formats.md` (F0).
 
 | soubor | kódování | zápis |
 |---|---|---|
@@ -167,7 +167,7 @@ Dnešní `povrch.step` dělá obojí najednou (vzorky F7 i automatické zpracov�
 
 ### 6.3 Společné
 - Hra běží: sleduje se proces `hl2.exe` (WMI nebo polling á 5 s).
-- `IEventBus` posílá typované události, které odpovídají řádkům `POVRCH:` (`docs/obnova_povrchu.md` §6.2):
+- `IEventBus` posílá typované události, které odpovídají řádkům `POVRCH:` (`docs/surface-renewal.md` §6.2):
   `TaskCreated`, `SampleAppended`, `OverlayFound`, `BlendFound`, `ReserveCandidates`, `ProcessingStarted`,
   `ProcessingFailed`, `WaitingForGameExit`, `Deployed`, `WatcherError`, `WatcherStarted`, `WatcherStopped`,
   `ImageDetected`, `DeployLocked`.
@@ -188,7 +188,7 @@ Logika `make_task` 1:1:
 Model `TaskFile` nad `JsonNode`:
 - typované přístupové metody pro známé klíče;
 - neznámé klíče a pořadí se zachovají;
-- stavový automat `stav` podle `docs/obnova_povrchu.md` §5.5. Texty stavů zůstávají česky bez diakritiky, kvůli kompatibilitě s Pythonem.
+- stavový automat `stav` podle `docs/surface-renewal.md` §5.5. Texty stavů zůstávají česky bez diakritiky, kvůli kompatibilitě s Pythonem.
 
 ### 7.3 Zápis `prompt.txt` po blocích
 `prompt.txt` je soubor pro člověka a Claude ho ručně upřesňuje, proto aplikace nikdy nepřepisuje celý soubor.
@@ -217,7 +217,7 @@ Model `TaskFile` nad `JsonNode`:
 
 ## 8. Zpracování obrázku (port `own_surface`)
 
-Kroky podle `docs/obnova_povrchu.md` §7. Volby receptu (`--crop`, `--normala`, `--relief`, `--meritko`, `--odraz`, `--alfa`,
+Kroky podle `docs/surface-renewal.md` §7. Volby receptu (`--crop`, `--normala`, `--relief`, `--meritko`, `--odraz`, `--alfa`,
 `--prolnutx/y`, `--opakovat`, `--oblast`, `--sirka/--vyska`, `--grid`, `--liny`, …) jako typovaný `SurfaceOptions`.
 Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
 - Upscale: obrázek < cíl → `Ai.Upscaler` (ONNX DirectML, ×2/×4). Bez GPU použije CPU, s varováním na dobu.
@@ -359,7 +359,9 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     make_task 11 volání, 38 VTF + PNG + tile_prep, own_surface 27 receptů). **Rozhodnutí:** místo parametru výstupního
     kořene v `povrch.py`/kopii own_surface je korpus obal s přesměrováním globálních cest a zmrazeným časem – orákulum
     ani sdílené nástroje se nemění (`parity.md` §1);
-  - ověření reprodukovatelnosti: běží (`make_corpus.py --overit`);
+  - ověření reprodukovatelnosti **[ověřeno 12. 11.]**: `make_corpus.py --overit` – 2 běhy, 462 souborů, liší se 0
+    (vč. `up2.png` z Upscaylu – na tomto PC deterministický); běh ~16 min; finální korpus = 1. běh → `app\parity\korpus\`;
+  - spec a popis featury přeloženy do angličtiny (`docs\surface-renewal.md`, dřív `obnova_povrchu.md`); pravidlo jazyka v CLAUDE.md;
   - rozhodnuto: vícejazyčné UI, výchozí angličtina, čeština souběžně (ADR-14, ot. 6);
   - **k odsouhlasení uživatelem** (spec): PNG parita pixely místo bajtů (zlib vs. zlib-ng, `imaging.md` §5);
     odchylky `tasks.md` §3–4 (chybné nasazení = stav CHYBA, kolize stemu = nezaložit), `deploy.md` §1 (scale_fix_update
@@ -367,7 +369,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     vlastního zámku), `watcher.md` §2 (obrázek do `obrazky` až po úspěchu).
   **Další krok: F1** (kostra řešení) po odsouhlasení odchylek.
 - **12. 11. 2026** – projekt přepnut na aplikaci. Hotovo:
-  - popis featury (`docs/obnova_povrchu.md`);
+  - popis featury (`docs/surface-renewal.md`);
   - nový `CLAUDE.md`;
   - úklid kořene a `out\`, `work\`, `screenshots\` do `removed\`;
   - tento plán.
