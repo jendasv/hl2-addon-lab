@@ -352,6 +352,23 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **12. 11. 2026 – F4 (zpracování obrazu) – hotovo**:
+  - **pbrtool převzat beze změny algoritmu**: `src\AddonLab.Imaging\Pbr\PbrToolLegacy.cs` generuje
+    `legacy\korpus\port_pbrtool.py` z `C:\addonlab\tools\pbrtool\pbrtool.cs` (jen namespace, `Main` → `Execute`,
+    zachytávaný `Console`; v hlavičce SHA-256 zdroje); `PbrTool.Run(args)` = stejný příkazový řádek jako exe, výpis vždy cs-CZ;
+    **15 příkazů (own se všemi volbami, self, hladká, planks, bake, setalpha, vtf dxt1/dxt5/normal/maxw, neznámý)
+    bajtově shodných s původním `pbrtool.exe`** (.NET Framework 4) – obavy z CRT a saturace `(int)` se nenaplnily;
+  - `TilePrep` (prep, repeat, auto_crop vč. vypsaného řádku) a `OwnAlpha.Bilinear` – parita korpusu `obraz\tile_prep.json`;
+  - `Core.Surface`: `SurfaceOptions` (OPTS, staré názvy, paměť), `OwnVmt` (větve A/B, latin-1), `OwnSurface` (port
+    own_surface.py bez `--nasad`, `IUpscaler`, výsledek `FullScale` pro nasazení); **celý korpus `own\` – 31 receptů:
+    VTF, VMT a `own_surfaces.json` bajtově, mezivýsledky (color, normal, rough, baked, planks, tile, repeat, rgba) po
+    pixelech, výpis (`zpracovani_*.log`) shodný**; mutační kontrola test shodí;
+  - CLI `al surface build <obrázek> <materiál> [--opt k=v]… [--up2 <png>]` (do F5 jen s hotovým 2× obrázkem);
+    pracovní složka aplikace `C:\addonlab\out\app_cache\own\<název>\`; ověřeno v odděleném kořeni
+    `C:\addonlab\app\parity\cli_test\lab\` (nastavení `app_settings_own.json`) = shodné s korpusem;
+  - náhled `novy_<stem>.png` dělá `process_image` hlídače → F6 (dekodér VTF má pixelovou paritu z F2);
+  - 225 testů zelených, `build.cmd fast` OK; paritní testy OwnSurface + pbrtool trvají ~7 min (plné rozlišení 2048).
+  **Další krok: F5** (ONNX upscaler + správce modelů, upřesnění promptu přes Claude) – před stažením modelu se zeptat.
 - **12. 11. 2026 – F3 (úkoly a prompty) – hotovo**:
   - `Analysis`: `MaterialAnalyzer` (analyze – VMT klíče, rozměry, využitá oblast, bezešvost, struktura, alfa), `Recipe`
     (category, ratio, recipe), `PromptTemplate` (prompt_text; tabulky SLOVA/KAT jako resource `prompt_template.cs.json`
@@ -369,7 +386,6 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   - **oprava `.gitignore`**: vzory `data/` a `parity/` ignorovaly i `tests\…\Data\` a `tests\…\Parity\` → paritní testy F2
     se do gitu dostaly až dodatečně (commit ff2d343);
   - 174 testů zelených, `build.cmd` OK.
-  **Další krok: F4** (zpracování obrazu – port pbrtool → Imaging, TilePrep, OwnSurface bez upscale, `al surface build`).
 - **12. 11. 2026 – F2 (hra a data) – hotovo**:
   - `Py`: `PyFormat` (repr, round, %f, %g – přesně přes BigInteger), `PyJson` (json.dumps nad JsonNode, int/float podle
     zdrojového tokenu), `PyText` (splitlines, zápis v textovém režimu); vektory z orákula `legacy\korpus\make_pyformat_vectors.py`;

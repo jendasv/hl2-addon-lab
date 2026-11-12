@@ -64,3 +64,16 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **make_task parita na první pokus díky skládání z hotových portů (12. 11.) [ověřeno]**: TaskMaker jen skládá
   ConsoleLogParser, Bsp, Analysis, PromptTemplate, ReserveIndex, TaskFile a PromptFile, které už měly vlastní paritní
   testy. Mutační kontrola (změna jednoho znaku textu) test shodí – porovnání je skutečné.
+- **pbrtool na .NET 10 = bajtově jako na .NET Framework 4 (12. 11.) [ověřeno – 15 příkazů proti exe]**: převzatý kód
+  dává stejné VTF i PNG (GDI+ přes `System.Drawing.Common`) jako původní `pbrtool.exe`. Převzatý kód neupravovat ručně –
+  přegenerovat `legacy\korpus\port_pbrtool.py`; `Console` je alias na `PbrConsole` (výstup se zachytává, kultura cs-CZ).
+- **Python `json.dump` do souboru otevřeného v textovém režimu = CRLF (12. 11.) [ověřeno korpusem own]**: `own_surfaces.json`,
+  `scale_fix.json` i připisování do `phase4_keep.txt` mají na Windows `\r\n`, bez koncového nového řádku (json). `PyJson.Dumps`
+  dává `\n` → při zápisu nahradit; jinak bajtová parita padne a gitový diff ukáže celý soubor.
+- **Upscale se v paritě nahrazuje vstupem z korpusu (12. 11.) [ověřeno]**: `IUpscaler` v testu kopíruje orákulem
+  vytvořený `up2.png`; zbytek řetězce (pbrtool, VTF) pak musí být bajtově shodný. Totéž umí CLI přes `--up2`.
+- **Zpětná lomítka přes Bash – 4. výskyt (12. 11.) [ověřeno – chyba]**: Python v heredocu zapsal do C# doc komentáře
+  `out\app_cache` jako `out` + BEL + `pp_cache` (build CS1570). Platí bez výjimky: obsah s `\` jen přes Write/Edit nebo
+  skript ve scratchpadu s `chr(92)`.
+- **Rozbitá diakritika ve výpisu z Python `print` v nástroji Bash není chyba `al` (12. 11.) [ověřeno]**: `al` píše UTF-8
+  (ověřeno bajty), zkomolí to až výpis přes konzoli. Kontrolovat bajty (`od -c`, `repr`), ne zobrazení.
