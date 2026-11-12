@@ -1,6 +1,6 @@
 # data featury (ukoly, stav hlidace) a korpus paritnich testu - mimo git
-data/
-parity/
+/data/
+/parity/
 # .NET
 bin/
 obj/
