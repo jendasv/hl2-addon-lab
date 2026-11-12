@@ -48,4 +48,85 @@
   <data name="app.uiMissing" xml:space="preserve">
     <value>Nenalezeny soubory UI ({0}). Sestav UI pomocí build.cmd.</value>
   </data>
+  <data name="event.OverlayFound" xml:space="preserve">
+    <value>Překryv nad {0}: {1}</value>
+  </data>
+  <data name="event.BlendFound" xml:space="preserve">
+    <value>{0} je prolínací materiál (WorldVertexTransition): úkoly pro {1}</value>
+  </data>
+  <data name="event.ReserveCandidates" xml:space="preserve">
+    <value>Kandidáti z rezervy pro {0}: {1}</value>
+  </data>
+  <data name="event.LayerWithoutHl2Texture" xml:space="preserve">
+    <value>{0}: bez textury HL2 ({1}) – ručně</value>
+  </data>
+  <data name="event.SampleAppended" xml:space="preserve">
+    <value>Další vzorek {0} (stav: {1}) -&gt; {2}</value>
+  </data>
+  <data name="event.TaskCreated" xml:space="preserve">
+    <value>Úkol {0} (mapa {1}, vrstvy: {2}) -&gt; {3}</value>
+  </data>
+  <data name="event.TaskStemCollision" xml:space="preserve">
+    <value>Vrstva {0} nezaložena: {1} patří materiálu {2}</value>
+  </data>
+  <data name="task.state.WaitingForImage" xml:space="preserve">
+    <value>čeká na obrázek</value>
+  </data>
+  <data name="task.state.ProcessingError" xml:space="preserve">
+    <value>chyba zpracování ({0})</value>
+  </data>
+  <data name="task.state.SourceReady" xml:space="preserve">
+    <value>zdroj hotový, čeká na nasazení</value>
+  </data>
+  <data name="task.state.WaitingForConfirmation" xml:space="preserve">
+    <value>zpracováno, čeká na potvrzení</value>
+  </data>
+  <data name="task.state.WaitingForGameExit" xml:space="preserve">
+    <value>čeká na zavření hry</value>
+  </data>
+  <data name="task.state.Deployed" xml:space="preserve">
+    <value>nasazeno ({0})</value>
+  </data>
+  <data name="task.state.DeployError" xml:space="preserve">
+    <value>chyba nasazení ({0})</value>
+  </data>
+  <data name="reserve.verdict.better" xml:space="preserve">
+    <value>lepší</value>
+  </data>
+  <data name="reserve.verdict.differentContent" xml:space="preserve">
+    <value>jiný obsah</value>
+  </data>
+  <data name="reserve.verdict.blurry" xml:space="preserve">
+    <value>rozmazaná</value>
+  </data>
+  <data name="reserve.verdict.noGain" xml:space="preserve">
+    <value>bez přínosu</value>
+  </data>
+  <data name="cli.task.description" xml:space="preserve">
+    <value>Úkoly povrchů (jeden vzorek F7 = jedna složka).</value>
+  </data>
+  <data name="cli.task.list.description" xml:space="preserve">
+    <value>Vypíše úkoly a jejich stav.</value>
+  </data>
+  <data name="cli.task.list.empty" xml:space="preserve">
+    <value>V {0} nejsou žádné úkoly.</value>
+  </data>
+  <data name="cli.task.create.description" xml:space="preserve">
+    <value>Založí úkol ručně (bez vzorku F7: bez paprsku a překryvů).</value>
+  </data>
+  <data name="cli.task.create.material" xml:space="preserve">
+    <value>Materiál, např. wood/woodshutters001a.</value>
+  </data>
+  <data name="cli.task.create.map" xml:space="preserve">
+    <value>Mapa, na které materiál je (zapíše se do prompt.txt).</value>
+  </data>
+  <data name="cli.task.create.done" xml:space="preserve">
+    <value>Složka: {0}</value>
+  </data>
+  <data name="cli.option.format" xml:space="preserve">
+    <value>Výstup: text (lokalizovaný) nebo legacy (řádky POVRCH: jako povrch.py).</value>
+  </data>
+  <data name="error.formatUnknown" xml:space="preserve">
+    <value>Neznámý formát výstupu „{0}“. Použij text nebo legacy.</value>
+  </data>
 </root>

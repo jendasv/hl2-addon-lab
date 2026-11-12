@@ -48,4 +48,85 @@
   <data name="app.uiMissing" xml:space="preserve">
     <value>The UI files were not found ({0}). Build the UI with build.cmd.</value>
   </data>
+  <data name="event.OverlayFound" xml:space="preserve">
+    <value>Overlay over {0}: {1}</value>
+  </data>
+  <data name="event.BlendFound" xml:space="preserve">
+    <value>{0} is a blend material (WorldVertexTransition): tasks for {1}</value>
+  </data>
+  <data name="event.ReserveCandidates" xml:space="preserve">
+    <value>Reserve candidates for {0}: {1}</value>
+  </data>
+  <data name="event.LayerWithoutHl2Texture" xml:space="preserve">
+    <value>{0}: no HL2 texture ({1}) – do it manually</value>
+  </data>
+  <data name="event.SampleAppended" xml:space="preserve">
+    <value>Another sample of {0} (state: {1}) -&gt; {2}</value>
+  </data>
+  <data name="event.TaskCreated" xml:space="preserve">
+    <value>Task {0} (map {1}, layers: {2}) -&gt; {3}</value>
+  </data>
+  <data name="event.TaskStemCollision" xml:space="preserve">
+    <value>Layer {0} not created: {1} belongs to material {2}</value>
+  </data>
+  <data name="task.state.WaitingForImage" xml:space="preserve">
+    <value>waiting for image</value>
+  </data>
+  <data name="task.state.ProcessingError" xml:space="preserve">
+    <value>processing error ({0})</value>
+  </data>
+  <data name="task.state.SourceReady" xml:space="preserve">
+    <value>source ready, waiting for deploy</value>
+  </data>
+  <data name="task.state.WaitingForConfirmation" xml:space="preserve">
+    <value>processed, waiting for confirmation</value>
+  </data>
+  <data name="task.state.WaitingForGameExit" xml:space="preserve">
+    <value>waiting for the game to close</value>
+  </data>
+  <data name="task.state.Deployed" xml:space="preserve">
+    <value>deployed ({0})</value>
+  </data>
+  <data name="task.state.DeployError" xml:space="preserve">
+    <value>deploy error ({0})</value>
+  </data>
+  <data name="reserve.verdict.better" xml:space="preserve">
+    <value>better</value>
+  </data>
+  <data name="reserve.verdict.differentContent" xml:space="preserve">
+    <value>different content</value>
+  </data>
+  <data name="reserve.verdict.blurry" xml:space="preserve">
+    <value>blurry</value>
+  </data>
+  <data name="reserve.verdict.noGain" xml:space="preserve">
+    <value>no gain</value>
+  </data>
+  <data name="cli.task.description" xml:space="preserve">
+    <value>Surface tasks (one F7 sample = one folder).</value>
+  </data>
+  <data name="cli.task.list.description" xml:space="preserve">
+    <value>List tasks with their state.</value>
+  </data>
+  <data name="cli.task.list.empty" xml:space="preserve">
+    <value>No tasks in {0}.</value>
+  </data>
+  <data name="cli.task.create.description" xml:space="preserve">
+    <value>Create a task manually (without an F7 sample: no ray, no overlays).</value>
+  </data>
+  <data name="cli.task.create.material" xml:space="preserve">
+    <value>Material, e.g. wood/woodshutters001a.</value>
+  </data>
+  <data name="cli.task.create.map" xml:space="preserve">
+    <value>Map with the material (written into prompt.txt).</value>
+  </data>
+  <data name="cli.task.create.done" xml:space="preserve">
+    <value>Folder: {0}</value>
+  </data>
+  <data name="cli.option.format" xml:space="preserve">
+    <value>Output: text (localized) or legacy (POVRCH: lines like povrch.py).</value>
+  </data>
+  <data name="error.formatUnknown" xml:space="preserve">
+    <value>Unknown output format '{0}'. Use text or legacy.</value>
+  </data>
 </root>

@@ -44,6 +44,10 @@ public sealed class AppPaths
     [JsonPropertyName("workshop")]
     public string Workshop { get; set; } = @"C:\Program Files (x86)\Steam\steamapps\workshop\content\220";
 
+    /// <summary>Task folders (one F7 sample = one folder); shared with the legacy watcher until F8.</summary>
+    [JsonPropertyName("tasks")]
+    public string Tasks { get; set; } = @"C:\addonlab\app\data\povrchy";
+
     [JsonPropertyName("python")]
     public string Python { get; set; } = @"C:\Program Files\LibreOffice\program\python.exe";
 

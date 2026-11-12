@@ -72,6 +72,9 @@ public sealed partial class TaskFile
         a.Add(sample);
     }
 
+    /// <summary>Wraps a new task object (keys in the caller's order).</summary>
+    public static TaskFile From(JsonObject root) => new(root ?? throw new ArgumentNullException(nameof(root)));
+
     public static TaskFile Parse(string json) =>
         new(PyJson.Parse(json) as JsonObject ?? throw new InvalidDataException("Task file is not a JSON object."));
 

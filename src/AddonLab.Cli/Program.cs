@@ -25,10 +25,10 @@ public static class Program
 
         // Built-in System.CommandLine texts (usage, --help, --version) follow the UI culture.
         System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
-        return BuildRoot(store, language).Parse(args).Invoke();
+        return BuildRoot(store, language, services).Parse(args).Invoke();
     }
 
-    internal static RootCommand BuildRoot(SettingsStore store, string language)
+    internal static RootCommand BuildRoot(SettingsStore store, string language, IServiceProvider services)
     {
         string T(string key, params object?[] a) => Text.Get(key, language, a);
 
@@ -67,7 +67,7 @@ public static class Program
             return 0;
         });
 
-        return new RootCommand(T("cli.description")) { langOption, settingsCommand };
+        return new RootCommand(T("cli.description")) { langOption, settingsCommand, TaskCommands.Build(services, language) };
     }
 
     /// <summary>Reads <c>--lang=xx</c> or <c>--lang xx</c> from raw arguments.</summary>

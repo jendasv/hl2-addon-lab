@@ -1,0 +1,48 @@
+using AddonLab.Core.Events;
+using AddonLab.Core.Py;
+using AddonLab.Core.Tasks;
+
+namespace AddonLab.Host.Localization;
+
+/// <summary>Localized texts of Core events and task states (ADR-14: Core sends codes, the edge translates).</summary>
+public static class EventText
+{
+    /// <summary>Localized one-line text of an event (key <c>event.&lt;Code&gt;</c>); unknown events → the code.</summary>
+    public static string Format(AppEvent e, string language)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        string T(params object?[] a) => Text.Get("event." + e.Code, language, a);
+        return e switch
+        {
+            OverlayFound o => T(o.Base, string.Join(", ", o.Overlays)),
+            BlendFound b => T(b.Base, string.Join(" + ", b.Layers)),
+            ReserveCandidates r => T(r.Material, string.Join(", ", r.Candidates.Select(c =>
+                $"{c.Id} {VerdictLabel(c.Verdict, language)} {PyFormat.Fixed(c.Corr, 2)}"))),
+            LayerWithoutHl2Texture l => T(l.Material, l.Reason),
+            SampleAppended s => T(s.Material, StateLabel(TaskState.Parse(s.State), language), s.Folder),
+            TaskCreated t => T(t.Base, t.Map ?? "-", string.Join(", ", t.Layers), t.PromptPath),
+            TaskStemCollision c => T(c.Material, c.Path, c.ExistingMaterial),
+            _ => e.Code,
+        };
+    }
+
+    /// <summary>Localized label of a task state (state values themselves are data – formats.md §3).</summary>
+    public static string StateLabel(TaskState state, string language)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Kind == TaskStateKind.Unknown
+            ? state.Text
+            : Text.Get("task.state." + state.Kind, language, state.Detail);
+    }
+
+    /// <summary>Localized label of a reserve verdict (<c>LEPSI</c>, <c>JINY OBSAH</c>, …); unknown → as is.</summary>
+    public static string VerdictLabel(string? verdict, string language) => verdict switch
+    {
+        "LEPSI" => Text.Get("reserve.verdict.better", language),
+        "JINY OBSAH" => Text.Get("reserve.verdict.differentContent", language),
+        "ROZMAZANA" => Text.Get("reserve.verdict.blurry", language),
+        "NEPRINOS" => Text.Get("reserve.verdict.noGain", language),
+        null => "-",
+        _ => verdict,
+    };
+}
