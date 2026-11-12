@@ -1,60 +1,64 @@
-# Parita – korpus a paritní testy
+# Parity – corpus and parity tests
 
-## 1. Generátor
-`C:\addonlab\app\legacy\korpus\make_corpus.py` (Python orákulum, LibreOffice 3.8):
+## 1. Generator
+`C:\addonlab\app\legacy\korpus\make_corpus.py` (Python oracle, LibreOffice 3.8):
 ```
 "C:\Program Files\LibreOffice\program\python.exe" app\legacy\korpus\make_corpus.py                 → app\parity\korpus\
-… make_corpus.py --casti=log,bsp --out=<složka>                                                    → jen vybrané části
-… make_corpus.py --casti=own --own=wood/woodfloor007a,overlays/gravelpath01a                      → jen vybrané recepty
-… make_corpus.py --overit                                                                          → 2 běhy (parity\overeni_a, _b) + parity\overeni.json
+… make_corpus.py --casti=log,bsp --out=<folder>                                                    → selected parts only
+… make_corpus.py --casti=own --own=wood/woodfloor007a,overlays/gravelpath01a                      → selected recipes only
+… make_corpus.py --overit                                                                          → 2 runs (parity\overeni_a, _b) + parity\overeni.json
 ```
-**Nemění** sdílené nástroje ani `legacy\povrch.py` (rozhodnutí F0: místo parametru výstupního kořene v kódu orákula
-obal s přesměrováním globálních cest – `povrch.UKOLY/SURF/SHOTS/STATE`, `own_surface.ROOT/DEST/MEMORY`,
-`srclib.CUSTOM` jen během own, `srclib.preserve` vypnutý; čas zmrazený na 12. 11. 2026 12:00:00).
-Čte: hru, `custom_src`, `measure\`, `surfaces\`, `out\rezerva`, `out\scale_fix.json`, `out\phase4_keep.txt`,
-`out\own_surfaces.json` (recepty), `removed\uklid_20261112\work\` (vstupy starších receptů). Zapisuje jen do `app\parity\`.
-Doba: ~15 min (z toho own ~8 min, obraz ~4 min).
+It does **not** modify the shared tools or `legacy\povrch.py` (F0 decision: instead of an output-root parameter in the
+oracle code, the corpus is a wrapper that redirects global paths – `povrch.UKOLY/SURF/SHOTS/STATE`,
+`own_surface.ROOT/DEST/MEMORY`, `srclib.CUSTOM` only during own, `srclib.preserve` disabled; time frozen at
+12 Nov 2026 12:00:00). The generator is part of the Python oracle (`legacy\`) and keeps its Czech names; corpus file
+names and JSON keys are a test-data format.
+Reads: the game, `custom_src`, `measure\`, `surfaces\`, `out\rezerva`, `out\scale_fix.json`, `out\phase4_keep.txt`,
+`out\own_surfaces.json` (recipes), `removed\uklid_20261112\work\` (inputs of older recipes). Writes only into `app\parity\`.
+Duration: ~15 min (own ~8 min, images ~4 min).
 
-## 2. Obsah `app\parity\korpus\`
-| cesta | obsah | modul C# |
+## 2. Content of `app\parity\korpus\`
+| path | content | C# module |
 |---|---|---|
-| `korpus.json` | verze, části, zmrazený čas, **otisk vstupů** (`custom_src` cesta+velikost+mtime, VPK hry) | – |
-| `manifest.json` | SHA-256 všech souborů (textové po normalizaci §3) | – |
+| `korpus.json` | version, parts, frozen time, **input fingerprint** (`custom_src` path+size+mtime, game VPKs) | – |
+| `manifest.json` | SHA-256 of all files (text files after normalization §3) | – |
 | `log\samples\<log>.json` | `samples_from(lines, 0)` + `base_material` + `pick_map` | ConsoleLogParser |
-| `log\step\<log>.json` | simulace hlídače po řádcích, scénáře A (od začátku), B (první start v půlce), C (zkrácení a znovu) | F7Watcher (log část) |
-| `log\umele\*.log(.json)` | umělé logy (patch, F6 + mapy, data za 12 řádky, čísla `.5`/`-0`, dva vzorky) | ConsoleLogParser |
-| `log\base_material.json` | všechny materiály 4 map → `base_material` | |
-| `bsp\<mapa>_faces.json` | `map_faces` (normála, dist, body, materiál) – d2_coast_07, d1_trainstation_01, d1_canals_01, d3_c17_01 | Bsp |
-| `bsp\<mapa>_rays.json` | 40 paprsků/mapa (vstup `eye`, `ang` jako repr double), `face_ray`, `cone`, `overlays_at`; body překryvů (origin, ±15/17 j) | Bsp |
-| `bsp\vzorky_f7.json` | paprsek a překryvy pro reálné vzorky F7 | Bsp |
-| `analyza\analyza.json` | `analyze`, `category`, `recipe` a `prompt_text` (normal_z None/0/0.71/1), rezerva | Analysis, Template, Reserve |
-| `analyza\ratio.json`, `category.json` | mřížky hodnot | Analysis |
-| `ukoly\povrchy\…` | výsledek `make_task` pro 8 vzorků F7, opakování, 2 ruční úkoly | Tasks, PromptFile, TaskFile |
-| `ukoly\udalosti.json` | vstupy a řádky `POVRCH:` každého volání | IEventBus texty |
-| `ukoly\_vstup_screenshots\` | náhradní screenshoty (deterministické bajty, mtime = zmrazený čas − 10 s) | |
-| `obraz\vtf.json`, `obraz\vtf\*.vtf` | 38 VTF (3 od každého formátu ze základu + vzorky): `vtf_info`, `mip_offsets`, `decode` (16/512/4096), `decode_alpha` | Imaging.Vtf |
-| `obraz\png.json` | `write_png` a `read_png_any` (všechny `surfaces\*.png`) | Imaging.Png |
-| `obraz\tile_prep*.json`, `obraz\tile_prep\` | `auto_crop`, `prep`, `repeat` | Imaging.TilePrep |
-| `own\<tex>\root\…` | own_surface: `custom_src\hd_aa_vlastni_povrchy\…` (VTF, VMT), `work\own_*\` (mezivýsledky pbrtool), `out\own_surfaces.json` | OwnSurface, Pbr, Vmt |
-| `own\<tex>\vystup.txt`, `own\prehled.json` | stdout, volby, výsledek, odebrané záznamy scale_fix, příznak upscale | |
+| `log\step\<log>.json` | watcher simulation line by line, scenarios A (from start), B (first start halfway), C (truncate and regrow) | F7Watcher (log part) |
+| `log\umele\*.log(.json)` | synthetic logs (patch, F6 + maps, data beyond 12 lines, numbers `.5`/`-0`, two samples) | ConsoleLogParser |
+| `log\base_material.json` | all materials of 4 maps → `base_material` | |
+| `bsp\<map>_faces.json` | `map_faces` (normal, dist, points, material) – d2_coast_07, d1_trainstation_01, d1_canals_01, d3_c17_01 | Bsp |
+| `bsp\<map>_rays.json` | 40 rays/map (input `eye`, `ang` as double repr), `face_ray`, `cone`, `overlays_at`; overlay points (origin, ±15/17 units) | Bsp |
+| `bsp\vzorky_f7.json` | ray and overlays for the real F7 samples | Bsp |
+| `analyza\analyza.json` | `analyze`, `category`, `recipe` and `prompt_text` (normal_z None/0/0.71/1), reserve | Analysis, Template, Reserve |
+| `analyza\ratio.json`, `category.json` | value grids | Analysis |
+| `ukoly\povrchy\…` | result of `make_task` for 8 F7 samples, a repeat, 2 manual tasks | Tasks, PromptFile, TaskFile |
+| `ukoly\udalosti.json` | inputs and `POVRCH:` lines of each call | IEventBus legacy texts |
+| `ukoly\_vstup_screenshots\` | substitute screenshots (deterministic bytes, mtime = frozen time − 10 s) | |
+| `obraz\vtf.json`, `obraz\vtf\*.vtf` | 38 VTFs (3 of each base format + samples): `vtf_info`, `mip_offsets`, `decode` (16/512/4096), `decode_alpha` | Imaging.Vtf |
+| `obraz\png.json` | `write_png` and `read_png_any` (all `surfaces\*.png`) | Imaging.Png |
+| `obraz\tile_prep.json`, `obraz\tile_prep\` | `auto_crop`, `prep`, `repeat` | Imaging.TilePrep |
+| `own\<tex>\root\…` | own_surface: `custom_src\hd_aa_vlastni_povrchy\…` (VTF, VMT), `work\own_*\` (pbrtool intermediates), `out\own_surfaces.json` | OwnSurface, Pbr, Vmt |
+| `own\<tex>\vystup.txt`, `own\prehled.json` | stdout, options, result, removed scale_fix records, upscale flag | |
 
-## 3. Pravidla porovnání (paritní testy `Category=Parity`)
-- **Normalizace cest**: v textových souborech (`.txt .json .vmt .log`) se absolutní cesta kořene korpusu (i ve tvaru
-  JSON `\\`) nahradí `<KORPUS>`; C# test generuje do vlastní dočasné složky a normalizuje stejně.
-- **Bajtově**: JSON, prompt.txt, VMT, VTF, výpisy (po masce časů `\d+ s`), `vtf/*.vtf` vstupy jsou kopie.
-- **Pixely, ne bajty**: PNG z `write_png`/`write_rgba`/GDI+ – porovnat `rgb_sha256` (SHA-256 řádků RGB za sebou) a
-  rozměr; důvod: deflate zlib 1.2 vs. zlib-ng ([imaging.md](imaging.md) §5).
-- **Metrikou**: `work\…\up2.png` (Upscayl) – SSIM ≥ 0,98 (F5). Kroky za upscalem se testují s `up2.png` z korpusu jako vstupem.
-- **Množina řádků**: připsané řádky `phase4_keep.txt` (pořadí set v Pythonu) – v korpusu se drží jen počet před během.
-- **Čas**: aplikace v testu dostane `TimeProvider` zmrazený na `2026-11-12 12:00:00` místního času (data `datum`,
-  `screen_120000.jpg`, `12. 11.` ve VMT).
-- **Kultura**: celé paritní testy pustit pod `cs-CZ`, `de-AT`, `en-US` – výsledek stejný.
+## 3. Comparison rules (parity tests, `Category=Parity`)
+- **Path normalization**: in text files (`.txt .json .vmt .log`) the absolute path of the corpus root (also in the JSON
+  `\\` form) is replaced by `<KORPUS>`; the C# test generates into its own temp folder and normalizes the same way.
+- **Byte for byte**: JSON, prompt.txt, VMT, VTF, printed output (after masking times `\d+ s`); `vtf/*.vtf` inputs are copies.
+- **Pixels, not bytes**: PNGs from `write_png`/`write_rgba`/GDI+ – compare `rgb_sha256` (SHA-256 of the RGB rows
+  concatenated) and size; reason: zlib 1.2 vs. zlib-ng deflate ([imaging.md](imaging.md) §5).
+- **By metric**: `work\…\up2.png` (Upscayl) – SSIM ≥ 0.98 (F5). Steps after the upscale are tested with the corpus `up2.png` as input.
+- **Set of lines**: lines appended to `phase4_keep.txt` (Python set order) – the corpus only keeps the count before the run.
+- **Time**: the app under test gets a `TimeProvider` frozen at `2026-11-12 12:00:00` local time (`datum` values,
+  `screen_120000.jpg`, `12. 11.` in the VMT).
+- **Culture**: run all parity tests under `cs-CZ`, `de-AT`, `en-US` – identical results. Also with UI language en and cs
+  (ADR-14) – oracle data must not depend on the UI language.
 
-## 4. Zastaralý korpus
-Korpus odráží stav hry a `custom_src` v okamžiku vzniku (rozbor `hra_*`, recepty, překryvy). Paritní test nejdřív spočte
-otisk vstupů stejným algoritmem jako `otisk_vstupu()` a při neshodě s `korpus.json` test **přeskočí** s hláškou
-„korpus zastaralý – vygenerovat znovu“ (ne selže). Čistě souborové části (log, bsp z VPK, obraz/vtf, umělé logy) na
-custom_src nezávisí jen zčásti (bsp a analýza používají vítěze FS) – hlídá se celý otisk.
+## 4. Stale corpus
+The corpus reflects the state of the game and `custom_src` at creation time (`hra_*` analysis, recipes, overlays). A
+parity test first computes the input fingerprint with the same algorithm as `otisk_vstupu()` and on a mismatch with
+`korpus.json` the test is **skipped** with the message "corpus stale – regenerate" (it does not fail). Purely file-based
+parts (log, synthetic logs, VTF copies) depend on custom_src only partially (bsp and analysis use FS winners) – the
+whole fingerprint is checked.
 
-## 5. DoD F0 – reprodukovatelnost
-`make_corpus.py --overit` → `parity\overeni.json` `"lisi_se": []`. Výsledek ověření: PLAN §15 Stav.
+## 5. F0 DoD – reproducibility
+`make_corpus.py --overit` → `parity\overeni.json` `"lisi_se": []`. Verification result: PLAN §15 Status.

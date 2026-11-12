@@ -1,43 +1,48 @@
-# Analysis – rozbor textury, kategorie, recept
+# Analysis – texture analysis, category, recipe
 
-Modul `AddonLab.Core.Analysis`. Zdroj: `povrch.py` `analyze`, `category`, `ratio`, `recipe`.
-Korpus: `app\parity\korpus\analyza\analyza.json` (65 materiálů: vzorky, own_surfaces, 40 náhodných z d2_coast_07;
-recept a prompt pro `normal_z` ∈ {None, 0.0, 0.71, 1.0}), `ratio.json`, `category.json`.
+Module `AddonLab.Core.Analysis`. Source: `povrch.py` `analyze`, `category`, `ratio`, `recipe`.
+Corpus: `app\parity\korpus\analyza\analyza.json` (65 materials: samples, own_surfaces, 40 random from d2_coast_07;
+recipe and prompt for `normal_z` ∈ {None, 0.0, 0.71, 1.0}), `ratio.json`, `category.json`.
 
-## 1. `analyze(mat)` → dict (pořadí klíčů = pořadí vložení, jde do `ukol_*.json` → `rozbor`)
+## 1. `analyze(mat)` → dict (key order = insertion order, goes into `ukol_*.json` → `rozbor`)
 1. `{"material": mat}`.
-2. VMT `materials/<mat>.vmt`: `BASE.winner` **nebo** `FS.winner` (originál má přednost!). Nenalezen → `chyba: "VMT nenalezen"`, konec.
-3. `txt = decode_text(...)`. `key(k)`: `(?im)^\s*"?<k>"?\s+"?([^"\r\n]+?)"?\s*(//.*)?$` (k escapované),
-   první shoda → `group(1).strip().replace("\\", "/").lower()`, jinak `None`. Hledá se kdekoli v souboru (i v `_DX9` blocích, i zakomentované řádky ne – `^\s*` musí sedět na klíč).
-4. `r.update(...)` v tomto pořadí: `shader` (`re.match(r'\s*"?(\w+)', txt)` group 1, **bez lower**), `basetex`, `basetex2`,
-   `bump` (`$bumpmap`), `surfaceprop`, `keywords` (`%keywords`), `alphamask` = `bool(key("$basealphaenvmapmask"))`,
-   `translucent` = `bool(key("$translucent") or key("$alphatest"))`. Pozn.: hodnota `"0"` je neprázdný řetězec → `True`.
-5. Bez `basetex` → konec.
-6. `t = materials/<basetex>.vtf`; `o = BASE.winner(t)`, `g = FS.winner(t)`; `hra` = `g.label` nebo `None`.
-   Když `g`: `hra_rozmer = [w, h]` z `vtf_info(g.read_head(t, 96))`; vítězný VMT `FS.winner(v)` (tentokrát HRA první)
-   → `hra_meritko` = float z `(?i)\$basetexturetransform"?\s+"[^"]*scale\s+([\d.]+)` nebo `(?i)"?\$texscale"?\s+"?([\d.]+)`, jinak `1.0`.
-7. Bez `o` → konec (klíče `hl2_*` chybí → make_task vrstvu přeskočí „bez HL2 textury – rucne“).
-8. `decode(data, 4096)` (mip 0 u textur ≤ 4096) → `hl2_rozmer = [ow, oh]`.
-9. `vyuzito`: bbox pixelů s `R+G+B > 24`; nic → celý obrázek; šířka bboxu `> 0.92*ow` → `x0,x1 = 0,ow`; obdobně výška.
-10. `bezesva`: jen když `vyuzito` = celý obrázek, jinak `False`. `lum(y,x) = R+G+B`.
+2. VMT `materials/<mat>.vmt`: `BASE.winner` **or** `FS.winner` (the original takes precedence!). Not found →
+   `chyba: "VMT nenalezen"`, stop.
+3. `txt = decode_text(...)`. `key(k)`: `(?im)^\s*"?<k>"?\s+"?([^"\r\n]+?)"?\s*(//.*)?$` (k escaped), first match →
+   `group(1).strip().replace("\\", "/").lower()`, else `None`. Searched anywhere in the file (also inside `_DX9` blocks;
+   `^\s*` must match up to the key, so commented-out lines do not match).
+4. `r.update(...)` in this order: `shader` (`re.match(r'\s*"?(\w+)', txt)` group 1, **not lowercased**), `basetex`,
+   `basetex2`, `bump` (`$bumpmap`), `surfaceprop`, `keywords` (`%keywords`), `alphamask` = `bool(key("$basealphaenvmapmask"))`,
+   `translucent` = `bool(key("$translucent") or key("$alphatest"))`. Note: the value `"0"` is a non-empty string → `True`.
+5. No `basetex` → stop.
+6. `t = materials/<basetex>.vtf`; `o = BASE.winner(t)`, `g = FS.winner(t)`; `hra` = `g.label` or `None`.
+   If `g`: `hra_rozmer = [w, h]` from `vtf_info(g.read_head(t, 96))`; winning VMT `FS.winner(v)` (this time GAME first)
+   → `hra_meritko` = float from `(?i)\$basetexturetransform"?\s+"[^"]*scale\s+([\d.]+)` or
+   `(?i)"?\$texscale"?\s+"?([\d.]+)`, else `1.0`.
+7. No `o` → stop (no `hl2_*` keys → make_task skips the layer with "bez HL2 textury – rucne").
+8. `decode(data, 4096)` (mip 0 for textures ≤ 4096) → `hl2_rozmer = [ow, oh]`.
+9. `vyuzito` (used area): bbox of pixels with `R+G+B > 24`; none → whole image; bbox width `> 0.92*ow` → `x0,x1 = 0,ow`;
+   same for height.
+10. `bezesva` (seamless): only when `vyuzito` = whole image, else `False`. `lum(y,x) = R+G+B`.
     `edge(a, b, n, f) = Σ|f(i,a) - f(i,b)| / max(1,n)` (float).
-    `ex = edge(0, ow-1, oh, lum po sloupcích) / max(1.0, edge(0, 1, oh, …))`, `ey` obdobně řádky; `bezesva = ex < 2.5 and ey < 2.5`.
-11. `struktura`: `gx, gy` = Σ přes `y in range(y0+1, y1-1, 2)`, `x in range(x0+1, x1-1, 2)` z `|lum(y,x+1) - lum(y,x-1)|`
-    a `|lum(y+1,x) - lum(y-1,x)|` (celočíselné součty v float proměnné – v C# `double`, součty jsou celá čísla < 2^53, přesné).
-    `"vodorovna"` když `gy > 1.3*gx`, `"svisla"` když `gx > 1.3*gy`, jinak `"bez smeru"`.
-12. `alfa = bool(decode_alpha(data))` – True pro každý formát s alfa kanálem (viz [imaging.md](imaging.md) §4).
+    `ex = edge(0, ow-1, oh, lum by columns) / max(1.0, edge(0, 1, oh, …))`, `ey` likewise for rows;
+    `bezesva = ex < 2.5 and ey < 2.5`.
+11. `struktura` (structure): `gx, gy` = Σ over `y in range(y0+1, y1-1, 2)`, `x in range(x0+1, x1-1, 2)` of
+    `|lum(y,x+1) - lum(y,x-1)|` and `|lum(y+1,x) - lum(y-1,x)|` (integer sums in a float variable – in C# `double`;
+    sums are integers < 2^53, exact). `"vodorovna"` if `gy > 1.3*gx`, `"svisla"` if `gx > 1.3*gy`, else `"bez smeru"`.
+12. `alfa = bool(decode_alpha(data))` – True for every format with an alpha channel (see [imaging.md](imaging.md) §4).
 
 ## 2. `category(mat, sprop)`
-Pro k v pořadí `wood, concrete, plaster, brick, metal, stone, tile, dirt`: `mat.startswith(k + "/")` nebo
-`k in (sprop or "").lower()` → k. Pak `"gravel"` v mat nebo v `sprop` (**bez lower**) → `dirt`; `"rock"` nebo `"cobble"`
-v mat → `stone`; jinak `None`. Pozn.: `"metal" in "metalpanel"` → metal; `"tile" in "tile"`; pořadí rozhoduje
-(`sprop = "woodpanel"` u kovu → wood).
+For k in the order `wood, concrete, plaster, brick, metal, stone, tile, dirt`: `mat.startswith(k + "/")` or
+`k in (sprop or "").lower()` → k. Then `"gravel"` in mat or in `sprop` (**not lowercased**) → `dirt`; `"rock"` or
+`"cobble"` in mat → `stone`; else `None`. Note: `"metal" in "metalpanel"` → metal; the order decides
+(`sprop = "woodpanel"` on a metal material → wood).
 
 ## 3. `ratio(w, h)` → `"a:b"`
-`min((abs(w/h - a/b), a, b) for a in 1..5 for b in 1..5)` – při shodě rozdílu vyhrává menší a, pak menší b
-(tuple compare). `w/float(h)`.
+`min((abs(w/h - a/b), a, b) for a in 1..5 for b in 1..5)` – on equal difference the smaller a wins, then the smaller b
+(tuple comparison). `w/float(h)`.
 
-## 4. `recipe(a, normal_z)` → (volby, kat, floor, planks)
+## 4. `recipe(a, normal_z)` → (options, kat, floor, planks)
 ```
 ow, oh = hl2_rozmer;  r = max(1, 2048 // max(ow, oh))
 x0,y0,x1,y1 = vyuzito;  o = []
@@ -47,19 +52,19 @@ if vyuzito != (0,0,ow,oh): o += "--oblast=%d,%d,%d,%d" % vyuzito, "--stretch=1"
 kat = category(material, surfaceprop)
 floor = normal_z is not None and normal_z > 0.7
 planks = kat == "wood" and (floor or re.search(r"floor|plank|board", material)) and o == []
-k: když hra_rozmer: k = 2048.0 * hra_meritko / hra_rozmer[0];  k = int(round(k)) if |k - round(k)| < 0.05 else round(k, 2)
-   jinak k = r (int)
-if planks: o += --crop=auto, --normala=planks, --relief=0.35; když bump: --meritko=<k>, --odraz=pbr_surfaces/cube_uvnitr,0.08
+k: if hra_rozmer: k = 2048.0 * hra_meritko / hra_rozmer[0];  k = int(round(k)) if |k - round(k)| < 0.05 else round(k, 2)
+   else k = r (int)
+if planks: o += --crop=auto, --normala=planks, --relief=0.35; if bump: --meritko=<k>, --odraz=pbr_surfaces/cube_uvnitr,0.08
 elif bump and floor and kat != "dirt": --meritko=<k>, --odraz=pbr_surfaces/cube_uvnitr,0.06
 zrnity = re.search(r"gravel|dirt|ground|rock|stone|sand|concrete|asphalt|cobble", material)
 if bump and not planks and kat in (dirt, stone, concrete, tile, None) and zrnity: --normala=hladka
-if material.startswith(("overlays/", "decals/")) and alfa: --alfa=hl2; když zrnity: --prolnutx=96, --prolnuty=96, --opakovat=2
+if material.startswith(("overlays/", "decals/")) and alfa: --alfa=hl2; if zrnity: --prolnutx=96, --prolnuty=96, --opakovat=2
 ```
-- `planks` vrací Python jako `bool` **nebo `re.Match`/`None`** (výraz `a and (b or match)`) – v JSON se nepoužívá, ale
-  `if planks` musí být pravdivostní; v C# `bool`.
-- `--meritko=%s` z `k`: int → `4`, float → `repr` (`5.33`, `2.5`). `round(k, 2)` = Python round ([pyformat.md](pyformat.md) §5).
-- `hra_rozmer[0]` = šířka (výška se nepoužije).
-- Recept je **čistá funkce** rozboru – C# `Recipe.From(Rozbor, double? normalZ)`.
+- Python returns `planks` as a `bool` **or a `re.Match`/`None`** (the expression `a and (b or match)`) – it is not used in
+  JSON, but `if planks` must be truthy; in C# it is a `bool`.
+- `--meritko=%s` of `k`: int → `4`, float → `repr` (`5.33`, `2.5`). `round(k, 2)` = Python round ([pyformat.md](pyformat.md) §5).
+- `hra_rozmer[0]` = width (height is not used).
+- The recipe is a **pure function** of the analysis – C# `Recipe.From(Analysis, double? normalZ)`.
 
-## 5. Ověřeno korpusem
-Všech 65 materiálů × 4 hodnoty `normal_z` (recept, kat, floor, planks, text promptu, negativ, poměr) → `analyza.json`.
+## 5. Verified by the corpus
+All 65 materials × 4 values of `normal_z` (recipe, kat, floor, planks, prompt text, negative prompt, ratio) → `analyza.json`.

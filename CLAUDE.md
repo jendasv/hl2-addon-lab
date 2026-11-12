@@ -24,7 +24,9 @@ pipeline nasazení – ta zůstává v Pythonu a aplikace ji volá (PLAN ADR-10)
 - Lokalizace (ADR-14): `vue-i18n` (`ui/src/locales/en.json` výchozí, `cs.json`), .NET `.resx` (`Strings.resx` = en, `Strings.cs.resx`).
   **Každý nový text v UI/CLI hned v obou jazycích** – žádný natvrdo psaný text v komponentách ani v CLI výpisech.
   Core vrací kódy + parametry, překládá okraj (UI/CLI). Nepřekládá se obsah promptů, datové formáty (`stav`, prompt.txt,
-  VMT) ani legacy řádky `POVRCH:` (parita). Kód, identifikátory a komentáře v kódu anglicky; dokumentace (PLAN, spec, lessons) česky.
+  VMT) ani legacy řádky `POVRCH:` (parita). **Anglicky**: kód, názvy (identifikátory, soubory, projekty), komentáře a technická dokumentace v `docs\`
+  (spec, popis featury). **Česky**: PLAN.md, CLAUDE.md, lessons (pracovní dokumenty pro uživatele) a odpovědi uživateli.
+  (Rozhodnutí uživatele 12. 11.)
 - Testy: xUnit (+ FluentAssertions, Verify), paritní testy proti Python orákulu, vitest pro UI
 
 ## Tvrdá pravidla projektu

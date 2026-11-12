@@ -1,26 +1,28 @@
-# Reserve – kandidáti z rezervy addonů
+# Reserve – candidates from the addon reserve
 
-Modul `AddonLab.Core.Reserve`. Zdroj: `povrch.py` `rezerva()`; `tools\rezerva.py` (hodnocení – mimo v1),
-`tools\install_rezerva.py` (instalace – v1 se **volá jako proces**, stejně jako pipeline nasazení; port až v2 s hodnocením).
-Pravidlo „nejdřív addony“ (CLAUDE pravidlo 11): kandidáti se ukazují u každé vrstvy vždy.
+Module `AddonLab.Core.Reserve`. Source: `povrch.py` `rezerva()`; `tools\rezerva.py` (rating – outside v1),
+`tools\install_rezerva.py` (installation – v1 **calls it as a process**, like the deploy pipeline; port in v2 together
+with rating). Rule "addons first" (CLAUDE rule 11): candidates are always shown for every layer.
 
-## 1. Čtení (`rezerva(mat)`)
-- Soubory `C:\addonlab\out\rezerva\*.json` v pořadí `glob` (NTFS – abecedně; C# řadit ordinal-ignore-case).
-  `wid` = jméno souboru bez přípony (workshop id).
-- Každý JSON rekurzivně: dict s klíči `material` **a** `verdict` = záznam (`dict(o, id=wid)` – kopie s přidaným `id`
-  na konci); jiný dict → rekurze do hodnot (pořadí klíčů); list → prvky. Záznam se dál nezanořuje.
-- Neplatný JSON (`ValueError`) → soubor přeskočit.
-- Index `material → [záznamy]` v pořadí nalezení; cache na celý běh (orákulum nikdy neobnoví – aplikace: invalidovat
-  při změně souborů v `out\rezerva\`).
-- Klíče záznamu (tvoří `rezerva.py`): `material`, `tex`, `w`, `h`, `bump`, `cur_label`, `cur_w`, `hl2_w`, `corr`, `gain`,
-  `verdict` ∈ {`LEPSI`, `JINY OBSAH`, `ROZMAZANA`, `NEPRINOS`}.
+## 1. Reading (`rezerva(mat)`)
+- Files `C:\addonlab\out\rezerva\*.json` in `glob` order (NTFS – alphabetical; C# sorts ordinal-ignore-case).
+  `wid` = file name without extension (workshop id).
+- Each JSON recursively: a dict with both keys `material` **and** `verdict` = record (`dict(o, id=wid)` – a copy with
+  `id` appended at the end); any other dict → recurse into its values (key order); list → its items. A record is not
+  descended into.
+- Invalid JSON (`ValueError`) → skip the file.
+- Index `material → [records]` in discovery order; cached for the whole run (the oracle never refreshes – app:
+  invalidate when files in `out\rezerva\` change).
+- Record keys (written by `rezerva.py`): `material`, `tex`, `w`, `h`, `bump`, `cur_label`, `cur_w`, `hl2_w`, `corr`,
+  `gain`, `verdict` ∈ {`LEPSI`, `JINY OBSAH`, `ROZMAZANA`, `NEPRINOS`} (better / different content / blurry / no gain).
+  Verdicts are data; the UI shows localized labels (ADR-14).
 
-## 2. Řazení a výstup
-`sorted(rz, key=lambda x: (x.get("verdict") != "LEPSI", -(x.get("corr") or 0)))` – stabilní; `LEPSI` první, pak podle
-korelace sestupně. Do prompt.txt a události max 3 ([prompts.md](prompts.md) §3, [tasks.md](tasks.md) §2).
+## 2. Sorting and output
+`sorted(rz, key=lambda x: (x.get("verdict") != "LEPSI", -(x.get("corr") or 0)))` – stable; `LEPSI` first, then by
+correlation descending. At most 3 go into prompt.txt and the event ([prompts.md](prompts.md) §3, [tasks.md](tasks.md) §2).
 
-## 3. Instalace (v1 = proces)
-`python tools\install_rezerva.py <wid> hd_ab_rezerva_lepsi --material=<mat>` (cwd `C:\addonlab`), pak nasazení
-([deploy.md](deploy.md)). Instalace mění `custom_src` → běží **pod zámkem nasazení** jako krok před CheckAll po
-(pořadí: CheckAll před → install_rezerva → MaskAudit → Fixes → CheckAll po → VpkBuild). CLI `al reserve install`.
-Výstup procesu do logu úkolu `rezerva_<stem>.log`.
+## 3. Installation (v1 = process)
+`python tools\install_rezerva.py <wid> hd_ab_rezerva_lepsi --material=<mat>` (cwd `C:\addonlab`), then deploy
+([deploy.md](deploy.md)). Installation changes `custom_src` → runs **under the deploy lock** as a step before CheckAll after
+(order: CheckAll before → install_rezerva → MaskAudit → Fixes → CheckAll after → VpkBuild). CLI `al reserve install`.
+Process output into the task log `rezerva_<stem>.log`.

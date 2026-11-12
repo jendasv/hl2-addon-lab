@@ -1,35 +1,40 @@
-# Specifikace portovaných modulů (F0)
+# Specifications of ported modules (F0)
 
-Zdroj pravdy je kód orákula (stav 12. 11. 2026):
+The source of truth is the oracle code (state as of 12 Nov 2026):
 `C:\addonlab\app\legacy\povrch.py`, `C:\addonlab\tools\own_surface.py`, `tile_prep.py`, `srclib.py`, `vtf2png.py`,
 `ai_package.py` (`decode_alpha`), `texture_detail.py` (`mip_offsets`, `dxt_color_block`), `own_alpha.py`
-(`bilinear`, `write_rgba`), `pbrtool\pbrtool.cs`. Spec popisuje **chování včetně pastí a podivností**, které port musí
-zachovat (ADR-4: port 1:1). Kde se C# záměrně odchýlí, je to v kapitole „Odchylky“ dané spec se zdůvodněním.
+(`bilinear`, `write_rgba`), `pbrtool\pbrtool.cs`. The specs describe **behaviour including traps and oddities** that the
+port must preserve (ADR-4: 1:1 port). Where C# deliberately deviates, it is listed as a "Deviation" in the respective
+spec together with the reason.
 
-| spec | modul C# (PLAN §4) | Python |
+Czech strings in quotes or code blocks are **data** produced by the oracle (file contents, log lines, state values) and
+must stay byte-identical – they are not translated.
+
+| spec | C# module (PLAN §4) | Python |
 |---|---|---|
-| [formats.md](formats.md) | `Core.Tasks.TaskFile`, `PromptFile`, stavové soubory | JSON/prompt.txt/VMT/state |
-| [pyformat.md](pyformat.md) | `Core.PyFormat`, `Core.PyJson` | `json.dumps`, `repr(float)`, `%`-formát, `round` |
+| [formats.md](formats.md) | `Core.Tasks.TaskFile`, `PromptFile`, state files | JSON / prompt.txt / VMT / state |
+| [pyformat.md](pyformat.md) | `Core.PyFormat`, `Core.PyJson` | `json.dumps`, `repr(float)`, `%` formatting, `round` |
 | [gamefs.md](gamefs.md) | `Core.GameFs`, `Core.Preserve` | `srclib.FileSystem`, `Source`, `VPK`, `base_sources`, `custom_addons`, `decode_text`, `vtf_info`, `preserve` |
 | [imaging.md](imaging.md) | `Imaging.Vtf`, `Imaging.Png`, `Imaging.Vtf.Alpha`, `Imaging.TilePrep`, `Imaging.Pbr` | `vtf2png`, `texture_detail`, `ai_package.decode_alpha`, `tile_prep`, `own_alpha`, `pbrtool.cs` |
-| [console-log.md](console-log.md) | `Core.Watch.ConsoleLogParser`, stav hlídače | `samples_from`, `read_log`, `base_material`, `pick_map`, `step` (log část) |
+| [console-log.md](console-log.md) | `Core.Watch.ConsoleLogParser`, watcher state | `samples_from`, `read_log`, `base_material`, `pick_map`, `step` (log part) |
 | [bsp.md](bsp.md) | `Core.Bsp` | `lump`, `map_faces`, `face_ray`, `cone`, `view_dir`, `overlays_at`, `map_bsp` |
 | [analysis.md](analysis.md) | `Core.Analysis` | `analyze`, `category`, `ratio`, `recipe` |
-| [prompts.md](prompts.md) | `Core.Prompts.Template`, `PromptFile` (bloky §7.3) | `SLOVA`, `KAT`, `prompt_text`, skládání prompt.txt v `make_task` |
-| [tasks.md](tasks.md) | `Core.Tasks` | `make_task`, `tasks`, stavový automat |
+| [prompts.md](prompts.md) | `Core.Prompts.Template`, `PromptFile` (blocks, PLAN §7.3) | `SLOVA`, `KAT`, `prompt_text`, prompt.txt assembly in `make_task` |
+| [tasks.md](tasks.md) | `Core.Tasks` | `make_task`, `tasks`, state machine |
 | [own-surface.md](own-surface.md) | `Core.Surface.OwnSurface`, `Core.Surface.Vmt` | `own_surface.py` |
-| [reserve.md](reserve.md) | `Core.Reserve` | `rezerva()` v povrch.py, `rezerva.py`, `install_rezerva.py` |
-| [watcher.md](watcher.md) | `Core.Watch.F7Watcher`, `ImageDetector`, `IEventBus` | `step`, `main`, `process_image`, události `POVRCH:` |
-| [deploy.md](deploy.md) | `Core.Deploy.PythonPipeline`, zámek nasazení | `deploy`, `check_all`, `mask_audit`, `make_fixes`, `scale_fix_update`, `vpk_build` (neportuje se – ADR-10) |
+| [reserve.md](reserve.md) | `Core.Reserve` | `rezerva()` in povrch.py, `rezerva.py`, `install_rezerva.py` |
+| [watcher.md](watcher.md) | `Core.Watch.F7Watcher`, `ImageDetector`, `IEventBus` | `step`, `main`, `process_image`, `POVRCH:` events |
+| [deploy.md](deploy.md) | `Core.Deploy.PythonPipeline`, deploy lock | `deploy`, `check_all`, `mask_audit`, `make_fixes`, `scale_fix_update`, `vpk_build` (not ported – ADR-10) |
 | [parity.md](parity.md) | `tests\…Parity` | `legacy\korpus\make_corpus.py`, `app\parity\` |
 
-## Pokrytí modulů z PLAN §4
-Každý řádek tabulky §4 má spec výše. `Core.Deploy.PythonPipeline` se neportuje, spec popisuje rozhraní volání.
-`Ai.Upscaler`, `Ai.Claude` nemají Python vzor kromě volání Upscaylu – jejich kontrakt je v [own-surface.md](own-surface.md) §Upscale
-a v PLAN §7.4; podrobná spec vznikne v F5 (rozhodnutí o modelu – PLAN §16 ot. 3).
+## Coverage of PLAN §4
+Every row of the §4 table has a spec above. `Core.Deploy.PythonPipeline` is not ported; its spec describes the call
+interface. `Ai.Upscaler` and `Ai.Claude` have no Python model apart from the Upscayl call – their contract is in
+[own-surface.md](own-surface.md) §5 and PLAN §7.4; a detailed spec follows in F5 (model choice – PLAN §16 q. 3).
 
-## Obecné zásady portu (shrnutí z `app\CLAUDE.md`)
-- Kultura invariantní, řazení ordinal, Python `round` = banker's, `//` a `%` = floor, `int` → `long` u offsetů.
-- Výstupní texty a JSON napodobit bajtově – pravidla v [pyformat.md](pyformat.md).
-- Žádný soubor se nemaže ani nepřepisuje bez `Preserve` (výjimky jsou v jednotlivých spec výslovně uvedené –
-  orákulum samo přepisuje `ukol_*.json`, `povrch_state.json`, `own_surfaces.json`, `scale_fix.json` bez zálohy).
+## General porting rules (summary of `app\CLAUDE.md`)
+- Invariant culture, ordinal sorting, Python `round` = banker's rounding, `//` and `%` = floor semantics, `int` → `long` for offsets.
+- Output texts and JSON reproduced byte for byte – rules in [pyformat.md](pyformat.md).
+- No file is deleted or overwritten without `Preserve` (exceptions are named explicitly in the specs – the oracle itself
+  rewrites `ukol_*.json`, `povrch_state.json`, `own_surfaces.json`, `scale_fix.json` without a backup).
+- UI texts are localized (ADR-14); oracle data strings are not.
