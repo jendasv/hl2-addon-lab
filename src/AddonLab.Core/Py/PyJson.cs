@@ -190,6 +190,30 @@ public static class PyJson
         {
             sb.Append(i.ToString(CultureInfo.InvariantCulture));
         }
+        else if (value.TryGetValue<uint>(out var ui))
+        {
+            sb.Append(ui.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value.TryGetValue<ulong>(out var ul))
+        {
+            sb.Append(ul.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value.TryGetValue<short>(out var sh))
+        {
+            sb.Append(sh.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value.TryGetValue<ushort>(out var us))
+        {
+            sb.Append(us.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value.TryGetValue<byte>(out var by))
+        {
+            sb.Append(by.ToString(CultureInfo.InvariantCulture));
+        }
+        else if (value.TryGetValue<BigInteger>(out var bi))
+        {
+            sb.Append(bi.ToString(CultureInfo.InvariantCulture));
+        }
         else
         {
             throw new NotSupportedException("Unsupported JSON value: " + value.GetValueKind());
