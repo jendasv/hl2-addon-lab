@@ -8,6 +8,10 @@
     <ProjectReference Include="..\AddonLab.Imaging\AddonLab.Imaging.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Generated from legacy\povrch.py by legacy\korpus\make_prompt_template.py (parity test checks drift). -->
+    <EmbeddedResource Include="Prompts\prompt_template.cs.json" LogicalName="AddonLab.Core.Prompts.prompt_template.cs.json" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="AddonLab.Core.Tests" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,131 @@
+{
+ "slova": [
+  [
+   "shutter",
+   "zavřená dvoukřídlá dřevěná okenice s vodorovnými žaluziovými lamelami"
+  ],
+  [
+   "woodboard",
+   "zabedněné okno: hrubá prkna přibitá přes otvor"
+  ],
+  [
+   "floor",
+   "podlaha"
+  ],
+  [
+   "stair",
+   "schody"
+  ],
+  [
+   "step",
+   "schodiště"
+  ],
+  [
+   "roof",
+   "střecha"
+  ],
+  [
+   "ceiling",
+   "strop"
+  ],
+  [
+   "door",
+   "dveře"
+  ],
+  [
+   "window",
+   "okno"
+  ],
+  [
+   "trim",
+   "římsa / lemování"
+  ],
+  [
+   "tile",
+   "dlažba / obklad z dlaždic"
+  ],
+  [
+   "wall",
+   "zeď"
+  ],
+  [
+   "fence",
+   "plot"
+  ],
+  [
+   "pipe",
+   "potrubí"
+  ],
+  [
+   "plank",
+   "prkna"
+  ],
+  [
+   "board",
+   "prkna"
+  ],
+  [
+   "crate",
+   "bedna"
+  ],
+  [
+   "sidewalk",
+   "chodník"
+  ],
+  [
+   "road",
+   "silnice"
+  ],
+  [
+   "ground",
+   "terén"
+  ]
+ ],
+ "kat": {
+  "wood": [
+   "dřevo",
+   "dřevo vybledlé do šedohnědé, popraskané podél vláken, zbytky původní barvy se olupují, rezavé hřebíky se skvrnami, nečistota v mezerách, místy lišejník",
+   "nové nebo lakované dřevo, čerstvý nátěr"
+  ],
+  "concrete": [
+   "beton",
+   "beton se skvrnami od zatékající vody, jemné praskliny, odštípnuté hrany, prach a nečistota v pórech, místy mech u spár",
+   "čistý nový beton, leštěný povrch"
+  ],
+  "plaster": [
+   "omítka",
+   "omítka se skvrnami od vody a plísně, praskliny, místy opadaná až na zdivo, vybledlý nátěr",
+   "čerstvě natřená zeď, lesklá barva"
+  ],
+  "brick": [
+   "cihly",
+   "cihly s vydrolenou maltou, výkvěty solí, saze a skvrny od vody, odštípnuté hrany",
+   "nové cihly, čistá malta"
+  ],
+  "metal": [
+   "kov",
+   "kov s rzí a odlupujícím se nátěrem, šmouhy od rzi stékající dolů, důlky a oděrky",
+   "nový lesklý kov, chrom"
+  ],
+  "stone": [
+   "kámen",
+   "kámen s lišejníkem a mechem ve spárách, ohlazené a odštípnuté hrany, skvrny od vody",
+   "nový leštěný kámen"
+  ],
+  "tile": [
+   "dlažba",
+   "dlaždice popraskané, některé chybí nebo jsou uvolněné, špína a mech ve spárách, matný povrch",
+   "nové lesklé dlaždice"
+  ],
+  "dirt": [
+   "hlína / štěrk",
+   "suchá udusaná hlina s kamínky, kořínky a suchou trávou",
+   "tráva, zeleň"
+  ]
+ },
+ "vychozi": [
+  null,
+  "povrch poškozený počasím, skvrny od vody, prach a nečistota, vybledlé barvy",
+  "nový čistý povrch"
+ ]
+}
