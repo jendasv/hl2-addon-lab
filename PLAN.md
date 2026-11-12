@@ -374,7 +374,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     TreatWarningsAsErrors, `latest-recommended`, CA1305/1307/1309/1310/1311 jako chyby), `.editorconfig`, `global.json`
     (SDK 10.0.404, Microsoft Testing Platform);
   - Core: `Preserve` (port `srclib.preserve` + rozšíření `_app\`, kolize `.HHmmss_n`), `EventBus`; Host: nastavení
-    `outpp_settings.json` (stará verze přes Preserve, klíče DPAPI, neznámé klíče se zachovají), `Text` + `Strings.resx`/`Strings.cs.resx`,
+    `out\app_settings.json` (stará verze přes Preserve, klíče DPAPI, neznámé klíče se zachovají), `Text` + `Strings.resx`/`Strings.cs.resx`,
     kontrakt `HostMessage`, `SingleInstance` (mutex; pipe až F6);
   - CLI `al --version`, `al settings [language [en|cs]]`, `--lang`; GUI WPF + WebView2 (UI z `ui\` u exe, dev
     `ADDONLAB_UI_DEV_URL`); UI Vue 3 + vue-i18n en/cs s přepínačem;

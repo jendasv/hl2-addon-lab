@@ -34,7 +34,7 @@ pipeline nasazení – ta zůstává v Pythonu a aplikace ji volá (PLAN ADR-10)
    odvozenou cache, pokud ji uživatel schválí (PLAN §16 ot. 7).
 2. **Nasazovat jen se zavřenou hrou** (`hl2.exe` neběží) a jen kompletní asset (každá textura z VMT existuje).
 3. Pořadí nasazení pevné: CheckAll před → MaskAudit → Fixes/ScaleFix → CheckAll po → VpkBuild → „lisi se 0“.
-   Celá pipeline běží **pod zámkem** `C:ddonlab\out\deploy.lock` (PLAN ADR-13, §10) – drží-li ho jiný živý
+   Celá pipeline běží **pod zámkem** `C:\addonlab\out\deploy.lock` (PLAN ADR-13, §10) – drží-li ho jiný živý
    proces (app, Claude CLI), nasazení se odmítne.
    Hlídač F7 jen zakládá úkoly; zpracování a nasazení obrázku spouští uživatel tlačítkem (PLAN ADR-12).
 4. Opravy cizích souborů jen přes `custom_src\0_fixes` (generuje `Fixes`, vždy přegeneruje vše).

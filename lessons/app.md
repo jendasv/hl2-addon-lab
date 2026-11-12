@@ -37,11 +37,8 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   WebView2; skript musí být DPI-aware (`SetProcessDPIAware`), jinak při škálování 125 % ořízne pravou část okna.
   Tak lze ověřit GUI bez pohledu do obrazovky.
 - **Soubory orákula zapsané `open(..., "w")` mají CRLF (12. 11.) [ověřeno `bsp\*_faces.json`]**: Python na Windows
-  v textovém režimu převede `
-` → `
-` i u JSON bez odsazení; hash v jiném souboru (`faces_sha256`) se ale počítal
-  z textu s `
-`. Při porovnání celých souborů vždy zkontrolovat konce řádků korpusu (`cat -A`), ne předpokládat.
+  v textovém režimu převede LF → CRLF i u JSON bez odsazení; hash v jiném souboru (`faces_sha256`) se ale počítal
+  z textu s LF. Při porovnání celých souborů vždy zkontrolovat konce řádků korpusu (`cat -A`), ne předpokládat.
 - **`JsonNode` z C# hodnot má i `uint`/`ulong`/`byte` (12. 11.) [ověřeno]**: `PyJson` původně uměl jen `int`/`long`/`double`
   → `NotSupportedException` u hodnot z `BinaryPrimitives.ReadUInt32`. Serializer musí pokrýt všechny celočíselné typy.
 - **Pořadí operací s double = parita bit po bitu (12. 11.) [ověřeno korpus `bsp\`]**: Python `sum()` začíná `0 +`, výrazy
@@ -50,8 +47,7 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **`stackalloc` ve smyčce = CA2014 chyba (12. 11.) [ověřeno]**: buffer alokovat jednou před smyčkou.
 - **`build.cmd` spouští `dotnet format --verify-no-changes` (12. 11.) [ověřeno]**: `dotnet build` ani `dotnet test`
   formát nehlídají – před commitem pustit `build.cmd` (nebo `dotnet format AddonLab.slnx`), jinak se chyba nahromadí.
-  Z PowerShellu spouštět `& .uild.cmd` v `C:ddonlabpp`; `cmd /c build.cmd` s upraveným PATH soubor nenašel.
-- **Živé `prompt.txt` nemusí mít strukturu orákula (12. 11.) [ověřeno `data\povrchy
-ature_blendgrassgravel001b`]**:
+  Z PowerShellu spouštět `& .\build.cmd` v `C:\addonlab\app`; `cmd /c build.cmd` s upraveným PATH soubor nenašel.
+- **Živé `prompt.txt` nemusí mít strukturu orákula (12. 11.) [ověřeno `data\povrchy\nature_blendgrassgravel001b`]**:
   Claude při upřesnění odstranil patičku a přeskládal technické řádky. Parser bloků nesmí nic vyžadovat; jen
   rozdělí podle oddělovačů a round-trip musí být bajtový vždy.
