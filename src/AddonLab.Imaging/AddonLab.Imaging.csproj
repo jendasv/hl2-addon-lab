@@ -4,4 +4,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>AddonLab.Imaging</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AddonLab.Core.Tests" />
+  </ItemGroup>
 </Project>

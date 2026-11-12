@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Domain logic, no UI. Platform neutral except where noted. -->
+  <!-- Domain logic, no UI. Windows TFM because it uses AddonLab.Imaging (VTF decode for the analysis). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>AddonLab.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AddonLab.Imaging\AddonLab.Imaging.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AddonLab.Core.Tests" />
   </ItemGroup>
