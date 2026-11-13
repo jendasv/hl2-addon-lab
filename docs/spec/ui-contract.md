@@ -50,3 +50,8 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   reload debounced 700 ms after any `event`) and `LayerDetail.vue` (`task.detail`; copy setpos, prompt without the
   `PROMPT …` heading (`promptForClipboard`) and the save-as path; install / process-only per generated image via
   `install.run`). The tag shows the short UI label `state.<kind>`; the full localized label (with detail) is the tooltip.
+- **Image paste (F7b+)**: in the layer detail Ctrl+V, drag & drop (file or image from a browser) or the "Paste from
+  clipboard" button send `image.save { folder, material, data: base64 PNG }` (non-PNG is converted to PNG in the UI
+  via canvas; PNG is sent byte-exact). The host checks the PNG signature + IHDR (`notImage`), writes
+  `surfaces\.<stem>_<guid>.part` and renames it to the next free `<stem>_NN.png` (never overwrites, `noStem` when the
+  layer has no stem). Result `{ name, path, width, height }`. Clipboard read is allowed only for the app's own origin.

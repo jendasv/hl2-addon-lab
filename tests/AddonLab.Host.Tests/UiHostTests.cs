@@ -89,4 +89,26 @@ public sealed class UiHostTests : IDisposable
         q.Detail("..", "nature/cliff", "cs").Should().BeNull();
         q.Detail("nature_cliff", "nature/other", "cs").Should().BeNull();
     }
+
+    [Fact]
+    public void Pasted_png_is_saved_under_the_next_free_number_and_non_png_is_refused()
+    {
+        var surfaces = Path.Combine(_root, "surfaces");
+        Directory.CreateDirectory(surfaces);
+        File.WriteAllBytes(Path.Combine(surfaces, "cliff_01.png"), [1]);
+        var q = new TaskQueries(Path.Combine(_root, "povrchy"), surfaces, () => []);
+        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R', 0, 0, 4, 0, 0, 0, 2, 0, 8, 6, 0, 0, 0];
+
+        var a = ImageSaver.Save(q, "cliff", png);
+        var b = ImageSaver.Save(q, "cliff", png);
+        (a.Name, a.Width, a.Height, b.Name).Should().Be(("cliff_02.png", 1024, 512, "cliff_03.png"));
+        File.ReadAllBytes(a.Path).Should().Equal(png);
+        File.ReadAllBytes(Path.Combine(surfaces, "cliff_01.png")).Should().Equal([1]);
+
+        var bad = () => ImageSaver.Save(q, "cliff", [0xFF, 0xD8, 0xFF, 0xE0]);
+        bad.Should().Throw<RpcException>().Which.Code.Should().Be("notImage");
+        var noStem = () => ImageSaver.Save(q, "", png);
+        noStem.Should().Throw<RpcException>().Which.Code.Should().Be("noStem");
+        Directory.GetFiles(surfaces).Select(Path.GetFileName).Should().BeEquivalentTo("cliff_01.png", "cliff_02.png", "cliff_03.png");
+    }
 }

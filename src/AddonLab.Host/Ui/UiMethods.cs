@@ -166,6 +166,23 @@ public static class UiMethods
         host.Register("task.detail", (p, _) =>
             Task.FromResult<object?>(queries.Detail(UiHost.Str(p, "folder"), UiHost.Str(p, "material"), Lang())
                 ?? throw new RpcException(RpcErrors.NotFound, UiHost.Str(p, "material"))));
+        host.Register("image.save", (p, _) =>
+        {
+            var folder = UiHost.Str(p, "folder");
+            var material = UiHost.Str(p, "material");
+            var task = queries.FindTask(folder, material) ?? throw new RpcException(RpcErrors.NotFound, material);
+            byte[] data;
+            try
+            {
+                data = Convert.FromBase64String(UiHost.Str(p, "data"));
+            }
+            catch (FormatException)
+            {
+                throw new RpcException(RpcErrors.BadRequest, "data");
+            }
+
+            return Task.FromResult<object?>(ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data));
+        });
         host.Register("watch.start", (_, _) =>
         {
             var block = runner.Start();

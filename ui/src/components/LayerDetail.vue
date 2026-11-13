@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NAlert, NButton, NCard, NCode, NCollapse, NCollapseItem, NEmpty, NImage, NSpace, NTag, NText } from 'naive-ui'
 import { RpcError } from '../host/rpc'
+import {
+  ImageInputError,
+  blobFromDataUrl,
+  dataUrlFromTransfer,
+  imageFromClipboard,
+  imageFromTransfer,
+  mayHoldImage,
+  pngBase64,
+} from '../host/imageInput'
 import { promptForClipboard, useTasksStore, type OperationResult } from '../stores/tasks'
 import { useHostStore } from '../stores/host'
 import { stateKey, stateTagType } from './stateTag'
@@ -38,8 +47,64 @@ async function copy(key: string, text: string): Promise<void> {
 
 function errorText(e: unknown): string {
   if (e instanceof RpcError) return `${t(`rpc.error.${e.code}`)} ${e.message}`.trim()
+  if (e instanceof ImageInputError) return t(`paste.error.${e.code}`)
   return String(e)
 }
+
+const saving = ref(false)
+const dragging = ref(false)
+
+async function saveBlob(blob: Blob | null): Promise<void> {
+  if (!d.value) return
+  result.value = null
+  saving.value = true
+  try {
+    if (!blob) throw new ImageInputError('noImage')
+    const r = await tasks.saveImage(await pngBase64(blob))
+    result.value = { ok: true, text: t('paste.saved', { path: r.path, w: r.width, h: r.height }) }
+  } catch (e) {
+    result.value = { ok: false, text: errorText(e) }
+  } finally {
+    saving.value = false
+  }
+}
+
+async function pasteButton(): Promise<void> {
+  try {
+    await saveBlob(await imageFromClipboard())
+  } catch (e) {
+    result.value = { ok: false, text: errorText(e) }
+  }
+}
+
+function onPaste(e: ClipboardEvent): void {
+  const target = e.target as HTMLElement | null
+  if (!d.value || target?.closest('input, textarea, [contenteditable="true"]')) return
+  e.preventDefault()
+  void saveBlob(imageFromTransfer(e.clipboardData))
+}
+
+function onDragOver(e: DragEvent): void {
+  if (!d.value || !mayHoldImage(e.dataTransfer)) return
+  e.preventDefault()
+  dragging.value = true
+}
+
+async function onDrop(e: DragEvent): Promise<void> {
+  dragging.value = false
+  if (!d.value) return
+  e.preventDefault()
+  const file = imageFromTransfer(e.dataTransfer)
+  const url = file ? null : dataUrlFromTransfer(e.dataTransfer)
+  if (!file && !url) {
+    result.value = { ok: false, text: t('paste.error.dropUrl') }
+    return
+  }
+  await saveBlob(file ?? (await blobFromDataUrl(url!)))
+}
+
+onMounted(() => window.addEventListener('paste', onPaste))
+onBeforeUnmount(() => window.removeEventListener('paste', onPaste))
 
 async function install(image: string, processOnly: boolean): Promise<void> {
   result.value = null
@@ -64,6 +129,11 @@ async function install(image: string, processOnly: boolean): Promise<void> {
     vertical
     :size="16"
     data-test="layer-detail"
+    class="detail"
+    :class="{ dragging }"
+    @dragover="onDragOver"
+    @dragleave="dragging = false"
+    @drop="onDrop"
   >
     <n-space
       align="center"
@@ -171,6 +241,22 @@ async function install(image: string, processOnly: boolean): Promise<void> {
       size="small"
       :title="t('detail.images')"
     >
+      <template #header-extra>
+        <n-button
+          size="small"
+          :loading="saving"
+          data-test="paste-image"
+          @click="pasteButton"
+        >
+          {{ t('paste.button') }}
+        </n-button>
+      </template>
+      <n-text
+        depth="3"
+        style="display: block; margin-bottom: 8px"
+      >
+        {{ t('paste.hint', { name: d.nextImage }) }}
+      </n-text>
       <n-text
         v-if="!d.surfaces.length"
         depth="3"
@@ -256,6 +342,7 @@ async function install(image: string, processOnly: boolean): Promise<void> {
 </template>
 
 <style scoped>
+.detail.dragging { outline: 2px dashed var(--al-accent); outline-offset: 4px; border-radius: 6px; }
 .previews { display: flex; flex-wrap: wrap; gap: 12px; }
 .previews figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .previews figcaption { font-size: 12px; opacity: 0.7; }

@@ -369,6 +369,9 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     obnova po událostech jádra), vpravo detail vrstvy (setpos ke zkopírování, náhledy hl2/hra/nový/screen, prompt bez
     nadpisu do schránky, „ulož jako“ s další volnou cestou, vygenerované obrázky s tlačítky Nasadit / Jen zpracovat,
     rezerva, celý blok, log zpracování); ověřeno nad skutečnými úkoly (3 složky, 6 vrstev, detail trávy);
+  - **vložení obrázku v detailu** (přání uživatele 13. 11.): Ctrl+V, přetažení souboru / obrázku, tlačítko „Vložit ze
+    schránky“ → `image.save` uloží PNG jako další volné `surfaces\<stem>_NN.png` (jiný formát UI převede na PNG, nic
+    nepřepíše, zápis přes `.part` + přejmenování); čtení schránky povoleno jen vlastnímu UI;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =

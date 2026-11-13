@@ -64,7 +64,9 @@
       "failed": "Error:",
       "busy": "Another operation is running:",
       "noImage": "No image ready for",
-      "notHosted": "Not available outside the app."
+      "notHosted": "Not available outside the app.",
+      "notImage": "Not a PNG image:",
+      "noStem": "The layer has no file name (stem)."
     }
   },
   "state": {
@@ -76,5 +78,17 @@
     "WaitingForGameExit": "waiting for game exit",
     "Deployed": "deployed",
     "DeployError": "deploy error"
+  },
+  "paste": {
+    "button": "Paste from clipboard",
+    "hint": "Ctrl+V or drop an image here – it is saved as {name}.",
+    "saved": "Saved {path} ({w} × {h}).",
+    "error": {
+      "noImage": "The clipboard / dropped content holds no image.",
+      "notImage": "This is not an image the app can read.",
+      "denied": "The app may not read the clipboard – use Ctrl+V.",
+      "unsupported": "Reading the clipboard is not supported here – use Ctrl+V.",
+      "dropUrl": "Only a file or the image itself can be dropped, not a link – save the image or copy it and press Ctrl+V."
+    }
   }
 }

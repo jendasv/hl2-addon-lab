@@ -47,6 +47,14 @@ public partial class MainWindow : Window
         core.Settings.AreDevToolsEnabled = true;
         core.Settings.IsStatusBarEnabled = false;
         core.WebMessageReceived += OnWebMessage;
+        // "Paste from clipboard" in the layer detail reads the clipboard: allow it for our own UI only
+        core.PermissionRequested += (_, e) =>
+        {
+            if (e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead && IsOwnUi(e.Uri))
+            {
+                e.State = CoreWebView2PermissionState.Allow;
+            }
+        };
         _store.Saved += (_, s) => Dispatcher.Invoke(() => PostLanguage(s.Language));
 
         _ui = new UiHost(json => Dispatcher.InvokeAsync(() => Web.CoreWebView2?.PostWebMessageAsJson(json)),
@@ -107,6 +115,10 @@ public partial class MainWindow : Window
                 break;
         }
     }
+
+    private static bool IsOwnUi(string uri) =>
+        uri.StartsWith($"https://{VirtualHost}/", StringComparison.OrdinalIgnoreCase)
+        || (Environment.GetEnvironmentVariable("ADDONLAB_UI_DEV_URL") is { Length: > 0 } dev && uri.StartsWith(dev, StringComparison.OrdinalIgnoreCase));
 
     private void PostLanguage(string language) =>
         Web.CoreWebView2?.PostWebMessageAsJson(

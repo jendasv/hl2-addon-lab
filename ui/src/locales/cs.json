@@ -64,7 +64,9 @@
       "failed": "Chyba:",
       "busy": "Běží jiná operace:",
       "noImage": "Žádný obrázek připravený pro",
-      "notHosted": "Mimo aplikaci není k dispozici."
+      "notHosted": "Mimo aplikaci není k dispozici.",
+      "notImage": "Není to obrázek PNG:",
+      "noStem": "Vrstva nemá název souboru (stem)."
     }
   },
   "state": {
@@ -76,5 +78,17 @@
     "WaitingForGameExit": "čeká na zavření hry",
     "Deployed": "nasazeno",
     "DeployError": "chyba nasazení"
+  },
+  "paste": {
+    "button": "Vložit ze schránky",
+    "hint": "Ctrl+V nebo sem přetáhni obrázek – uloží se jako {name}.",
+    "saved": "Uloženo {path} ({w} × {h}).",
+    "error": {
+      "noImage": "Ve schránce / přetaženém obsahu není obrázek.",
+      "notImage": "Tohle není obrázek, který aplikace umí načíst.",
+      "denied": "Aplikace nesmí číst schránku – použij Ctrl+V.",
+      "unsupported": "Čtení schránky tu není podporované – použij Ctrl+V.",
+      "dropUrl": "Přetáhnout jde jen soubor nebo samotný obrázek, ne odkaz – obrázek ulož nebo zkopíruj a dej Ctrl+V."
+    }
   }
 }

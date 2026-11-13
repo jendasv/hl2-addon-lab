@@ -55,6 +55,13 @@ export interface OperationResult {
   preview: string | null
 }
 
+export interface SavedImage {
+  name: string
+  path: string
+  width: number
+  height: number
+}
+
 export interface TaskFilters {
   state: string | null
   map: string | null
@@ -149,6 +156,15 @@ export const useTasksStore = defineStore('tasks', () => {
     }
   }
 
+  /** Saves a pasted / dropped image (base64 PNG) as the layer's next `surfaces\<stem>_NN.png`. */
+  async function saveImage(data: string): Promise<SavedImage> {
+    const s = selected.value
+    if (!s) throw new Error('no layer selected')
+    const r = await call<SavedImage>('image.save', { folder: s.folder, material: s.material, data })
+    await loadDetail()
+    return r
+  }
+
   // the core reports new tasks, processing and deploys as events -> refresh (debounced)
   const host = useHostStore()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -160,5 +176,5 @@ export const useTasksStore = defineStore('tasks', () => {
     },
   )
 
-  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install }
+  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install, saveImage }
 })
