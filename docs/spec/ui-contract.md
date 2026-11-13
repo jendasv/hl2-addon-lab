@@ -1,0 +1,45 @@
+# UI ↔ host contract (F7)
+
+Transport: WebView2 `postMessage`, every message `{ "type": string, "payload"?: any }` (JSON, camelCase).
+C#: `AddonLab.Host/Contract` (`HostMessage`, `Rpc.cs`), router `AddonLab.Host/Ui/UiHost.cs`, methods `Ui/UiMethods.cs`,
+read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/host/rpc.ts`, stores in `ui/src/stores/`.
+
+## 1. Message types
+
+| type | direction | payload |
+|---|---|---|
+| `ui.ready` | UI → host | – (host answers with `settings.language`, starts the status timer) |
+| `settings.language` | host → UI | `{ language }` |
+| `settings.setLanguage` | UI → host | `{ language }` |
+| `rpc` | UI → host | `{ id, method, params? }` |
+| `rpc.result` | host → UI | `{ id, ok, result, error: { code, message } \| null }` – always sent for a request (not after window close) |
+| `event` | host → UI | `{ code, text, time }` – every core `AppEvent`; `code` = record name, `text` localized (`EventText`), `time` HH:mm:ss |
+| `status` | host → UI | `StatusInfo` every 2 s and right after watcher / install / deploy changes |
+
+`rpc` handlers run off the WPF UI thread; posting back is marshalled by the window. Error codes: `badRequest`,
+`unknownMethod`, `notFound`, `failed`, `busy` (another install/deploy runs in this window), `noImage`, `notHosted`
+(UI outside WebView2). The UI translates `rpc.error.<code>`; `message` is a technical detail (path, material).
+
+## 2. Methods (F7a)
+
+| method | params | result |
+|---|---|---|
+| `status.get` | – | `StatusInfo { gameRunning, lock: { holder, since, material, alive } \| null, watcher, watcherHere, busy }`; `watcher` = `Running` (this window) or the `WatchBlock` name (`Free`, `App`, `Legacy`) |
+| `tasks.list` | – | `TaskFolder[] { folder, layers: LayerSummary[] }`, newest folder first; `LayerSummary { material, stem, role, map, state: { kind, text, label }, image, thumb, modified }` |
+| `task.detail` | `folder, material` | `LayerDetail { folder, summary, blendOf, setpos, options, images: { hl2?, game?, new?, screen? }, prompt, reserve, layerText, surfaces: [{ name, url, ready, modified }], nextImage, saveAs, log }` |
+| `watch.start` | – | `{ started, block }` (`block` = why not: `App`, `Legacy`) |
+| `watch.stop` | – | null |
+| `install.list` | – | `{ ready: [{ material, image, folder }], pending: [material] }` |
+| `install.run` | `material, folder?, image?, processOnly?, upscaler?` | `{ status (InstallStatus), summary, preview }` – answers when processing + deploy end |
+| `deploy.pending` | – | `{ status (DeployStatus), summary, preview: null }` |
+
+`state.kind` = `TaskStateKind` name; `state.text` = raw `stav` (data); `state.label` = localized label.
+`setpos` = first sample rounded half-to-even (same as the prompt header).
+
+## 3. Files in the UI
+
+WebView2 virtual hosts (read-only folder mappings set by the window):
+- `https://tasks.addonlab.local/<folder>/<file>` → tasks root (`app\data\povrchy`): `hl2_/hra_/novy_<stem>.png`, `screen.jpg`;
+- `https://surfaces.addonlab.local/<file>` → `C:\addonlab\surfaces` (`<stem>_NN.png`).
+
+Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder names with `..`, `/` or `\` are refused.

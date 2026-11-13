@@ -1,0 +1,92 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using AddonLab.Core.Events;
+using AddonLab.Host.Contract;
+using AddonLab.Host.Ui;
+using FluentAssertions;
+
+namespace AddonLab.Host.Tests;
+
+public sealed class UiHostTests : IDisposable
+{
+    private readonly string _root = Directory.CreateTempSubdirectory("al_ui_").FullName;
+
+    public void Dispose() => Directory.Delete(_root, recursive: true);
+
+    private static HostMessage Rpc(long id, string method, object? parameters = null) =>
+        HostMessage.Create(MessageTypes.Rpc, new { id, method, @params = parameters });
+
+    private static JsonNode Last(List<string> posted, string type)
+    {
+        var m = posted.Select(p => JsonNode.Parse(p)!).Last(n => (string?)n["type"] == type);
+        return m["payload"]!;
+    }
+
+    private sealed record Ping(string Text);
+
+    private sealed record Bang : AppEvent;
+
+    [Fact]
+    public async Task Rpc_answers_with_the_same_id_errors_have_codes_and_events_are_forwarded()
+    {
+        var posted = new List<string>();
+        var bus = new EventBus();
+        using var host = new UiHost(posted.Add, bus, () => "en");
+        host.Register("echo", (p, _) => Task.FromResult<object?>(new Ping(UiHost.Str(p, "text"))));
+        host.Register("boom", (_, _) => throw new InvalidOperationException("x"));
+        host.Register("missing", (_, _) => throw new RpcException(RpcErrors.NotFound, "wood/a"));
+
+        await host.HandleAsync(Rpc(7, "echo", new { text = "hi" }));
+        var r = Last(posted, MessageTypes.RpcResult);
+        ((long)r["id"]!, (bool)r["ok"]!, (string?)r["result"]!["text"]).Should().Be((7, true, "hi"));
+
+        await host.HandleAsync(Rpc(8, "nope"));
+        ((long)Last(posted, MessageTypes.RpcResult)["id"]!, (string?)Last(posted, MessageTypes.RpcResult)["error"]!["code"]).Should().Be((8, RpcErrors.UnknownMethod));
+        await host.HandleAsync(Rpc(9, "echo"));
+        ((string?)Last(posted, MessageTypes.RpcResult)["error"]!["code"]).Should().Be(RpcErrors.BadRequest);
+        await host.HandleAsync(Rpc(10, "boom"));
+        ((string?)Last(posted, MessageTypes.RpcResult)["error"]!["code"]).Should().Be(RpcErrors.Failed);
+        await host.HandleAsync(Rpc(11, "missing"));
+        ((string?)Last(posted, MessageTypes.RpcResult)["error"]!["message"]).Should().Be("wood/a");
+
+        bus.Publish(new Bang());
+        ((string?)Last(posted, MessageTypes.Event)["code"]).Should().Be("Bang");
+    }
+
+    [Fact]
+    public void Task_queries_list_layers_with_state_thumbs_and_detail_with_prompt_images_and_next_name()
+    {
+        var tasks = Path.Combine(_root, "povrchy");
+        var surfaces = Path.Combine(_root, "surfaces");
+        var dir = Path.Combine(tasks, "nature_cliff");
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(surfaces);
+        File.WriteAllText(Path.Combine(dir, "ukol_cliff.json"),
+            """{"material": "nature/cliff", "mapa": "d2_coast_11", "role": "povrch", "pos": [4549.15, 6922.6, 507.99], "ang": [7.6, -130.7, 0.0], "soubor": "cliff", "stav": "ceka na obrazek", "volby": ["--prolnutx=96"]}""");
+        File.WriteAllBytes(Path.Combine(dir, "hl2_cliff.png"), [1]);
+        File.WriteAllBytes(Path.Combine(dir, "novy_cliff.png"), [1]);
+        File.WriteAllBytes(Path.Combine(surfaces, "cliff_01.png"), [1]);
+        File.WriteAllBytes(Path.Combine(surfaces, "cliff_x.png"), [1]);
+        var rule = new string('=', 70);
+        File.WriteAllText(Path.Combine(dir, "prompt.txt"), string.Join("\r\n",
+            "Vzorek", "", rule, "VRSTVA 1: nature/cliff – povrch", rule, "", "PROMPT", "", "skala", "", "Negativně: nic", "", "Ulož jako: x", ""), new UTF8Encoding(true));
+        var q = new TaskQueries(tasks, surfaces, () => []);
+
+        var f = q.List("cs").Should().ContainSingle().Subject;
+        f.Folder.Should().Be("nature_cliff");
+        var l = f.Layers.Should().ContainSingle().Subject;
+        (l.Material, l.State.Kind, l.Map).Should().Be(("nature/cliff", "WaitingForImage", "d2_coast_11"));
+        l.Thumb.Should().StartWith("https://tasks.addonlab.local/nature_cliff/novy_cliff.png?v=");
+
+        var d = q.Detail("nature_cliff", "nature/cliff", "cs")!;
+        d.Setpos.Should().Be("setpos 4549 6923 508; setang 8 -131 0");
+        d.Images.Keys.Should().BeEquivalentTo("hl2", "new");
+        d.Prompt.Should().StartWith("PROMPT").And.Contain("skala").And.Contain("Negativně: nic");
+        d.Options.Should().Equal("--prolnutx=96");
+        d.Surfaces.Select(s => s.Name).Should().Equal("cliff_01.png");
+        d.NextImage.Should().Be("cliff_02.png");
+        q.Detail("..", "nature/cliff", "cs").Should().BeNull();
+        q.Detail("nature_cliff", "nature/other", "cs").Should().BeNull();
+    }
+}

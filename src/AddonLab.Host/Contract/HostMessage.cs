@@ -45,6 +45,18 @@ public static class MessageTypes
 
     /// <summary>UI → host: UI is loaded and listening.</summary>
     public const string UiReady = "ui.ready";
+
+    /// <summary>UI → host: request <see cref="RpcRequest"/>.</summary>
+    public const string Rpc = "rpc";
+
+    /// <summary>Host → UI: answer <see cref="RpcResult"/>.</summary>
+    public const string RpcResult = "rpc.result";
+
+    /// <summary>Host → UI: core event <see cref="EventMessage"/>.</summary>
+    public const string Event = "event";
+
+    /// <summary>Host → UI: game / deploy lock / watcher state (<c>Ui.StatusInfo</c>), every 2 s and after changes.</summary>
+    public const string Status = "status";
 }
 
 /// <summary>Payload of the language messages.</summary>

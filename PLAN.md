@@ -357,6 +357,14 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **13. 11. 2026 – F7 (UI) – rozpracováno**:
+  - plán částí: F7a most hostitele (rpc, události, stav, obrázky) → F7b Úkoly + detail vrstvy → F7c Hlídač a instalace →
+    F7d Porovnání → F7e Nastavení → F7f spodní panel konzole agenta (ConPTY + xterm.js);
+  - **F7a hotovo**: kontrakt `rpc` / `rpc.result` (id, kódy chyb) / `event` / `status` (`docs/spec/ui-contract.md`), `UiHost`
+    (směrovač bez WPF, testy), `UiMethods` (status.get, tasks.list, task.detail, watch.start/stop, install.list/run,
+    deploy.pending; jedna instalace naráz v okně), `TaskQueries` (seznam, detail vrstvy, obrázky přes virtuální hosty
+    `tasks.addonlab.local` / `surfaces.addonlab.local` s `?v=mtime`), okno: rpc mimo UI vlákno, stav každé 2 s, hlídač
+    se zastaví při zavření; UI: `host/rpc.ts` (párování podle id, RpcError s kódem), store `host` (stav, proud událostí);
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =

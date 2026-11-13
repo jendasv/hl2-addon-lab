@@ -1,0 +1,211 @@
+using System.Text.Json.Serialization;
+using AddonLab.Core.Deploy;
+using AddonLab.Core.Install;
+using AddonLab.Host.Contract;
+using AddonLab.Host.Settings;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AddonLab.Host.Ui;
+
+/// <summary>Holder of the deploy lock as the UI shows it.</summary>
+public sealed record LockInfo(
+    [property: JsonPropertyName("holder")] string? Holder,
+    [property: JsonPropertyName("since")] string? Since,
+    [property: JsonPropertyName("material")] string? Material,
+    [property: JsonPropertyName("alive")] bool Alive);
+
+/// <summary>
+/// Status line of the window: game running, deploy lock, watcher (<c>WatchBlock</c> name of the claim state, plus whether
+/// this app runs it), whether an install / deploy is running in this app.
+/// </summary>
+public sealed record StatusInfo(
+    [property: JsonPropertyName("gameRunning")] bool GameRunning,
+    [property: JsonPropertyName("lock")] LockInfo? Lock,
+    [property: JsonPropertyName("watcher")] string Watcher,
+    [property: JsonPropertyName("watcherHere")] bool WatcherHere,
+    [property: JsonPropertyName("busy")] string? Busy);
+
+/// <summary>Images ready to install and tasks waiting for a deploy.</summary>
+public sealed record InstallOverview(
+    [property: JsonPropertyName("ready")] IReadOnlyList<ReadyImage> Ready,
+    [property: JsonPropertyName("pending")] IReadOnlyList<string> Pending);
+
+public sealed record ReadyImage(
+    [property: JsonPropertyName("material")] string Material,
+    [property: JsonPropertyName("image")] string Image,
+    [property: JsonPropertyName("folder")] string Folder);
+
+/// <summary>Result of <c>install.run</c> / <c>deploy.pending</c>.</summary>
+public sealed record OperationResult(
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("summary")] string Summary,
+    [property: JsonPropertyName("preview")] string? Preview);
+
+/// <summary>The F7 watcher started from the GUI (same claim and log as <c>al watch</c>).</summary>
+public sealed class WatchRunner(WatchContext context) : IDisposable
+{
+    private IDisposable? _claim;
+    private IDisposable? _log;
+    private CancellationTokenSource? _cts;
+    private Task? _run;
+
+    public bool Running => _run is { IsCompleted: false };
+
+    /// <summary>Starts the watcher; null when it runs, otherwise why not (<see cref="WatchBlock"/>).</summary>
+    public WatchBlock? Start()
+    {
+        if (Running)
+        {
+            return null;
+        }
+
+        var claim = context.TryClaim(out var block);
+        if (claim is null)
+        {
+            return block;
+        }
+
+        _claim = claim;
+        _log = context.WriteLegacyLog();
+        _cts = new CancellationTokenSource();
+        var watcher = context.Create();
+        var token = _cts.Token;
+        _run = Task.Run(() => watcher.RunAsync(token), token);
+        return null;
+    }
+
+    public async Task StopAsync()
+    {
+        if (_cts is null)
+        {
+            return;
+        }
+
+        await _cts.CancelAsync().ConfigureAwait(false);
+        try
+        {
+            if (_run is not null)
+            {
+                await _run.ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+
+        Release();
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        Release();
+    }
+
+    private void Release()
+    {
+        _log?.Dispose();
+        _claim?.Dispose();
+        _cts?.Dispose();
+        (_log, _claim, _cts, _run) = (null, null, null, null);
+    }
+}
+
+/// <summary>What the window keeps from <see cref="UiMethods.Register"/>: the watcher (stopped on close) and the status.</summary>
+public sealed record UiSession(WatchRunner Watch, Func<StatusInfo> Status);
+
+/// <summary>Default RPC methods of the GUI (contract: <c>docs/spec/ui-contract.md</c>).</summary>
+public static class UiMethods
+{
+    /// <summary>Registers the methods; returns the session (watcher runner, status).</summary>
+    public static UiSession Register(UiHost host, IServiceProvider services)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(services);
+        var store = services.GetRequiredService<SettingsStore>();
+        var install = services.GetRequiredService<InstallService>();
+        var deploy = services.GetRequiredService<DeployService>();
+        var watch = services.GetRequiredService<WatchContext>();
+        var runner = new WatchRunner(watch);
+        var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan);
+        string? busy = null;
+        var gate = new SemaphoreSlim(1, 1);
+        string Lang() => store.Load().Language;
+
+        StatusInfo Status()
+        {
+            var l = deploy.Lock.Read();
+            return new StatusInfo(deploy.Game.IsRunning(), l is null ? null : new LockInfo(l.Holder, l.Since, l.Material, deploy.Lock.IsAlive(l)),
+                runner.Running ? "Running" : watch.Status().ToString(), runner.Running, busy);
+        }
+
+        // one install / deploy at a time from this window (the deploy lock guards against other processes)
+        async Task<OperationResult> Exclusive(string what, Func<Task<OperationResult>> run)
+        {
+            if (!await gate.WaitAsync(0).ConfigureAwait(false))
+            {
+                throw new RpcException("busy", busy ?? what);
+            }
+
+            busy = what;
+            host.Post(MessageTypes.Status, Status());
+            try
+            {
+                return await run().ConfigureAwait(false);
+            }
+            finally
+            {
+                busy = null;
+                gate.Release();
+                host.Post(MessageTypes.Status, Status());
+            }
+        }
+
+        host.Register("status.get", (_, _) => Task.FromResult<object?>(Status()));
+        host.Register("tasks.list", (_, _) => Task.FromResult<object?>(queries.List(Lang())));
+        host.Register("task.detail", (p, _) =>
+            Task.FromResult<object?>(queries.Detail(UiHost.Str(p, "folder"), UiHost.Str(p, "material"), Lang())
+                ?? throw new RpcException(RpcErrors.NotFound, UiHost.Str(p, "material"))));
+        host.Register("watch.start", (_, _) =>
+        {
+            var block = runner.Start();
+            host.Post(MessageTypes.Status, Status());
+            return Task.FromResult<object?>(new { started = block is null, block = block?.ToString() });
+        });
+        host.Register("watch.stop", async (_, _) =>
+        {
+            await runner.StopAsync().ConfigureAwait(false);
+            host.Post(MessageTypes.Status, Status());
+            return null;
+        });
+        host.Register("install.list", (_, _) => Task.FromResult<object?>(new InstallOverview(
+            install.Scan().Select(c => new ReadyImage(c.Material, Path.GetFileName(c.Image), Path.GetFileName(Path.GetDirectoryName(c.TaskPath)!))).ToList(),
+            install.Pending().Select(p => Core.Tasks.TaskFile.Load(p).Material ?? p).ToList())));
+        host.Register("install.run", async (p, ct) =>
+        {
+            var material = UiHost.Str(p, "material");
+            var task = (UiHost.OptStr(p, "folder") is { } f ? queries.FindTask(f, material) : queries.FindTask(material))
+                ?? throw new RpcException(RpcErrors.NotFound, material);
+            var image = UiHost.OptStr(p, "image") is { } name
+                ? Path.Combine(install.Paths.Surfaces, Path.GetFileName(name))
+                : install.Scan().Where(c => c.TaskPath == task).Select(c => c.Image).LastOrDefault()
+                  ?? throw new RpcException("noImage", material);
+            if (!File.Exists(image))
+            {
+                throw new RpcException(RpcErrors.NotFound, image);
+            }
+
+            return await Exclusive(material, async () =>
+            {
+                var r = await install.InstallAsync(task, image, UiHost.Flag(p, "processOnly"), UiHost.OptStr(p, "upscaler"), ct).ConfigureAwait(false);
+                return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
+            }).ConfigureAwait(false);
+        });
+        host.Register("deploy.pending", async (_, ct) => await Exclusive("deploy", async () =>
+        {
+            var d = await install.DeployPendingAsync(ct).ConfigureAwait(false);
+            return new OperationResult(d.Status.ToString(), d.Summary, null);
+        }).ConfigureAwait(false));
+        return new UiSession(runner, Status);
+    }
+}

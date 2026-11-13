@@ -40,7 +40,7 @@ public partial class App : Application
             return;
         }
 
-        MainWindow = new MainWindow(store);
+        MainWindow = new MainWindow(_services);
         MainWindow.Show();
     }
 

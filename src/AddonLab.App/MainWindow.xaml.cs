@@ -1,8 +1,12 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
+using AddonLab.Core.Events;
 using AddonLab.Host.Contract;
 using AddonLab.Host.Localization;
 using AddonLab.Host.Settings;
+using AddonLab.Host.Ui;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Web.WebView2.Core;
 
 namespace AddonLab.App;
@@ -10,18 +14,26 @@ namespace AddonLab.App;
 /// <summary>
 /// Hosts the Vue UI. Production: <c>ui\</c> next to the exe served as <c>https://app.addonlab.local/</c>.
 /// Development: set <c>ADDONLAB_UI_DEV_URL=http://localhost:5173</c> to use the Vite dev server.
+/// Task images are served from <see cref="TaskQueries.TasksHost"/> and <see cref="TaskQueries.SurfacesHost"/>.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "Window lifetime ends in Closed, which disposes the fields (ShutdownAsync).")]
 public partial class MainWindow : Window
 {
     private const string VirtualHost = "app.addonlab.local";
 
+    private readonly IServiceProvider _services;
     private readonly SettingsStore _store;
+    private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private UiHost? _ui;
+    private UiSession? _session;
 
-    public MainWindow(SettingsStore store)
+    public MainWindow(IServiceProvider services)
     {
-        _store = store;
+        _services = services;
+        _store = services.GetRequiredService<SettingsStore>();
         InitializeComponent();
         Loaded += async (_, _) => await InitializeWebAsync();
+        Closed += async (_, _) => await ShutdownAsync();
     }
 
     private async Task InitializeWebAsync()
@@ -36,6 +48,23 @@ public partial class MainWindow : Window
         core.Settings.IsStatusBarEnabled = false;
         core.WebMessageReceived += OnWebMessage;
         _store.Saved += (_, s) => Dispatcher.Invoke(() => PostLanguage(s.Language));
+
+        _ui = new UiHost(json => Dispatcher.InvokeAsync(() => Web.CoreWebView2?.PostWebMessageAsJson(json)),
+            _services.GetRequiredService<IEventBus>(), () => _store.Load().Language);
+        _session = UiMethods.Register(_ui, _services);
+        // status reads the lock file and the process list -> off the UI thread
+        _statusTimer.Tick += (_, _) => _ = Task.Run(() => _ui.Post(MessageTypes.Status, _session.Status()));
+
+        if (Directory.Exists(settings.Paths.Tasks))
+        {
+            core.SetVirtualHostNameToFolderMapping(TaskQueries.TasksHost, settings.Paths.Tasks, CoreWebView2HostResourceAccessKind.Allow);
+        }
+
+        var surfaces = Path.Combine(settings.Paths.AddonlabRoot, "surfaces");
+        if (Directory.Exists(surfaces))
+        {
+            core.SetVirtualHostNameToFolderMapping(TaskQueries.SurfacesHost, surfaces, CoreWebView2HostResourceAccessKind.Allow);
+        }
 
         var devUrl = Environment.GetEnvironmentVariable("ADDONLAB_UI_DEV_URL");
         if (!string.IsNullOrEmpty(devUrl))
@@ -62,6 +91,7 @@ public partial class MainWindow : Window
         {
             case MessageTypes.UiReady:
                 PostLanguage(_store.Load().Language);
+                _statusTimer.Start();
                 break;
             case MessageTypes.SettingsSetLanguage:
                 if (message.PayloadAs<LanguagePayload>() is { } payload && !_store.SetLanguage(payload.Language))
@@ -71,10 +101,26 @@ public partial class MainWindow : Window
                 }
 
                 break;
+            case MessageTypes.Rpc when _ui is not null:
+                // off the UI thread: handlers do file and process work
+                _ = Task.Run(() => _ui.HandleAsync(message));
+                break;
         }
     }
 
     private void PostLanguage(string language) =>
         Web.CoreWebView2?.PostWebMessageAsJson(
             HostMessage.Create(MessageTypes.SettingsLanguage, new LanguagePayload(language)).ToJson());
+
+    private async Task ShutdownAsync()
+    {
+        _statusTimer.Stop();
+        if (_session is not null)
+        {
+            await _session.Watch.StopAsync();
+            _session.Watch.Dispose();
+        }
+
+        _ui?.Dispose();
+    }
 }
