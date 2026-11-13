@@ -382,6 +382,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     watch.start → Running → watch.stop → None);
   - oprava 13. 11. (dotaz uživatele): Nasadit u obrázku, který úkol už má zpracovaný a čeká na nasazení (po „Jen zpracovat“),
     jen nasadí – žádné druhé zpracování ani check_all pred (platí i pro `al install`); tlačítko pak zní „Nasadit (už zpracováno)“;
+  - **F7d hotovo**: karta Porovnání v detailu vrstvy – posuvník / vedle sebe mezi libovolnými dvěma obrázky (hl2, ve hře,
+    nová textura, verze `_NN`; výchozí hl2 × nová), dlaždice 3×3 kvůli opakování; návrat ke starší verzi = Nasadit u ní
+    (znovu zpracuje a nasadí – obnova z `removed\` není potřeba, výsledek je stejný);
+  - detail vrstvy: **Upřesnit Claudem** / **Použít návrh** (`prompt.refine|proposal|apply`, jádro z F5), návrh se ukáže
+    nad promptem, u použitého jen „už použitý“; ověřeno čtením návrhu cliffu (použit 08:29); naostro agent z GUI nespuštěn;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =

@@ -32,6 +32,10 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `install.list` | – | `{ ready: [{ material, image, folder }], pending: [material] }` |
 | `install.run` | `material, folder?, image?, processOnly?, upscaler?` | `{ status (InstallStatus), summary, preview }` – answers when processing + deploy end; when the image is the task's processed source still waiting (`SourceReady` + same `obrazek`) and `processOnly` is false, it only deploys (no second processing) |
 | `deploy.pending` | – | `{ status (DeployStatus), summary, preview: null }` |
+| `image.save` | `folder, material, data` (base64 PNG) | `{ name, path, width, height }` (§4) |
+| `prompt.proposal` | `folder, material` | `{ block, note, applied }` or null; `applied` = `pouzito` stamp, `yes` when the PROMPT block already equals the proposal, null |
+| `prompt.refine` | `folder, material` | same as `prompt.proposal` after the agent ran (error `agent` when the CLI fails); minutes |
+| `prompt.apply` | `folder, material` | `{ outcome }` = `ApplyOutcome` (`Applied`, `AlreadyApplied`, `Conflict`, `NoProposal`, `NoLayer`) |
 
 `state.kind` = `TaskStateKind` name; `state.text` = raw `stav` (data); `state.label` = localized label.
 `setpos` = first sample rounded half-to-even (same as the prompt header).
@@ -59,3 +63,6 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   watcher switch – disabled when the watcher runs elsewhere: `AlreadyRunning`, `LegacyRunning`), `EventsDrawer.vue`
   (event stream, newest first, clear), `InstallBar.vue` above the task list (`install.list`: ready images → open the
   layer, pending materials → `deploy.pending`). Overview reloads with the task list after events.
+- **Comparison (F7d)**: `ComparePanel.vue` in the layer detail – slider (left image clipped over the right one) or side by
+  side between any two of hl2 / game / new / `<stem>_NN.png` versions (default hl2 × new, `compare.ts`), and a 3×3 tile
+  of one image. Going back to an older version = Install on it (processed and deployed again).

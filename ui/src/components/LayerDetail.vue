@@ -14,6 +14,8 @@ import {
 } from '../host/imageInput'
 import { promptForClipboard, useTasksStore, type OperationResult } from '../stores/tasks'
 import { useHostStore } from '../stores/host'
+import ComparePanel from './ComparePanel.vue'
+import PromptRefine from './PromptRefine.vue'
 import { stateKey, stateTagType } from './stateTag'
 
 const { t } = useI18n()
@@ -246,6 +248,7 @@ async function install(image: string, processOnly: boolean): Promise<void> {
       >
         {{ t('detail.options', { list: d.options.join(' ') }) }}
       </n-text>
+      <prompt-refine />
     </n-card>
 
     <n-card
@@ -267,6 +270,13 @@ async function install(image: string, processOnly: boolean): Promise<void> {
         style="display: block; margin-bottom: 8px"
       >
         {{ t('paste.hint', { name: d.nextImage }) }}
+      </n-text>
+      <n-text
+        v-if="d.surfaces.length > 1"
+        depth="3"
+        style="display: block; margin-bottom: 8px"
+      >
+        {{ t('compare.hint') }}
       </n-text>
       <n-text
         v-if="!d.surfaces.length"
@@ -351,6 +361,8 @@ async function install(image: string, processOnly: boolean): Promise<void> {
         {{ t('detail.gameRunning') }}
       </n-alert>
     </n-card>
+
+    <compare-panel />
 
     <n-collapse>
       <n-collapse-item

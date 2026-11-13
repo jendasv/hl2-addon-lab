@@ -35,6 +35,12 @@ public sealed record ReadyImage(
     [property: JsonPropertyName("image")] string Image,
     [property: JsonPropertyName("folder")] string Folder);
 
+/// <summary>Proposal of the prompt refinement (<c>navrh_&lt;stem&gt;.json</c>): the proposed layer block and the agent's note.</summary>
+public sealed record PromptProposal(
+    [property: JsonPropertyName("block")] string? Block,
+    [property: JsonPropertyName("note")] string? Note,
+    [property: JsonPropertyName("applied")] string? Applied);
+
 /// <summary>Result of <c>install.run</c> / <c>deploy.pending</c>.</summary>
 public sealed record OperationResult(
     [property: JsonPropertyName("status")] string Status,
@@ -166,6 +172,63 @@ public static class UiMethods
         host.Register("task.detail", (p, _) =>
             Task.FromResult<object?>(queries.Detail(UiHost.Str(p, "folder"), UiHost.Str(p, "material"), Lang())
                 ?? throw new RpcException(RpcErrors.NotFound, UiHost.Str(p, "material"))));
+        (string Folder, string Stem) Layer(System.Text.Json.JsonElement? p)
+        {
+            var material = UiHost.Str(p, "material");
+            var task = queries.FindTask(UiHost.Str(p, "folder"), material) ?? throw new RpcException(RpcErrors.NotFound, material);
+            return (Path.GetDirectoryName(task)!, Core.Tasks.TaskFile.Load(task).Stem ?? throw new RpcException("noStem", material));
+        }
+
+        Core.Prompts.PromptRefinement Refinement() => services.GetRequiredService<AiContext>().CreateRefinement(
+            new Core.Preservation.PreservingWriter(services.GetRequiredService<Core.Preservation.Preserve>()), services.GetRequiredService<TimeProvider>());
+
+        // applied = the "pouzito" stamp, or "yes" when the layer's PROMPT block already equals the proposal (same test as Apply)
+        static PromptProposal? ReadProposal(string folder, string stem)
+        {
+            var path = Core.Prompts.PromptRefinement.ProposalPath(folder, stem);
+            if (!File.Exists(path) || Core.Py.PyJson.Parse(File.ReadAllText(path)) is not System.Text.Json.Nodes.JsonObject o)
+            {
+                return null;
+            }
+
+            var block = (string?)o["blok"];
+            var applied = (string?)o["pouzito"];
+            var prompt = Path.Combine(folder, "prompt.txt");
+            if (applied is null && block is not null && (string?)o["material"] is { } material && File.Exists(prompt)
+                && Core.Tasks.PromptFile.Load(prompt).FindLayer(material)?.PromptText == block)
+            {
+                applied = "yes";
+            }
+
+            return new PromptProposal(block, (string?)o["poznamka"], applied);
+        }
+
+        host.Register("prompt.proposal", (p, _) =>
+        {
+            var (folder, stem) = Layer(p);
+            return Task.FromResult<object?>(ReadProposal(folder, stem));
+        });
+        host.Register("prompt.refine", async (p, ct) =>
+        {
+            var (folder, stem) = Layer(p);
+            var ai = services.GetRequiredService<AiContext>();
+            var agent = $"{ai.Settings.Agent.Provider}/{ai.Settings.Agent.Model}";
+            try
+            {
+                await Refinement().RefineAsync(folder, stem, ai.Guidelines, agent, ct).ConfigureAwait(false);
+            }
+            catch (AddonLab.Ai.Agents.AgentCliException ex)
+            {
+                throw new RpcException("agent", ex.Message);
+            }
+
+            return ReadProposal(folder, stem);
+        });
+        host.Register("prompt.apply", (p, _) =>
+        {
+            var (folder, stem) = Layer(p);
+            return Task.FromResult<object?>(new { outcome = Refinement().Apply(folder, stem).ToString() });
+        });
         host.Register("image.save", (p, _) =>
         {
             var folder = UiHost.Str(p, "folder");

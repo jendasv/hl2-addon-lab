@@ -70,7 +70,8 @@
       "noImage": "Žádný obrázek připravený pro",
       "notHosted": "Mimo aplikaci není k dispozici.",
       "notImage": "Není to obrázek PNG:",
-      "noStem": "Vrstva nemá název souboru (stem)."
+      "noStem": "Vrstva nemá název souboru (stem).",
+      "agent": "Agent selhal:"
     }
   },
   "state": {
@@ -132,5 +133,29 @@
       "InvalidVmt": "Neplatné VMT",
       "Mismatch": "Hra se liší od zdroje"
     }
+  },
+  "compare": {
+    "title": "Porovnání",
+    "slider": "Posuvník",
+    "side": "Vedle sebe",
+    "tile": "Dlaždice 3×3",
+    "none": "Zatím nejsou obrázky k porovnání.",
+    "version": "Verze {name}",
+    "hint": "Návrat ke starší verzi: u ní zmáčkni Nasadit – znovu se zpracuje a nasadí."
+  },
+  "refine": {
+    "button": "Upřesnit Claudem",
+    "running": "Agent prohlíží screenshot a obrázky – trvá to minutu či dvě…",
+    "proposal": "Navržený blok (zatím nepoužitý):",
+    "note": "Poznámka: {note}",
+    "apply": "Použít návrh",
+    "outcome": {
+      "Applied": "Použito v prompt.txt.",
+      "AlreadyApplied": "Už použito.",
+      "Conflict": "Blok PROMPT se po vzniku návrhu změnil – nic jsem nezměnil. Upřesni znovu.",
+      "NoProposal": "Zatím není žádný návrh.",
+      "NoLayer": "Vrstva v prompt.txt není."
+    },
+    "appliedProposal": "Návrh Clauda (už použitý):"
   }
 }

@@ -70,7 +70,8 @@
       "noImage": "No image ready for",
       "notHosted": "Not available outside the app.",
       "notImage": "Not a PNG image:",
-      "noStem": "The layer has no file name (stem)."
+      "noStem": "The layer has no file name (stem).",
+      "agent": "Agent failed:"
     }
   },
   "state": {
@@ -132,5 +133,29 @@
       "InvalidVmt": "Invalid VMT",
       "Mismatch": "Game differs from the source"
     }
+  },
+  "compare": {
+    "title": "Comparison",
+    "slider": "Slider",
+    "side": "Side by side",
+    "tile": "Tile 3×3",
+    "none": "No images to compare yet.",
+    "version": "Version {name}",
+    "hint": "To go back to an older version, press Install on it – it is processed and deployed again."
+  },
+  "refine": {
+    "button": "Refine with Claude",
+    "running": "The agent is looking at the screenshot and images – this takes a minute or two…",
+    "proposal": "Proposed block (not applied yet):",
+    "note": "Note: {note}",
+    "apply": "Apply proposal",
+    "outcome": {
+      "Applied": "Applied to prompt.txt.",
+      "AlreadyApplied": "Already applied.",
+      "Conflict": "The PROMPT block changed after the proposal was made – nothing changed. Refine again.",
+      "NoProposal": "There is no proposal yet.",
+      "NoLayer": "The layer is not in prompt.txt."
+    },
+    "appliedProposal": "Claude proposal (already applied):"
   }
 }
