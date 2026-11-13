@@ -157,5 +157,46 @@
       "NoLayer": "Vrstva v prompt.txt není."
     },
     "appliedProposal": "Návrh Clauda (už použitý):"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "restartNote": "Změny se uloží do {file} a projeví se po restartu aplikace (jazyk se přepne hned).",
+    "language": "Jazyk",
+    "paths": "Cesty",
+    "path": {
+      "addonlabRoot": "Kořen AddonLab",
+      "customSrc": "Zdroj addonů (custom_src)",
+      "game": "Složka hry / modu",
+      "workshop": "Workshop (app 220)",
+      "tasks": "Složky úkolů",
+      "python": "Python (LibreOffice)"
+    },
+    "missing": "Neexistuje.",
+    "upscaler": "Upscaler",
+    "model": "Model",
+    "modelOption": "{name} – {state}, {size} MB, {license}",
+    "modelState": {
+      "Ready": "připraven",
+      "Missing": "nestažen",
+      "Corrupt": "poškozen"
+    },
+    "upscayl": "Upscayl (resources)",
+    "gpu": "Použít GPU",
+    "agent": "Agent (upřesnění promptu)",
+    "agentProvider": "Poskytovatel",
+    "agentExecutable": "Spustitelný soubor",
+    "agentModel": "Model",
+    "agentArgs": "Další argumenty",
+    "keys": "API klíče",
+    "openai": "OpenAI",
+    "keyStored": "uložen – napiš nový pro náhradu",
+    "keyNone": "neuložen",
+    "keyRemove": "Odebrat",
+    "keyRemoved": "Klíč odebrán.",
+    "keyNote": "Klíče se ukládají šifrovaně pro tvůj účet Windows (DPAPI) a už se nezobrazí. OpenAI je jen pro volitelné generování obrázků (v2).",
+    "save": "Uložit",
+    "revert": "Vrátit",
+    "saved": "Uloženo. Projeví se po restartu aplikace.",
+    "modelOptionUpscayl": "{name} – {state}, nainstalovaný Upscayl, {license}"
   }
 }

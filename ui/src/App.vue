@@ -6,6 +6,7 @@ import { useOsTheme } from 'naive-ui'
 import EventsDrawer from './components/EventsDrawer.vue'
 import InstallBar from './components/InstallBar.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import SettingsPage from './components/SettingsPage.vue'
 import StatusBar from './components/StatusBar.vue'
 import LayerDetail from './components/LayerDetail.vue'
 import TaskList from './components/TaskList.vue'
@@ -37,6 +38,12 @@ const dark = computed(() => osTheme.value === 'dark')
 
 const host = useHostStore()
 const showEvents = ref(false)
+/** Right pane: layer detail or settings; picking a layer goes back to the detail. */
+const page = ref<'detail' | 'settings'>('detail')
+watch(
+  () => tasks.selected,
+  () => (page.value = 'detail'),
+)
 
 onMounted(() => {
   if (!hosted) return
@@ -87,6 +94,15 @@ onMounted(() => {
               {{ hosted ? t('host.connected') : t('host.browserMode') }}
             </n-tag>
             <language-switcher />
+            <n-button
+              size="small"
+              :type="page === 'settings' ? 'primary' : 'default'"
+              :disabled="!hosted"
+              data-test="open-settings"
+              @click="page = page === 'settings' ? 'detail' : 'settings'"
+            >
+              {{ t('settings.title') }}
+            </n-button>
           </n-space>
         </n-space>
       </n-layout-header>
@@ -124,7 +140,8 @@ onMounted(() => {
           content-style="padding: 16px"
           :native-scrollbar="false"
         >
-          <layer-detail />
+          <settings-page v-if="page === 'settings'" />
+          <layer-detail v-else />
         </n-layout-content>
       </n-layout>
     </n-layout>

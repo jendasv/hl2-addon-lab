@@ -157,5 +157,46 @@
       "NoLayer": "The layer is not in prompt.txt."
     },
     "appliedProposal": "Claude proposal (already applied):"
+  },
+  "settings": {
+    "title": "Settings",
+    "restartNote": "Changes are saved to {file} and take effect after the app restarts (the language switches at once).",
+    "language": "Language",
+    "paths": "Paths",
+    "path": {
+      "addonlabRoot": "AddonLab root",
+      "customSrc": "Addon source (custom_src)",
+      "game": "Game / mod folder",
+      "workshop": "Workshop (app 220)",
+      "tasks": "Task folders",
+      "python": "Python (LibreOffice)"
+    },
+    "missing": "Does not exist.",
+    "upscaler": "Upscaler",
+    "model": "Model",
+    "modelOption": "{name} – {state}, {size} MB, {license}",
+    "modelState": {
+      "Ready": "ready",
+      "Missing": "not downloaded",
+      "Corrupt": "corrupt"
+    },
+    "upscayl": "Upscayl resources",
+    "gpu": "Use GPU",
+    "agent": "Agent (prompt refinement)",
+    "agentProvider": "Provider",
+    "agentExecutable": "Executable",
+    "agentModel": "Model",
+    "agentArgs": "Extra arguments",
+    "keys": "API keys",
+    "openai": "OpenAI",
+    "keyStored": "stored – type to replace",
+    "keyNone": "not stored",
+    "keyRemove": "Remove",
+    "keyRemoved": "Key removed.",
+    "keyNote": "Keys are stored encrypted for your Windows account (DPAPI) and never shown again. OpenAI is only for the optional image generation (v2).",
+    "save": "Save",
+    "revert": "Revert",
+    "saved": "Saved. Restart the app to apply.",
+    "modelOptionUpscayl": "{name} – {state}, installed Upscayl, {license}"
   }
 }

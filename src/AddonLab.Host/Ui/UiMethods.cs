@@ -286,6 +286,7 @@ public static class UiMethods
             var d = await install.DeployPendingAsync(ct).ConfigureAwait(false);
             return new OperationResult(d.Status.ToString(), d.Summary, null);
         }).ConfigureAwait(false));
+        SettingsMethods.Register(host, services);
         return new UiSession(runner, Status);
     }
 }

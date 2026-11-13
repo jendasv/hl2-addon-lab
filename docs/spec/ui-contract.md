@@ -36,6 +36,8 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `prompt.proposal` | `folder, material` | `{ block, note, applied }` or null; `applied` = `pouzito` stamp, `yes` when the PROMPT block already equals the proposal, null |
 | `prompt.refine` | `folder, material` | same as `prompt.proposal` after the agent ran (error `agent` when the CLI fails); minutes |
 | `prompt.apply` | `folder, material` | `{ outcome }` = `ApplyOutcome` (`Applied`, `AlreadyApplied`, `Conflict`, `NoProposal`, `NoLayer`) |
+| `settings.get` | – | `SettingsInfo { settings: { paths, ai: { upscalerModel, upscayl, gpu, agent } }, missingPaths, secrets: { openai: bool }, models: [{ id, name, upscayl, sizeMb, license, state }], file }` |
+| `settings.save` | `settings` (same shape), `secrets?: { openai: value \| "" (remove) }` | `SettingsInfo`; unknown keys and the language stay; takes effect after an app restart |
 
 `state.kind` = `TaskStateKind` name; `state.text` = raw `stav` (data); `state.label` = localized label.
 `setpos` = first sample rounded half-to-even (same as the prompt header).
@@ -66,3 +68,5 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
 - **Comparison (F7d)**: `ComparePanel.vue` in the layer detail – slider (left image clipped over the right one) or side by
   side between any two of hl2 / game / new / `<stem>_NN.png` versions (default hl2 × new, `compare.ts`), and a 3×3 tile
   of one image. Going back to an older version = Install on it (processed and deployed again).
+- **Settings (F7e)**: `SettingsPage.vue` (header button toggles it with the layer detail; picking a layer returns to the
+  detail). API keys are write-only (DPAPI, `SecretProtector`), never sent back to the UI.

@@ -387,6 +387,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     (znovu zpracuje a nasadí – obnova z `removed\` není potřeba, výsledek je stejný);
   - detail vrstvy: **Upřesnit Claudem** / **Použít návrh** (`prompt.refine|proposal|apply`, jádro z F5), návrh se ukáže
     nad promptem, u použitého jen „už použitý“; ověřeno čtením návrhu cliffu (použit 08:29); naostro agent z GUI nespuštěn;
+  - **F7e hotovo**: obrazovka Nastavení (tlačítko v hlavičce) – jazyk, cesty (varování „neexistuje“), upscaler (model z katalogu
+    se stavem, Upscayl, GPU), agent (poskytovatel, exe, model, argumenty), API klíč OpenAI (jen zápis, DPAPI, nezobrazí se);
+    uložení zachová neznámé klíče a jazyk; změny kromě jazyka platí po restartu (služby čtou nastavení při startu);
+    ověřeno `settings.get` nad skutečným nastavením (525 ms, cesty existují, oba modely připravené);
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =
