@@ -1,6 +1,6 @@
 @echo off
 rem AddonLab - full build and checks: UI (lint, types, tests, build) + .NET (format, build, tests).
-rem Usage: build.cmd [fast]   fast = skip npm ci and dotnet format
+rem Usage: build.cmd [fast] [slow]   fast = skip npm ci and dotnet format; slow = also the upscaler parity tests (minutes)
 setlocal
 cd /d "%~dp0"
 set "PATH=C:\Program Files\dotnet;%PATH%"
@@ -20,7 +20,11 @@ if /i not "%FAST%"=="fast" (
   dotnet format AddonLab.slnx --verify-no-changes || goto :fail
 )
 dotnet build AddonLab.slnx -c Release || goto :fail
-dotnet test --solution AddonLab.slnx -c Release --no-build || goto :fail
+rem slow upscaler parity (minutes per image) only on request: build.cmd slow
+set TESTFILTER=--filter-not-trait "Category=Slow"
+if /i "%1"=="slow" set TESTFILTER=
+if /i "%2"=="slow" set TESTFILTER=
+dotnet test --solution AddonLab.slnx -c Release --no-build -- %TESTFILTER% || goto :fail
 
 echo.
 echo BUILD OK

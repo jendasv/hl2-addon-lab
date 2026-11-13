@@ -67,3 +67,16 @@ Events are typed (code + parameters). The UI and CLI render them **localized** (
 | `WatcherStopped`, `ImageDetected`, `DeployLocked` | new (no model): `hlidac zastaven`, `novy obrazek <png> -> <mat>`, `NASAZENI BEZI: <kdo> od <od> (<mat>)` |
 
 The texts contain `–` (U+2013) – `out\povrch_watch.log` is UTF-8.
+
+## 4. Implementation notes (F6, 13 Nov)
+- `F7Watcher` reloads the state file before every pass (the install adds `obrazky` keys to the same file, possibly from
+  another process) and saves only when the bytes change.
+- One watcher at a time: exclusively opened `out\app_watch.lock` (FileShare.None, DeleteOnClose) – released by the OS
+  when the process dies (a named mutex is thread-affine and breaks with async code).
+- Legacy watcher detection: CIM `Win32_Process` command lines of `python*` containing `povrch.py` and the token `watch`.
+- `InstallService`: holder `app`; `check_all pred` output ignored (oracle); processing log `zpracovani_<stem>.log` UTF-8 CRLF
+  through Preserve; failure → `CHYBA zpracovani (zpracovani_<stem>.log)`; success → preview, `zdroj hotov, ceka na nasazeni`,
+  `obrazek`, `plne_meritko: true` when OwnSurface needs `scale_fix_update` (removed otherwise); the image key goes to
+  `obrazky` only now. Deploy result → `NASAZENO dd. MM. HH:mm (<last>)` or `CHYBA nasazeni (<summary>)`; game running /
+  locked → the task stays pending. `al deploy --pending` deploys all pending tasks at once (scale_fix_update if any needs it).
+- Events: `ImageDetected`, `ProcessingStarted`, `ProcessingFailed` (legacy texts as in §3).

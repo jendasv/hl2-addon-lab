@@ -365,7 +365,19 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   - **PythonPipeline + DeployService**: mask_audit → scale_fix_update|make_fixes → check_all po (nekompletní asset
     nasazovaného materiálu = stop) → vpk_build nasad --ok („lisi se 0“) → archiv console.log; hra se kontroluje před
     zámkem i před vpk_build; `al deploy [materiály] [--full-scale] [--dry]`, `al deploy unlock [--yes]`, `al check pred|po`;
-  - zbývá: F7Watcher (`al watch`), ImageDetector, InstallService (`al install`), ostré nasazení a test ve hře.
+  - **hlídač F7** (`F7Watcher` + `WatchContext`): logová část `step` 1:1 nad `app\data\povrch_state.json`, FSW + polling
+    2 s, jedna instance (`out\app_watch.lock`), nespustí se při běžícím `povrch.py watch`, řádky `POVRCH:` do
+    `out\povrch_watch.log`; `al watch [--once]`, `al watch status`; ověřeno na skutečném logu (kopie stavu);
+  - **instalace tlačítkem** (`InstallService`): rozpoznání obrázků `surfaces\<stem>_NN.png` (starší 3 s, ne v `obrazky`),
+    zámek → check_all pred → OwnSurface (upscaler dle volby) → `novy_<stem>.png` → stav → nasazení pod stejným zámkem;
+    `obrazky` až po úspěchu; klíč `plne_meritko` v úkolu pro pozdější `al deploy --pending`; `al install <materiál>
+    [--image] [--process-only] [--upscaler]`, `al install list`; ověřeno v izolované kopii (zpracování 111 s, náhled, stav);
+  - **souběh ověřen naostro**: zámek drží jiný proces → `vpk_build.py nasad --ok` i `al deploy` odmítnuty (kód 3, nic nezměněno);
+  - **NALEZENO: `make_fixes.py` padá od úklidu 12. 11.** (chybí `C:\addonlab\work\`, přesunuto do
+    `removed\uklid_20261112\work`) → žádné nasazení s make_fixes teď neprojde (ani legacy hlídač). Zjištěno
+    omylem ostrým `al deploy` při testu (0_fixes netknutý, zbytek `0_fixes_new` → `removed\pokus_nasazeni_20261113\`).
+    **Rozhodne uživatel**: vrátit `work`;
+  - zbývá (DoD): po opravě `work` celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
     `C:\addonlab\out\app_models\`, stažení až po potvrzení (`al model download --yes`), zrcadla, kontrola SHA-256, import

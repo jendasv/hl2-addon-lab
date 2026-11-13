@@ -1,5 +1,6 @@
 using AddonLab.Core.Deploy;
 using AddonLab.Core.Events;
+using AddonLab.Core.Install;
 using AddonLab.Core.Preservation;
 using AddonLab.Host.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +41,20 @@ public static class HostServices
         services.AddSingleton(sp => new AiContext(sp.GetRequiredService<SettingsStore>().Load(), sp.GetRequiredService<Preserve>(),
             sp.GetRequiredService<HttpClient>()));
         services.AddSingleton<IGameProcess, GameProcess>();
+        services.AddSingleton(sp =>
+        {
+            var settings = sp.GetRequiredService<SettingsStore>().Load();
+            var game = sp.GetRequiredService<GameContext>();
+            var preserve = sp.GetRequiredService<Preserve>();
+            var time = sp.GetRequiredService<TimeProvider>();
+            var ai = sp.GetRequiredService<AiContext>();
+            var watch = sp.GetRequiredService<WatchContext>();
+            return new InstallService(
+                new InstallPaths(Path.Combine(settings.Paths.AddonlabRoot, "surfaces"), settings.Paths.CustomSrc, watch.Paths.StateFile, settings.Paths.Tasks),
+                sp.GetRequiredService<DeployService>(),
+                upscaler => game.CreateOwnSurface(preserve, time, ai.CreateUpscaler(settings.Language, upscaler)),
+                new PreservingWriter(preserve), sp.GetRequiredService<IEventBus>(), time);
+        });
         services.AddSingleton(sp => new WatchContext(sp.GetRequiredService<GameContext>(), sp.GetRequiredService<Preserve>(),
             sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<IEventBus>()));
         services.AddSingleton(sp =>

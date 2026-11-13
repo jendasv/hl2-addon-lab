@@ -87,6 +87,8 @@ public sealed class F7Watcher(WatcherPaths paths, Action<F7Sample> makeTask, IEv
             {
                 try
                 {
+                    // reload: the install (another service, maybe another process) adds "obrazky" keys to the same file
+                    state = LoadState();
                     Step(state);
                 }
 #pragma warning disable CA1031 // the watcher must not stop (oracle main loop: "CHYBA: %r")

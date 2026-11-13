@@ -436,4 +436,61 @@
   <data name="event.DeployFailed" xml:space="preserve">
     <value>Nasazení {0} zastaveno ({1}): {2}</value>
   </data>
+  <data name="cli.install.description" xml:space="preserve">
+    <value>Instalovat obrázek z generátoru pro vrstvu úkolu: zpracovat, náhled, nasadit (hra zavřená)</value>
+  </data>
+  <data name="cli.install.material" xml:space="preserve">
+    <value>Materiál vrstvy úkolu (např. wood/woodfloor007a)</value>
+  </data>
+  <data name="cli.install.image" xml:space="preserve">
+    <value>Obrázek k instalaci (výchozí: nejnovější nezpracovaný surfaces\&lt;stem&gt;_NN.png)</value>
+  </data>
+  <data name="cli.install.processOnly" xml:space="preserve">
+    <value>Jen zpracovat a udělat náhled, nenasazovat</value>
+  </data>
+  <data name="cli.install.preview" xml:space="preserve">
+    <value>Náhled: {0}</value>
+  </data>
+  <data name="cli.install.status.deployed" xml:space="preserve">
+    <value>Nainstalováno a nasazeno: {0}</value>
+  </data>
+  <data name="cli.install.status.processed" xml:space="preserve">
+    <value>Zpracováno (nenasazeno, barva {0}) – nasadíš: al deploy --pending</value>
+  </data>
+  <data name="cli.install.status.waitingforgame" xml:space="preserve">
+    <value>Zpracováno, hra běží – po jejím zavření nasaď: al deploy --pending</value>
+  </data>
+  <data name="cli.install.status.locked" xml:space="preserve">
+    <value>Nespuštěno – běží jiné nasazení: {0}</value>
+  </data>
+  <data name="cli.install.status.processingfailed" xml:space="preserve">
+    <value>Zpracování selhalo: {0}</value>
+  </data>
+  <data name="cli.install.status.deployfailed" xml:space="preserve">
+    <value>Zpracováno, nasazení selhalo: {0}</value>
+  </data>
+  <data name="cli.install.list.description" xml:space="preserve">
+    <value>Nové obrázky z generátoru připravené k instalaci a úkoly čekající na nasazení</value>
+  </data>
+  <data name="cli.install.list.images" xml:space="preserve">
+    <value>Obrázky připravené k instalaci: {0}</value>
+  </data>
+  <data name="cli.install.list.pending" xml:space="preserve">
+    <value>Zpracované, čekají na nasazení: {0}</value>
+  </data>
+  <data name="error.install.noImage" xml:space="preserve">
+    <value>Pro {0} není v {1} žádný nezpracovaný obrázek (nebo použij --image)</value>
+  </data>
+  <data name="cli.deploy.pending" xml:space="preserve">
+    <value>Nasadit všechny zpracované úkoly čekající na nasazení (a označit je jako nasazené)</value>
+  </data>
+  <data name="event.ImageDetected" xml:space="preserve">
+    <value>Nový obrázek {0} -&gt; {1}</value>
+  </data>
+  <data name="event.ProcessingStarted" xml:space="preserve">
+    <value>Zpracovávám {0} -&gt; {1}</value>
+  </data>
+  <data name="event.ProcessingFailed" xml:space="preserve">
+    <value>Zpracování {0} selhalo – viz {1}: {2}</value>
+  </data>
 </root>

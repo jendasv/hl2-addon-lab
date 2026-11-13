@@ -69,6 +69,7 @@ public static class Program
 
         var root = new RootCommand(T("cli.description")) { langOption, settingsCommand, TaskCommands.Build(services, language), SurfaceCommands.Build(services, language), PromptCommands.Build(services, language), AgentCommands.Build(services, language) };
         root.Subcommands.Add(WatchCommands.Build(services, language));
+        root.Subcommands.Add(InstallCommands.Build(services, language));
         foreach (var c in DeployCommands.Build(services, language))
         {
             root.Subcommands.Add(c);

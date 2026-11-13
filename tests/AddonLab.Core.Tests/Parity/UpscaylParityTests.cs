@@ -8,7 +8,8 @@ namespace AddonLab.Core.Tests.Parity;
 /// UltraSharp V1 through the installed Upscayl = the same call as <c>own_surface.py</c> → the result must be
 /// pixel-identical to the corpus <c>up2.png</c> (skipped when Upscayl is not installed).
 /// </summary>
-[Trait("Category", "Parity")]
+[Trait(Corpus.Category, Corpus.Parity)]
+[Trait(Corpus.Category, "Slow")]
 public sealed class UpscaylParityTests
 {
     private const string Resources = @"C:\Program Files\Upscayl\resources";

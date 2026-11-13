@@ -1,5 +1,6 @@
 using AddonLab.Core.Deploy;
 using AddonLab.Core.Events;
+using AddonLab.Core.Install;
 using AddonLab.Core.Py;
 using AddonLab.Core.Tasks;
 using AddonLab.Core.Watch;
@@ -24,6 +25,9 @@ public static class EventText
             SampleAppended s => T(s.Material, StateLabel(TaskState.Parse(s.State), language), s.Folder),
             TaskCreated t => T(t.Base, t.Map ?? "-", string.Join(", ", t.Layers), t.PromptPath),
             TaskStemCollision c => T(c.Material, c.Path, c.ExistingMaterial),
+            ImageDetected i => T(i.Image, i.Material),
+            ProcessingStarted p => T(p.Image, p.Material),
+            ProcessingFailed f => T(f.Material, f.Log, f.Message),
             WatcherStarted w => T(w.Log, w.Surfaces),
             WatcherStopped => T(),
             WatcherError w => T(w.Material ?? "-", w.Message),

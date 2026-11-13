@@ -436,4 +436,61 @@
   <data name="event.DeployFailed" xml:space="preserve">
     <value>Deploy of {0} stopped ({1}): {2}</value>
   </data>
+  <data name="cli.install.description" xml:space="preserve">
+    <value>Install a generator image for a task layer: process it, preview, deploy (game closed)</value>
+  </data>
+  <data name="cli.install.material" xml:space="preserve">
+    <value>Material of the task layer (e.g. wood/woodfloor007a)</value>
+  </data>
+  <data name="cli.install.image" xml:space="preserve">
+    <value>Image to install (default: the newest unprocessed surfaces\&lt;stem&gt;_NN.png)</value>
+  </data>
+  <data name="cli.install.processOnly" xml:space="preserve">
+    <value>Only process and write the preview, do not deploy</value>
+  </data>
+  <data name="cli.install.preview" xml:space="preserve">
+    <value>Preview: {0}</value>
+  </data>
+  <data name="cli.install.status.deployed" xml:space="preserve">
+    <value>Installed and deployed: {0}</value>
+  </data>
+  <data name="cli.install.status.processed" xml:space="preserve">
+    <value>Processed (not deployed, color {0}) – deploy with: al deploy --pending</value>
+  </data>
+  <data name="cli.install.status.waitingforgame" xml:space="preserve">
+    <value>Processed, the game is running – deploy after closing it: al deploy --pending</value>
+  </data>
+  <data name="cli.install.status.locked" xml:space="preserve">
+    <value>Not started – another deploy is running: {0}</value>
+  </data>
+  <data name="cli.install.status.processingfailed" xml:space="preserve">
+    <value>Processing failed: {0}</value>
+  </data>
+  <data name="cli.install.status.deployfailed" xml:space="preserve">
+    <value>Processed, deploy failed: {0}</value>
+  </data>
+  <data name="cli.install.list.description" xml:space="preserve">
+    <value>New generator images ready to install and tasks waiting for deploy</value>
+  </data>
+  <data name="cli.install.list.images" xml:space="preserve">
+    <value>Images ready to install: {0}</value>
+  </data>
+  <data name="cli.install.list.pending" xml:space="preserve">
+    <value>Processed, waiting for deploy: {0}</value>
+  </data>
+  <data name="error.install.noImage" xml:space="preserve">
+    <value>No unprocessed image for {0} in {1} (or use --image)</value>
+  </data>
+  <data name="cli.deploy.pending" xml:space="preserve">
+    <value>Deploy all processed tasks waiting for deploy (and mark them deployed)</value>
+  </data>
+  <data name="event.ImageDetected" xml:space="preserve">
+    <value>New image {0} -&gt; {1}</value>
+  </data>
+  <data name="event.ProcessingStarted" xml:space="preserve">
+    <value>Processing {0} -&gt; {1}</value>
+  </data>
+  <data name="event.ProcessingFailed" xml:space="preserve">
+    <value>Processing of {0} failed – see {1}: {2}</value>
+  </data>
 </root>

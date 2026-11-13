@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Globalization;
 using AddonLab.Core.Deploy;
+using AddonLab.Core.Install;
 using AddonLab.Host.Localization;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,7 +27,8 @@ internal static class DeployCommands
         var materials = new Argument<string[]>("materials") { Description = T("cli.deploy.materials"), Arity = ArgumentArity.ZeroOrMore };
         var fullScale = new Option<bool>("--full-scale") { Description = T("cli.deploy.fullScale") };
         var dry = new Option<bool>("--dry") { Description = T("cli.deploy.dry") };
-        var deploy = new Command("deploy", T("cli.deploy.description")) { materials, fullScale, dry };
+        var pending = new Option<bool>("--pending") { Description = T("cli.deploy.pending") };
+        var deploy = new Command("deploy", T("cli.deploy.description")) { materials, fullScale, dry, pending };
         deploy.SetAction(async (parse, ct) =>
         {
             var d = services.GetRequiredService<DeployService>();
@@ -41,7 +43,9 @@ internal static class DeployCommands
             }
 
             d.Pipeline.StepDone += r => Console.WriteLine(T("cli.deploy.step", r.Script, Sec(r.Duration), r.ExitCode, r.Last));
-            var outcome = await d.DeployAsync(Holder, mats, full, ct);
+            var outcome = parse.GetValue(pending)
+                ? await services.GetRequiredService<InstallService>().DeployPendingAsync(ct)
+                : await d.DeployAsync(Holder, mats, full, ct);
             if (outcome.Ok)
             {
                 Console.WriteLine(T("cli.deploy.done", outcome.Summary));

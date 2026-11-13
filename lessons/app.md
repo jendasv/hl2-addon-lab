@@ -104,3 +104,11 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **Zámek nasazení C# ↔ Python (13. 11.) [ověřeno testem]**: `pid_start` = čas startu procesu z FILETIME oříznutý na ms
   s místním posunem (Python `isoformat(timespec="milliseconds")`, C# `yyyy-MM-ddTHH:mm:ss.fffzzz`), porovnává se jako
   okamžik. `shutil.move` na Windows **přepíše** existující cíl (rename selže → copy) → odkládané soubory vždy s unikátním jménem.
+- **`python.exe` z LibreOffice je spouštěč (13. 11.) [ověřeno]**: interpret běží jako jeho potomek s jiným PID;
+  `os.getpid()` (a PID v zámku) patří potomkovi. Zabití spouštěče proces s PID ze zámku neukončí → zámek je dál živý (správně).
+- **Test „souběžného nasazení“ s pojistkou (13. 11.) [ověřeno – incident]**: `Start-Process -ArgumentList` s `python -c "…"`
+  rozbil uvozovky, držitel zámku nevznikl a `al deploy` spustil ostrou pipeline (mask_audit, make_fixes spadl, 0_fixes netknutý,
+  zbytek `0_fixes_new` přesunut do removed). → Pomocné procesy jen ze souboru skriptu a **před ostrým krokem ověřit předpoklad**
+  (zámek existuje), jinak skončit.
+- **Pomalé testy mimo build (13. 11.)**: paritní testy upscalerů mají trait `Category=Slow`; `build.cmd` je vynechá
+  (`--filter-not-trait`), `build.cmd fast slow` je pustí (V2 ~1 h, Upscayl ~10–17 min).

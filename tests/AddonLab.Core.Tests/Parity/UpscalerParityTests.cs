@@ -12,6 +12,7 @@ namespace AddonLab.Core.Tests.Parity;
 /// The default model is UltraSharpV2 (user decision 12 Nov) while Upscayl used UltraSharp V1 – see PLAN F5 for the threshold.
 /// </summary>
 [Trait(Corpus.Category, Corpus.Parity)]
+[Trait(Corpus.Category, "Slow")]
 public sealed class UpscalerParityTests
 {
     public const double Threshold = 0.98;
