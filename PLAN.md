@@ -92,6 +92,7 @@ Změna ADR = nový záznam s datem (starý se neruší, jen označí „nahrazen
 | ADR-17 (12. 11.) | **Univerzální vrstva AI CLI + konzole agenta v aplikaci**: rozhraní `IAgentProvider` (headless volání se strukturovaným výstupem + interaktivní relace), profil v nastavení `ai.agent` (`provider`, `executable`, `model`, `extraArgs`); **výchozí a zatím jediný poskytovatel Claude Code CLI**, další CLI (Codex, Gemini…) = nová třída. Konzole běží v pracovním prostoru `C:\addonlab\out\app_agent\` s generovanými `CLAUDE.md`/`AGENTS.md` (pravidla + příkazy `al`); v terminálu `al agent`, v GUI **spodní panel konzole jako v PhpStormu** – výchozí skrytý, otevře se kliknutím na lištu, výška nastavitelná tažením a pamatuje se (ConPTY + xterm.js, F7) | uživatel: „součástí aplikace i konzole, kde poběží činnost claude cli pro tuto aplikaci“; „mít to univerzálně a možnost nastavit i jinou ai consoli do budoucna, defaultně claude cli“ |
 | ADR-18 (12. 11.) | **AI co nejméně – featury programujeme**: agent jen tam, kde je potřeba úsudek nad obrázkem/textem (upřesnění promptu, posouzení výsledku); vše opakovatelné je funkce aplikace s příkazem `al`. Agent v konzoli má instrukci používat `al` a chybějící funkci navrhnout jako featuru, ne ji obcházet skripty. Lokální AI modely (stažitelné) možná do budoucna – zatím odloženo (13. 11.) | uživatel: „aby co nejvíce aplikace pokrývala naše potřeby a využívala Claude CLI co nejméně, tj. že si featury naprogramujeme“ |
 | ADR-19 (13. 11.) | **Dva upscalery na výběr**: `ultrasharp-v1` = UltraSharp V1 přes nainstalovaný Upscayl (`upscayl-bin`, stejné volání jako `own_surface.py` → pixelově stejný výsledek, rychlý; **výchozí**) a `ultrasharp-v2` = 4x-UltraSharpV2 přes ONNX (ostřejší detail, ~2,5 min na obrázek, víc zvýrazní „tkaný“ vzor z ChatGPT). Volba v nastavení `ai.upscalerModel` i u povrchu (`al surface build --upscaler`, v UI přepínač u vrstvy); cesta k Upscaylu `ai.upscayl` | uživatel po porovnání `parity\upscale_vzorek`: „onnx obrázky jsou někdy lepší než upscayl, ale někdy je to naopak, takže bych udělal možnost obou“ |
+| ADR-20 (13. 11.) | **Poly Haven jako zdroj povrchu** (CC0, veřejné API bez klíče): v detailu vrstvy tlačítko „Vybrat z Poly Haven…“ otevře **dialog** (mřížka kandidátů podle druhu povrchu + hledání, skutečný rozměr, náhled 3×3 vedle HL2 ve stejném měřítku, otočení o 90°, Použít). Pořadí zdrojů: rezerva addonů → Poly Haven → generování. Nasazení v 1. kroku přes osvědčený `tools\surf.py` (řádek v `surfaces\recipes.txt` + `surf.py build <materiál>`), pak standardní pipeline pod zámkem; port do C# až později | uživatel 13. 11.: „nešlo by nějak implementovat polyhaven?“, volba „Dialog z detailu“ |
 
 ---
 
@@ -411,6 +412,22 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     existující prompty doplněny o 2K (záloha `removedpp_prompty_2k_20261113_201052`);
   - **smazání vygenerovaného obrázku** (přání uživatele 13. 11.): ✕ při najetí myší na náhled, potvrzení, obrázek se
     přesune do `removed\` (pravidlo nic nemazat), ne během zpracování/nasazení; nasazená textura ve hře zůstává;
+  - **F7g Poly Haven – plán (ADR-20), čeká na schválení**:
+    1. katalog `api.polyhaven.com/assets?t=textures` + `/files/<id>` → cache `out\app_polyhaven\` (katalog 1 den, náhledy,
+       1k barva pro náhled, 2k sada pro nasazení); rozměr = max(dimensions) (katalog má chyby, lessons/surfaces.md);
+    2. kandidáti podle kategorie úkolu (dřevo, kov, beton, omítka, cihla, kámen, příroda) a podlaha/stěna, hledání podle
+       jména a tagů; `al polyhaven search|show`; rpc `polyhaven.search|preview|apply`;
+    3. dialog: mřížka náhledů, vpravo HL2 3×3 vedle Poly Haven 3×3 ve stejném měřítku (velikost dlaždice ve hře z rozboru
+       vs. skutečný rozměr assetu), varování při malém assetu na velké ploše (mřížka) a při jiném směru prken (otočit 90°),
+       volba venku/uvnitř (cubemapa), Použít;
+    4. Použít: řádek v `C:\addonlab\surfaces\recipes.txt` (přepsat řádek materiálu, komentáře zachovat, profil podle
+       kategorie) → pod zámkem nasazení `surf.py build <materiál>` → standardní pipeline → „lisi se 0“; stav úkolu a log;
+    5. **past pořadí složek**: `hd_aa_vlastni_povrchy`, `hd_ab_rezerva_lepsi` aj. vyhrávají nad `pbr_surfaces` → před
+       nasazením najít vítěze ve FS a se souhlasem v dialogu je přesunout do `removed\` (Preserve); návrat ke generovanému
+       obrázku = Nasadit u obrázku (vlastní povrch zase vyhraje);
+    6. ověřit předem: co přesně `surf.py build` dělá mimo `pbr_surfaces` (phase4_keep, kontroly) a zda je to v souladu
+       s pořadím pipeline; jinak volat jen sestavení a kontroly nechat na pipeline aplikace;
+    7. DoD: kandidáti pro 3 různé vrstvy, náhled ve stejném měřítku, nasazení jednoho materiálu z dialogu, test ve hře;
   - **zbývá k DoD F7**: uživatel projde celý tok jen v GUI na novém povrchu + kontrolní seznam UI;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
