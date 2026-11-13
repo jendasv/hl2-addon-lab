@@ -388,4 +388,52 @@
   <data name="cli.check.phase" xml:space="preserve">
     <value>pred = before a change, po = after</value>
   </data>
+  <data name="cli.watch.description" xml:space="preserve">
+    <value>F7 watcher: reads console.log and creates tasks for new samples (until Ctrl+C)</value>
+  </data>
+  <data name="cli.watch.once" xml:space="preserve">
+    <value>One pass only</value>
+  </data>
+  <data name="cli.watch.blocked.alreadyrunning" xml:space="preserve">
+    <value>The F7 watcher already runs in another app process ({0})</value>
+  </data>
+  <data name="cli.watch.blocked.legacyrunning" xml:space="preserve">
+    <value>The legacy watcher povrch.py watch is running – stop it first (both would create the same tasks)</value>
+  </data>
+  <data name="cli.watch.status.description" xml:space="preserve">
+    <value>Show whether a watcher runs</value>
+  </data>
+  <data name="cli.watch.status.none" xml:space="preserve">
+    <value>No watcher runs (log {0}, state {1})</value>
+  </data>
+  <data name="cli.watch.status.alreadyrunning" xml:space="preserve">
+    <value>The app F7 watcher runs (log {0}, state {1})</value>
+  </data>
+  <data name="cli.watch.status.legacyrunning" xml:space="preserve">
+    <value>The legacy watcher povrch.py watch runs</value>
+  </data>
+  <data name="event.WatcherStarted" xml:space="preserve">
+    <value>Watching {0} and {1} (F7 in game)</value>
+  </data>
+  <data name="event.WatcherStopped" xml:space="preserve">
+    <value>Watcher stopped</value>
+  </data>
+  <data name="event.WatcherError" xml:space="preserve">
+    <value>Error ({0}): {1}</value>
+  </data>
+  <data name="event.WaitingForGameExit" xml:space="preserve">
+    <value>Ready in the source: {0} – deploy after the game is closed</value>
+  </data>
+  <data name="event.DeployLocked" xml:space="preserve">
+    <value>Another deploy is running: {0} since {1} ({2})</value>
+  </data>
+  <data name="event.DeployStepDone" xml:space="preserve">
+    <value>{0} (exit {1}): {2}</value>
+  </data>
+  <data name="event.Deployed" xml:space="preserve">
+    <value>Deployed {0}: {1}</value>
+  </data>
+  <data name="event.DeployFailed" xml:space="preserve">
+    <value>Deploy of {0} stopped ({1}): {2}</value>
+  </data>
 </root>

@@ -40,6 +40,8 @@ public static class HostServices
         services.AddSingleton(sp => new AiContext(sp.GetRequiredService<SettingsStore>().Load(), sp.GetRequiredService<Preserve>(),
             sp.GetRequiredService<HttpClient>()));
         services.AddSingleton<IGameProcess, GameProcess>();
+        services.AddSingleton(sp => new WatchContext(sp.GetRequiredService<GameContext>(), sp.GetRequiredService<Preserve>(),
+            sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<IEventBus>()));
         services.AddSingleton(sp =>
         {
             var paths = sp.GetRequiredService<SettingsStore>().Load().Paths;

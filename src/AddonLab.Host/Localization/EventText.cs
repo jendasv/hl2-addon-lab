@@ -1,6 +1,8 @@
+using AddonLab.Core.Deploy;
 using AddonLab.Core.Events;
 using AddonLab.Core.Py;
 using AddonLab.Core.Tasks;
+using AddonLab.Core.Watch;
 
 namespace AddonLab.Host.Localization;
 
@@ -22,6 +24,14 @@ public static class EventText
             SampleAppended s => T(s.Material, StateLabel(TaskState.Parse(s.State), language), s.Folder),
             TaskCreated t => T(t.Base, t.Map ?? "-", string.Join(", ", t.Layers), t.PromptPath),
             TaskStemCollision c => T(c.Material, c.Path, c.ExistingMaterial),
+            WatcherStarted w => T(w.Log, w.Surfaces),
+            WatcherStopped => T(),
+            WatcherError w => T(w.Material ?? "-", w.Message),
+            WaitingForGameExit w => T(string.Join(", ", w.Materials)),
+            DeployLocked l => T(l.Holder, l.Since, l.Material ?? "-"),
+            DeployStepDone d => T(d.Script, d.ExitCode, d.Last),
+            Deployed d => T(string.Join(", ", d.Materials), d.Result),
+            DeployFailed d => T(string.Join(", ", d.Materials), d.Status, d.Summary),
             _ => e.Code,
         };
     }

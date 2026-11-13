@@ -388,4 +388,52 @@
   <data name="cli.check.phase" xml:space="preserve">
     <value>pred = před změnou, po = po ní</value>
   </data>
+  <data name="cli.watch.description" xml:space="preserve">
+    <value>Hlídač F7: čte console.log a zakládá úkoly pro nové vzorky (do Ctrl+C)</value>
+  </data>
+  <data name="cli.watch.once" xml:space="preserve">
+    <value>Jen jeden průchod</value>
+  </data>
+  <data name="cli.watch.blocked.alreadyrunning" xml:space="preserve">
+    <value>Hlídač F7 už běží v jiném procesu aplikace ({0})</value>
+  </data>
+  <data name="cli.watch.blocked.legacyrunning" xml:space="preserve">
+    <value>Běží starý hlídač povrch.py watch – nejdřív ho zastav (oba by zakládaly stejné úkoly)</value>
+  </data>
+  <data name="cli.watch.status.description" xml:space="preserve">
+    <value>Ukázat, zda běží hlídač</value>
+  </data>
+  <data name="cli.watch.status.none" xml:space="preserve">
+    <value>Žádný hlídač neběží (log {0}, stav {1})</value>
+  </data>
+  <data name="cli.watch.status.alreadyrunning" xml:space="preserve">
+    <value>Běží hlídač F7 aplikace (log {0}, stav {1})</value>
+  </data>
+  <data name="cli.watch.status.legacyrunning" xml:space="preserve">
+    <value>Běží starý hlídač povrch.py watch</value>
+  </data>
+  <data name="event.WatcherStarted" xml:space="preserve">
+    <value>Hlídám {0} a {1} (F7 ve hře)</value>
+  </data>
+  <data name="event.WatcherStopped" xml:space="preserve">
+    <value>Hlídač zastaven</value>
+  </data>
+  <data name="event.WatcherError" xml:space="preserve">
+    <value>Chyba ({0}): {1}</value>
+  </data>
+  <data name="event.WaitingForGameExit" xml:space="preserve">
+    <value>Hotovo ve zdroji: {0} – nasadím po zavření hry</value>
+  </data>
+  <data name="event.DeployLocked" xml:space="preserve">
+    <value>Běží jiné nasazení: {0} od {1} ({2})</value>
+  </data>
+  <data name="event.DeployStepDone" xml:space="preserve">
+    <value>{0} (kód {1}): {2}</value>
+  </data>
+  <data name="event.Deployed" xml:space="preserve">
+    <value>Nasazeno {0}: {1}</value>
+  </data>
+  <data name="event.DeployFailed" xml:space="preserve">
+    <value>Nasazení {0} zastaveno ({1}): {2}</value>
+  </data>
 </root>
