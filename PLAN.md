@@ -376,8 +376,9 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   - **NALEZENO: `make_fixes.py` padá od úklidu 12. 11.** (chybí `C:\addonlab\work\`, přesunuto do
     `removed\uklid_20261112\work`) → žádné nasazení s make_fixes teď neprojde (ani legacy hlídač). Zjištěno
     omylem ostrým `al deploy` při testu (0_fixes netknutý, zbytek `0_fixes_new` → `removed\pokus_nasazeni_20261113\`).
-    **Rozhodne uživatel**: vrátit `work`;
-  - zbývá (DoD): po opravě `work` celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
+    **13. 11. vráceno** (uživatel: „ano vrať ji“): `C:\addonlab\work` zpět, záznam v
+    `removed\uklid_20261112\vraceno.json`; ověřeno: všech 67 vygenerovaných zdrojů make_fixes + plot existuje;
+  - zbývá (DoD): celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
     `C:\addonlab\out\app_models\`, stažení až po potvrzení (`al model download --yes`), zrcadla, kontrola SHA-256, import
