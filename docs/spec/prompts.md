@@ -63,7 +63,7 @@ Negativně: <negative>
 <empty>
 Přilož do generátoru: <d>\hl2_<stem>.png (rozvržení originálu)
 Ve hře teď: <d>\hra_<stem>.png
-Ulož jako: C:\addonlab\surfaces\<stem>_01.png (poměr <pom>, aspoň 1024 px)
+Ulož jako: C:\addonlab\surfaces\<stem>_01.png (poměr <pom>, aspoň 2048 px)
 <empty>
 HL2 textura %dx%d, využito %d,%d–%d,%d, bezešvá|není bezešvá, struktura <s>[, normála]; ve hře teď <hra> <hra_rozmer>
 Zpracování (spustí se samo, když hlídač běží): own_surface.py surfaces/<stem>_01.png <mat> <options…> --nasad

@@ -99,8 +99,8 @@ public sealed class PromptTemplate
 
         l.Add($"Postapokalyptický svět, 20 let bez údržby: {zvetr}.");
         l.Add("Rovnoměrné rozptýlené světlo jako pod zataženou oblohou, bez vrženého stínu, bez odlesků, bez laku a lesku. "
-            + "Ostré detaily, vysoké rozlišení.");
-        var negs = $"{neg}, lesk, perspektiva, okolní scéna, rozmazání, text, vodoznak, osvětlení s ostrými stíny";
+            + "Vysoká kvalita a vysoké rozlišení – aspoň 2K (2048 px na kratší straně), ostré detaily i při zvětšení na 100 %, bez šumu a bez kompresních artefaktů.");
+        var negs = $"{neg}, lesk, perspektiva, okolní scéna, rozmazání, nízké rozlišení, kompresní artefakty, text, vodoznak, osvětlení s ostrými stíny";
         return new PromptDraft(string.Join("\n", l), negs, pom);
     }
 

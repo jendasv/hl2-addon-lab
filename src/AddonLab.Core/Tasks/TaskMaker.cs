@@ -248,7 +248,7 @@ public sealed partial class TaskMaker(
                 "Negativně: " + draft.Negative, string.Empty,
                 $"Přilož do generátoru: {Path.Combine(d, $"hl2_{stem}.png")} (rozvržení originálu)",
                 $"Ve hře teď: {Path.Combine(d, $"hra_{stem}.png")}",
-                $"Ulož jako: {Path.Combine(paths.SurfacesRoot, stem + "_01.png")} (poměr {draft.Ratio}, aspoň 1024 px)", string.Empty,
+                $"Ulož jako: {Path.Combine(paths.SurfacesRoot, stem + "_01.png")} (poměr {draft.Ratio}, aspoň 2048 px)", string.Empty,
                 string.Create(CultureInfo.InvariantCulture,
                     $"HL2 textura {hw}x{hh}, využito {x0},{y0}–{x1},{y1}, {(a.Seamless ? "bezešvá" : a.SeamlessAxis switch { "x" => "bezešvá jen vodorovně (L/P)", "y" => "bezešvá jen svisle (H/D)", _ => "není bezešvá" })}, struktura {a.Structure}"
                     + $"{(string.IsNullOrEmpty(a.Bump) ? string.Empty : ", normála")}; ve hře teď {PyStr.Str(a.Json["hra"])} {PyStr.Str(a.Json["hra_rozmer"])}"),

@@ -483,8 +483,8 @@ def prompt_text(a, kat, floor, planks, hits):
         L.append("Horní a dolní okraj musí plynule navazovat (textura se opakuje svisle), levý a pravý okraj ne.")
     L.append("Postapokalyptický svět, 20 let bez údržby: %s." % zvetr)
     L.append("Rovnoměrné rozptýlené světlo jako pod zataženou oblohou, bez vrženého stínu, bez odlesků, bez laku a lesku. "
-             "Ostré detaily, vysoké rozlišení.")
-    negs = "%s, lesk, perspektiva, okolní scéna, rozmazání, text, vodoznak, osvětlení s ostrými stíny" % neg
+             "Vysoká kvalita a vysoké rozlišení – aspoň 2K (2048 px na kratší straně), ostré detaily i při zvětšení na 100 %, bez šumu a bez kompresních artefaktů.")
+    negs = "%s, lesk, perspektiva, okolní scéna, rozmazání, nízké rozlišení, kompresní artefakty, text, vodoznak, osvětlení s ostrými stíny" % neg
     return "\n".join(L), negs, pom
 
 
@@ -595,7 +595,7 @@ def make_task(ev):
         sec += ["PROMPT", "", txt.replace("\n", "\n\n"), "", "Negativně: " + negs, "",
                 "Přilož do generátoru: %s (rozvržení originálu)" % os.path.join(d, "hl2_%s.png" % stem),
                 "Ve hře teď: %s" % os.path.join(d, "hra_%s.png" % stem),
-                "Ulož jako: %s (poměr %s, aspoň 1024 px)" % (os.path.join(SURF, stem + "_01.png"), pom), "",
+                "Ulož jako: %s (poměr %s, aspoň 2048 px)" % (os.path.join(SURF, stem + "_01.png"), pom), "",
                 "HL2 textura %dx%d, využito %d,%d–%d,%d, %s, struktura %s%s; ve hře teď %s %s" % (
                     a["hl2_rozmer"][0], a["hl2_rozmer"][1], x0, y0, x1, y1,
                     "bezešvá" if a["bezesva"] else {"x": "bezešvá jen vodorovně (L/P)", "y": "bezešvá jen svisle (H/D)"}.get(

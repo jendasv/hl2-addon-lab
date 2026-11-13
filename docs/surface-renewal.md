@@ -217,7 +217,7 @@ PROMPT
 Negativně: <negative prompt>
 Přilož do generátoru: …\hl2_<stem>.png
 Ve hře teď: …\hra_<stem>.png
-Ulož jako: C:\addonlab\surfaces\<stem>_01.png (poměr 1:1, aspoň 1024 px)
+Ulož jako: C:\addonlab\surfaces\<stem>_01.png (poměr 1:1, aspoň 2048 px)
 HL2 textura 512x512, využito …, bezešvá/není, struktura …, normála; ve hře teď <addon> [w, h]
 Zpracování (spustí se samo, když hlídač běží): own_surface.py … --nasad
 ======================================================================
@@ -355,7 +355,7 @@ Processing time: tens of seconds per layer, deploy from seconds to a minute.
 | choice of surface | **human** in the game (F7) | |
 | analysis, recipe, prompt skeleton | **script** (deterministic) | templates `SLOVA`, `KAT`, `prompt_text` |
 | **prompt refinement** | **Claude (LLM)** | from `screen.jpg` and `hl2_*.png` describes what is really on the original (number of planks, colours, stains); separates lighting from colour (green tint = light → negative); makes sure no distinctive element repeats |
-| **image generation** | **ChatGPT** (image generation; external, user in the chat) | input: prompt + negative + `hl2_<stem>.png` as a layout reference; output PNG ≥ 1024 px (overlays ≥ 2048) |
+| **image generation** | **ChatGPT** (image generation; external, user in the chat) | input: prompt + negative + `hl2_<stem>.png` as a layout reference; output PNG ≥ 2048 px (2K) on the shorter side |
 | enlargement | **AI upscaler** Upscayl `ultrasharp-4x` | only when the image is smaller than the target |
 | conversion to a texture, normal, VMT, deploy | **scripts** | |
 | result check | **human** in the game (`setpos` from prompt.txt) | feedback → adjusted prompt → `<stem>_02.png` |
