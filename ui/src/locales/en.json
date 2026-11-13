@@ -71,7 +71,10 @@
       "notHosted": "Not available outside the app.",
       "notImage": "Not a PNG image:",
       "noStem": "The layer has no file name (stem).",
-      "agent": "Agent failed:"
+      "agent": "Agent failed:",
+      "gameRunning": "The game is already running:",
+      "deploying": "A deploy is running – wait for it:",
+      "noSteam": "steam.exe was not found for"
     }
   },
   "state": {
@@ -211,6 +214,19 @@
       "idle": "not started",
       "running": "running",
       "exited": "ended"
+    }
+  },
+  "game": {
+    "menu": "Game ▾",
+    "launch": "Launch",
+    "none": "No game selected",
+    "started": "Starting through Steam…",
+    "withAddons": "(with our addons)",
+    "alreadyRunning": "The game is already running.",
+    "name": {
+      "hl2": "HL2: MMod – Half-Life 2",
+      "ep1": "HL2: MMod – Episode One",
+      "ep2": "HL2: MMod – Episode Two"
     }
   }
 }

@@ -287,6 +287,7 @@ public static class UiMethods
             return new OperationResult(d.Status.ToString(), d.Summary, null);
         }).ConfigureAwait(false));
         SettingsMethods.Register(host, services);
+        GameMethods.Register(host, services);
         return new UiSession(runner, Status);
     }
 }

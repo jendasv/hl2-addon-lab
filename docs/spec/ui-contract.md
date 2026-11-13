@@ -45,6 +45,8 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `console.resize` | `cols, rows` | null |
 | `console.stop` | – | null – closes the pseudo console, the agent ends |
 | `console.status` | – | `{ running }` |
+| `game.options` | – | `GameOption[] { id (hl2, ep1, ep2), folder, path, available (gameinfo.txt), addons (= paths.game) }` |
+| `game.launch` | `id` | `{ launched }` – `steam.exe -applaunch 243730 -game <path> -console -condebug`; errors `gameRunning`, `deploying` (live deploy lock), `noSteam`, `notFound` |
 
 `state.kind` = `TaskStateKind` name; `state.text` = raw `stav` (data); `state.label` = localized label.
 `setpos` = first sample rounded half-to-even (same as the prompt header).
@@ -81,3 +83,5 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   expand starts the agent, top edge drag sets the height (localStorage), Start / Stop, Enter restarts after an exit.
   Host: `Terminal/PseudoConsole.cs` (ConPTY via Win32, `STARTF_USESTDHANDLES` with null handles), `Ui/ConsoleMethods.cs`
   (workspace prepared by `AgentWorkspace.Ensure`, `al.exe` found next to the app or in the CLI build output).
+- **Game launcher**: `GameLauncher.vue` in the header – dropdown (game), Launch button, the chosen game shown next to it
+  (remembered in localStorage); disabled while the game runs.

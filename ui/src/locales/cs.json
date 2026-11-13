@@ -71,7 +71,10 @@
       "notHosted": "Mimo aplikaci není k dispozici.",
       "notImage": "Není to obrázek PNG:",
       "noStem": "Vrstva nemá název souboru (stem).",
-      "agent": "Agent selhal:"
+      "agent": "Agent selhal:",
+      "gameRunning": "Hra už běží:",
+      "deploying": "Běží nasazení – počkej na něj:",
+      "noSteam": "Nenašel jsem steam.exe pro"
     }
   },
   "state": {
@@ -211,6 +214,19 @@
       "idle": "nespuštěn",
       "running": "běží",
       "exited": "skončil"
+    }
+  },
+  "game": {
+    "menu": "Hra ▾",
+    "launch": "Spustit",
+    "none": "Není vybraná hra",
+    "started": "Spouštím přes Steam…",
+    "withAddons": "(s našimi addony)",
+    "alreadyRunning": "Hra už běží.",
+    "name": {
+      "hl2": "HL2: MMod – Half-Life 2",
+      "ep1": "HL2: MMod – Epizoda 1",
+      "ep2": "HL2: MMod – Epizoda 2"
     }
   }
 }

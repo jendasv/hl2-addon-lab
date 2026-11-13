@@ -6,6 +6,7 @@ import { useOsTheme } from 'naive-ui'
 import AgentConsolePanel from './components/AgentConsolePanel.vue'
 import { BAR_HEIGHT } from './components/agentConsole'
 import EventsDrawer from './components/EventsDrawer.vue'
+import GameLauncher from './components/GameLauncher.vue'
 import InstallBar from './components/InstallBar.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import SettingsPage from './components/SettingsPage.vue'
@@ -85,6 +86,7 @@ onMounted(() => {
               {{ t('app.subtitle') }}
             </n-text>
           </n-space>
+          <game-launcher v-if="hosted" />
           <n-space align="center">
             <status-bar
               v-if="hosted"

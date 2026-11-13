@@ -396,6 +396,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     tažením za horní okraj (pamatuje si ji), Spustit / Zastavit, po skončení Enter = znovu; zavření okna agenta ukončí;
     npm `@xterm/xterm` 5.5.0 + `@xterm/addon-fit` 0.10.0 (schváleno uživatelem 13. 11.); ověřeno: testy ConPTY (výstup
     s diakritikou, vstup, kód konce, 3× stabilní) a živý start Claude Code v2.1.323 / Opus 5.5 v pseudokonzoli → zastaven;
+  - **spuštění hry z okna** (přání uživatele 13. 11.): v hlavičce menu „Hra ▾“ (HL2: MMod – Half-Life 2 s našimi addony,
+    Epizoda 1, Epizoda 2 – složky `HL2MMod_HL2|EP1|EP2` vedle `paths.game`), tlačítko Spustit, vedle vybraná hra (pamatuje
+    si ji); `steam.exe -applaunch 243730 -game <složka> -console -condebug`; odmítne, když hra běží nebo běží nasazení;
+    ověřeno: nabídka a příkaz nad skutečnou instalací, hra z testu nespuštěna;
   - **zbývá k DoD F7**: uživatel projde celý tok jen v GUI na novém povrchu + kontrolní seznam UI;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
