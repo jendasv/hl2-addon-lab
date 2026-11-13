@@ -417,6 +417,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     kandidáti pro 7 vrstev odpovídají druhu (prkna/rezavý kov/skála/omítka/střecha/beton), prolínací vrstva odmítnuta,
     `surf.py prebuild` weathered_planks pro woodfloor007a 15 s (2K sada + VTF, bez nasazení); zjištěno: konflikty
     `hd_aa_vlastni_povrchy` u woodfloor007a a plasterwallpaper005a, cliffface001a dlaždice 19,5 m;
+  - **Vrátit předchozí** (přání uživatele 13. 11.): Použít si do úkolu (`polyhaven_predchozi`) zapíše předchozí řádek
+    receptu, vítěze VMT, přesunuté VMT (cesty záloh) a odebranou opravu měřítka; Vrátit je obnoví (předchozí asset
+    Poly Haven znovu sestaví surf.py, jinak VMT z pbr_surfaces do removed), nasadí a ověří, že vyhrává předchozí vítěz;
+    jedna úroveň zpět; test celého průběhu s podvrženou pipeline; v dialogu tlačítko s potvrzením, `al polyhaven revert`;
   - F7g plán (schváleno 13. 11.):
     1. katalog `api.polyhaven.com/assets?t=textures` + `/files/<id>` → cache `out\app_polyhaven\` (katalog 1 den, náhledy,
        1k barva pro náhled, 2k sada pro nasazení); rozměr = max(dimensions) (katalog má chyby, lessons/surfaces.md);

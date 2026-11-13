@@ -82,7 +82,8 @@
       "gameRunning": "The game is already running:",
       "deploying": "A deploy is running – wait for it:",
       "noSteam": "steam.exe was not found for",
-      "noCatalog": "The Poly Haven catalog is not available:"
+      "noCatalog": "The Poly Haven catalog is not available:",
+      "nothingToRevert": "Nothing to revert for"
     }
   },
   "state": {
@@ -264,6 +265,10 @@
     "apply": "Use",
     "close": "Close",
     "applying": "Downloading 2K material, building VTF and deploying… (about 1–3 min)",
-    "license": "Materials from polyhaven.com, licence CC0. Downloaded only after Use; the catalog is cached for a day in out\\app_polyhaven."
+    "license": "Materials from polyhaven.com, licence CC0. Downloaded only after Use; the catalog is cached for a day in out\\app_polyhaven.",
+    "revert": "Revert previous",
+    "revertYes": "Revert",
+    "revertConfirm": "Undo the last Use and deploy the previous look again: {previous}?",
+    "reverting": "Restoring the previous material and deploying…"
   }
 }

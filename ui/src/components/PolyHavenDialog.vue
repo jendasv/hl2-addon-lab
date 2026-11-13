@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NCheckbox, NEmpty, NInput, NModal, NRadioButton, NRadioGroup, NSpace, NSpin, NTag, NText } from 'naive-ui'
+import { NAlert, NButton, NCheckbox, NEmpty, NInput, NModal, NPopconfirm, NRadioButton, NRadioGroup, NSpace, NSpin, NTag, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
@@ -19,6 +19,7 @@ const selected = ref<PhAsset | null>(null)
 const rotate = ref(false)
 const env = ref<'uvnitr' | 'venku'>('uvnitr')
 const applying = ref(false)
+const reverting = ref(false)
 const result = ref<{ ok: boolean; text: string } | null>(null)
 
 /** Preview box edge in px; both boxes show the same piece of the world: 3×3 game tiles. */
@@ -61,6 +62,22 @@ watch(query, () => {
   clearTimeout(timer)
   timer = setTimeout(() => void load(), 350)
 })
+
+async function revert(): Promise<void> {
+  const s = tasks.selected
+  if (!s) return
+  reverting.value = true
+  result.value = null
+  try {
+    const r = await call<OperationResult>('polyhaven.revert', { folder: s.folder, material: s.material })
+    result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    await Promise.all([tasks.load(), tasks.loadDetail(), load()])
+  } catch (e) {
+    result.value = { ok: false, text: errorText(e) }
+  } finally {
+    reverting.value = false
+  }
+}
 
 async function apply(): Promise<void> {
   const s = tasks.selected
@@ -233,14 +250,31 @@ async function apply(): Promise<void> {
           >
             {{ t('ph.apply') }}
           </n-button>
+          <n-popconfirm
+            v-if="search?.previous"
+            :positive-text="t('ph.revertYes')"
+            :negative-text="t('detail.removeNo')"
+            @positive-click="revert"
+          >
+            <template #trigger>
+              <n-button
+                :disabled="blocked || applying"
+                :loading="reverting"
+                data-test="ph-revert"
+              >
+                {{ t('ph.revert') }}
+              </n-button>
+            </template>
+            {{ t('ph.revertConfirm', { previous: search.previous }) }}
+          </n-popconfirm>
           <n-button @click="open = false">
             {{ t('ph.close') }}
           </n-button>
           <n-text
-            v-if="applying"
+            v-if="applying || reverting"
             depth="3"
           >
-            {{ t('ph.applying') }}
+            {{ applying ? t('ph.applying') : t('ph.reverting') }}
           </n-text>
           <n-text
             v-if="host.status?.gameRunning"

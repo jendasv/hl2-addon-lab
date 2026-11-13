@@ -23,6 +23,8 @@ export interface PhSearch {
   conflicts: string[]
   current: string | null
   catalog: boolean
+  /** What a revert brings back (previous Poly Haven asset, previous winner addon or HL2); null = nothing to revert. */
+  previous: string | null
   assets: PhAsset[]
 }
 

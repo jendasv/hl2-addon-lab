@@ -25,6 +25,7 @@ public sealed record PhSearchResult(
     [property: JsonPropertyName("conflicts")] IReadOnlyList<string> Conflicts,
     [property: JsonPropertyName("current")] string? Current,
     [property: JsonPropertyName("catalog")] bool Catalog,
+    [property: JsonPropertyName("previous")] string? Previous,
     [property: JsonPropertyName("assets")] IReadOnlyList<PhAssetView> Assets);
 
 /// <summary>Poly Haven dialog (ADR-20): <c>polyhaven.search</c>, <c>polyhaven.apply</c>.</summary>
@@ -54,7 +55,16 @@ public static class PolyHavenMethods
         var tile = ph.Tile(mat);
         var assets = catalog is null ? [] : PolyHavenMatch.Search(catalog, kind, query, limit).Select(View).ToList();
         return new PhSearchResult(PolyHavenInstall.Supported(task), kind.Family, kind.Floor, kind.Profile, tile.Meters, tile.Estimated,
-            ph.Conflicts(mat).Select(c => c.Addon).ToList(), (string?)task.Root["polyhaven"]?["asset"], catalog is not null, assets);
+            ph.Conflicts(mat).Select(c => c.Addon).ToList(), (string?)task.Root["polyhaven"]?["asset"], catalog is not null, Previous(task), assets);
+    }
+
+    /// <summary>What a revert would bring back (null = nothing to revert): the previous Poly Haven asset, the previous winner addon or HL2.</summary>
+    public static string? Previous(TaskFile task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        return task.Root[PolyHavenInstall.PreviousKey] is not System.Text.Json.Nodes.JsonObject p
+            ? null
+            : (string?)p["asset"] is { } a ? "Poly Haven " + a : (string?)p["vitez"] ?? "HL2";
     }
 
     public static void Register(UiHost host, IServiceProvider services, TaskQueries queries,
@@ -84,6 +94,21 @@ public static class PolyHavenMethods
             return await exclusive(TaskFile.Load(task).Material ?? id, async () =>
             {
                 var r = await ph.ApplyAsync(task, asset, catalog, UiHost.Flag(p, "rotate"), env, ct).ConfigureAwait(false);
+                return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
+            }).ConfigureAwait(false);
+        });
+        host.Register("polyhaven.revert", async (p, ct) =>
+        {
+            var task = Task(p);
+            var t = TaskFile.Load(task);
+            if (!PolyHavenInstall.CanRevert(t))
+            {
+                throw new RpcException("nothingToRevert", t.Material ?? task);
+            }
+
+            return await exclusive(t.Material ?? task, async () =>
+            {
+                var r = await ph.RevertAsync(task, ct).ConfigureAwait(false);
                 return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
             }).ConfigureAwait(false);
         });

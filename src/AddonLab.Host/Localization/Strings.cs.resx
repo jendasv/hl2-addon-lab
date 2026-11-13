@@ -547,4 +547,10 @@
   <data name="cli.polyhaven.kind" xml:space="preserve">
     <value>druh {0}, podlaha {1}, profil {2}, dlaždice ve hře {3} m (odhad {4}), podporováno {5}, vyhrály by: [{6}], nasazeno: {7}</value>
   </data>
+  <data name="event.PolyHavenReverted" xml:space="preserve">
+    <value>{0}: Poly Haven vrácen, zpět {1}</value>
+  </data>
+  <data name="cli.polyhaven.revert.description" xml:space="preserve">
+    <value>Vrátit poslední použití Poly Haven u vrstvy (předchozí materiál zpět, nasadit)</value>
+  </data>
 </root>

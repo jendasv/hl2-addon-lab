@@ -40,6 +40,9 @@ public sealed record WinnerConflict(string Addon, string Path);
 /// <summary>Poly Haven asset was deployed for a layer.</summary>
 public sealed record PolyHavenDeployed(string Material, string Asset) : AppEvent;
 
+/// <summary>The state before the last Poly Haven apply was restored for a layer.</summary>
+public sealed record PolyHavenReverted(string Material, string Restored) : AppEvent;
+
 /// <summary>
 /// Deploys a Poly Haven material for a layer (ADR-20): deploy lock → check_all pred → recipe line in
 /// <c>surfaces\recipes.txt</c> (+ the asset in <c>surf.py</c>'s catalog) → competing VMTs ahead of <c>pbr_surfaces</c>
@@ -115,21 +118,33 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         }
 
         await deploy.Pipeline.RunAsync("check_all.py", ["pred"], handle.Token, cancellationToken).ConfigureAwait(false);
+        var previous = new JsonObject
+        {
+            ["recept"] = FindRecipe(ReadRecipes(), mat),
+            ["vitez"] = Winner(mat),
+            ["asset"] = (string?)u.Root["polyhaven"]?["asset"],
+        };
         EnsureSurfCatalog(asset, catalog);
-        WriteRecipe(mat, asset.Id, PolyHavenMatch.Classify(mat).Profile, env, rotate);
-        DropScaleFix(mat);
+        WriteRecipe(mat, RecipeLine(mat, asset.Id, PolyHavenMatch.Classify(mat).Profile, env, rotate, time.GetLocalNow()));
+        previous["scale_fix"] = DropScaleFix(mat);
+        var moved = new JsonArray();
         foreach (var c in Conflicts(mat))
         {
-            preserve.MoveAway(c.Path);
+            if (preserve.MoveAway(c.Path) is { } backup)
+            {
+                moved.Add(new JsonObject { ["cesta"] = c.Path, ["zaloha"] = backup });
+            }
         }
 
-        var build = await deploy.Pipeline.RunAsync("surf.py", ["build", mat, "--no-checks"], handle.Token, cancellationToken).ConfigureAwait(false);
-        events.Publish(new DeployStepDone("surf.py", build.ExitCode, build.Last));
-        var line = build.Stdout.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith(mat + " ", StringComparison.Ordinal)) ?? build.Last;
-        if (!build.Ok || !line.Contains(" OK ", StringComparison.Ordinal))
+        previous["presunuto"] = moved;
+        var pre = TaskFile.Load(taskPath);
+        pre.Root[PreviousKey] = previous;
+        pre.Save(taskPath, _writer);
+
+        if (await BuildAsync(handle, mat, cancellationToken).ConfigureAwait(false) is { } error)
         {
-            Mark(taskPath, $"CHYBA Poly Haven {asset.Id} ({line})");
-            return new InstallOutcome(InstallStatus.ProcessingFailed, "surf.py: " + line);
+            Mark(taskPath, $"CHYBA Poly Haven {asset.Id} ({error})");
+            return new InstallOutcome(InstallStatus.ProcessingFailed, "surf.py: " + error);
         }
 
         var d = await deploy.RunLockedAsync(handle, [mat], fullScale: false, cancellationToken).ConfigureAwait(false);
@@ -164,18 +179,132 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
     }
 
-    /// <summary>Upserts the recipe line of <paramref name="material"/> (other lines and comments untouched).</summary>
-    public static string UpsertRecipe(string text, string material, string line)
+    /// <summary>Task key with what the last apply changed – the input of <see cref="RevertAsync"/>.</summary>
+    public const string PreviousKey = "polyhaven_predchozi";
+
+    /// <summary>Whether the task has a Poly Haven apply that can be reverted.</summary>
+    public static bool CanRevert(TaskFile task) => task?.Root[PreviousKey] is JsonObject;
+
+    /// <summary>
+    /// Restores the state before the last apply: the previous recipe line (another Poly Haven asset is rebuilt by
+    /// <c>surf.py</c>) or, without one, the <c>pbr_surfaces</c> VMT moved to <c>removed\</c>; the moved VMTs copied back
+    /// from their backups; the dropped scale fix re-added; then the pipeline and a check that the previous winner wins.
+    /// </summary>
+    public async Task<InstallOutcome> RevertAsync(string taskPath, CancellationToken cancellationToken)
+    {
+        var u = TaskFile.Load(taskPath);
+        var mat = u.Material ?? throw new InvalidDataException($"Task without material: {taskPath}");
+        if (u.Root[PreviousKey] is not JsonObject prev)
+        {
+            return new InstallOutcome(InstallStatus.ProcessingFailed, "neni co vratit (zadne pouziti Poly Haven)");
+        }
+
+        using var handle = deploy.TryLock(InstallService.Holder, mat, out var by);
+        if (handle is null)
+        {
+            return new InstallOutcome(InstallStatus.Locked, by!.Message);
+        }
+
+        if (deploy.Game.IsRunning())
+        {
+            events.Publish(new WaitingForGameExit([mat]));
+            return new InstallOutcome(InstallStatus.WaitingForGame, mat);
+        }
+
+        await deploy.Pipeline.RunAsync("check_all.py", ["pred"], handle.Token, cancellationToken).ConfigureAwait(false);
+        var recipe = (string?)prev["recept"];
+        WriteRecipe(mat, recipe);
+        foreach (var m in prev["presunuto"]?.AsArray() ?? [])
+        {
+            if ((string?)m?["cesta"] is { } path && (string?)m["zaloha"] is { } backup && File.Exists(backup))
+            {
+                preserve.MoveAway(path); // whatever is there now (normally nothing)
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.Copy(backup, path); // the backup stays in removed\
+            }
+        }
+
+        if (prev["scale_fix"] is JsonArray fix && fix.Count > 0)
+        {
+            RestoreScaleFix(fix);
+        }
+
+        var vmt = Path.Combine(paths.CustomSrc, PolyHavenPaths.OutDir, "materials", mat.Replace('/', Path.DirectorySeparatorChar) + ".vmt");
+        if (recipe is not null && RecipeAsset(recipe) is { } a && a != "-")
+        {
+            if (await BuildAsync(handle, mat, cancellationToken).ConfigureAwait(false) is { } error)
+            {
+                Mark(taskPath, $"CHYBA vraceni Poly Haven ({error})");
+                return new InstallOutcome(InstallStatus.ProcessingFailed, "surf.py: " + error);
+            }
+        }
+        else
+        {
+            preserve.MoveAway(vmt); // the textures stay, nothing references them
+        }
+
+        var d = await deploy.RunLockedAsync(handle, [mat], fullScale: false, cancellationToken).ConfigureAwait(false);
+        if (d.Status == DeployStatus.GameRunning)
+        {
+            return new InstallOutcome(InstallStatus.WaitingForGame, d.Summary, null, d);
+        }
+
+        var expected = (string?)prev["vitez"];
+        var winner = Winner(mat);
+        var stamp = time.GetLocalNow().ToString("dd. MM. HH:mm", CultureInfo.InvariantCulture);
+        var restored = (string?)prev["asset"] is { } pa ? "Poly Haven " + pa : expected ?? "HL2";
+        var t = TaskFile.Load(taskPath);
+        if (d.Ok && !string.Equals(winner, expected, StringComparison.OrdinalIgnoreCase))
+        {
+            t.StateText = $"CHYBA vraceni: vyhrava {winner ?? "HL2"}, ma {expected ?? "HL2"}";
+            t.Save(taskPath, _writer);
+            return new InstallOutcome(InstallStatus.DeployFailed, $"vraceno, ale VMT {mat} bere hra z {winner ?? "HL2"}, predtim z {expected ?? "HL2"}", null, d);
+        }
+
+        t.Root.Remove(PreviousKey);
+        if ((string?)prev["asset"] is { } prevAsset)
+        {
+            t.Root["polyhaven"] = new JsonObject { ["asset"] = prevAsset, ["datum"] = time.GetLocalNow().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) };
+        }
+        else
+        {
+            t.Root.Remove("polyhaven");
+        }
+
+        t.StateText = d.Ok ? $"NASAZENO {stamp} (vraceno pred Poly Haven: {restored}; {d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
+        t.Save(taskPath, _writer);
+        if (d.Ok)
+        {
+            events.Publish(new PolyHavenReverted(mat, restored));
+        }
+
+        return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
+    }
+
+    /// <summary>The recipe line of <paramref name="material"/> or null.</summary>
+    public static string? FindRecipe(string text, string material)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        var i = RecipeIndex(lines, material);
+        return i >= 0 ? lines[i] : null;
+    }
+
+    /// <summary>Upserts (or with <paramref name="line"/> null removes) the recipe line of <paramref name="material"/>; other lines untouched.</summary>
+    public static string UpsertRecipe(string text, string material, string? line)
     {
         ArgumentNullException.ThrowIfNull(text);
         var nl = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n').ToList();
-        var i = lines.FindIndex(l =>
+        var i = RecipeIndex(lines, material);
+        if (line is null)
         {
-            var code = l.Split('#', 2)[0].Trim();
-            return code.Length > 0 && string.Equals(code.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0], material, StringComparison.OrdinalIgnoreCase);
-        });
-        if (i >= 0)
+            if (i >= 0)
+            {
+                lines.RemoveAt(i);
+            }
+        }
+        else if (i >= 0)
         {
             lines[i] = line;
         }
@@ -227,6 +356,33 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         return PyJson.Dumps(a, indent: 1).Replace("\n", nl, StringComparison.Ordinal);
     }
 
+    private static int RecipeIndex(IReadOnlyList<string> lines, string material)
+    {
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var code = lines[i].Split('#', 2)[0].Trim();
+            if (code.Length > 0 && string.Equals(code.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0], material, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static string? RecipeAsset(string line) =>
+        line.Split('#', 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) is { Length: > 1 } p ? p[1] : null;
+
+    private async Task<string?> BuildAsync(DeployLockHandle handle, string mat, CancellationToken cancellationToken)
+    {
+        var build = await deploy.Pipeline.RunAsync("surf.py", ["build", mat, "--no-checks"], handle.Token, cancellationToken).ConfigureAwait(false);
+        events.Publish(new DeployStepDone("surf.py", build.ExitCode, build.Last));
+        var line = build.Stdout.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith(mat + " ", StringComparison.Ordinal)) ?? build.Last;
+        return build.Ok && line.Contains(" OK ", StringComparison.Ordinal) ? null : line;
+    }
+
+    private string ReadRecipes() => File.Exists(paths.Recipes) ? File.ReadAllText(paths.Recipes, Encoding.UTF8) : string.Empty;
+
     private IEnumerable<string> Addons() => !Directory.Exists(paths.CustomSrc)
         ? []
         : Directory.EnumerateDirectories(paths.CustomSrc).Select(Path.GetFileName).OfType<string>()
@@ -243,19 +399,47 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         }
     }
 
-    private void WriteRecipe(string material, string asset, string profile, string env, bool rotate)
+    private void WriteRecipe(string material, string? line)
     {
-        var text = File.Exists(paths.Recipes) ? File.ReadAllText(paths.Recipes, Encoding.UTF8) : string.Empty;
-        var updated = UpsertRecipe(text, material, RecipeLine(material, asset, profile, env, rotate, time.GetLocalNow()));
-        _writer.Write(paths.Recipes, new UTF8Encoding(false).GetBytes(updated));
+        var text = ReadRecipes();
+        var updated = UpsertRecipe(text, material, line);
+        if (updated != text)
+        {
+            _writer.Write(paths.Recipes, new UTF8Encoding(false).GetBytes(updated));
+        }
     }
 
-    private void DropScaleFix(string material)
+    /// <summary>Drops the material's scale fix; returns the removed entries (for a revert) or null.</summary>
+    private JsonArray? DropScaleFix(string material)
     {
-        if (File.Exists(paths.ScaleFix) && WithoutScaleFix(File.ReadAllText(paths.ScaleFix, Encoding.UTF8), material) is { } json)
+        if (!File.Exists(paths.ScaleFix))
         {
-            _writer.Write(paths.ScaleFix, new UTF8Encoding(false).GetBytes(json));
+            return null;
         }
+
+        var text = File.ReadAllText(paths.ScaleFix, Encoding.UTF8);
+        if (WithoutScaleFix(text, material) is not { } json)
+        {
+            return null;
+        }
+
+        var removed = new JsonArray([.. ((JsonArray)PyJson.Parse(text)!)
+            .Where(x => string.Equals((string?)x?["material"], material, StringComparison.Ordinal)).Select(x => x!.DeepClone())]);
+        _writer.Write(paths.ScaleFix, new UTF8Encoding(false).GetBytes(json));
+        return removed;
+    }
+
+    private void RestoreScaleFix(JsonArray entries)
+    {
+        var text = File.Exists(paths.ScaleFix) ? File.ReadAllText(paths.ScaleFix, Encoding.UTF8) : "[]";
+        var a = (JsonArray)PyJson.Parse(text)!;
+        foreach (var e in entries)
+        {
+            a.Add(e!.DeepClone());
+        }
+
+        var nl = text.Contains("\r\n", StringComparison.Ordinal) || !File.Exists(paths.ScaleFix) ? "\r\n" : "\n";
+        _writer.Write(paths.ScaleFix, new UTF8Encoding(false).GetBytes(PyJson.Dumps(a, indent: 1).Replace("\n", nl, StringComparison.Ordinal)));
     }
 
     private void Mark(string taskPath, string state)

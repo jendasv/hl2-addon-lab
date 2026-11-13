@@ -34,7 +34,7 @@ function mountDialog(search: PhSearch, sent: { method: string; params?: Record<s
 
 const base: PhSearch = {
   supported: true, family: 'wood', floor: true, profile: 'wood_floor', tileM: 3.25, tileEstimated: false,
-  conflicts: ['hd_aa_vlastni_povrchy'], current: null, catalog: true,
+  conflicts: ['hd_aa_vlastni_povrchy'], current: null, catalog: true, previous: null,
   assets: [asset('weathered_planks', 2), asset('old_planks_02', 2)],
 }
 
@@ -62,6 +62,22 @@ describe('poly haven dialog', () => {
       params: { material: 'wood/woodfloor007a', asset: 'old_planks_02', rotate: true, env: 'uvnitr' },
     })
     expect(document.body.textContent).toContain('lisi se 0')
+    w.unmount()
+  })
+
+  it('offers Revert previous only after a Poly Haven apply', async () => {
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    let w = mountDialog(base, sent)
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="ph-revert"]')).toBeNull()
+    w.unmount()
+    document.body.innerHTML = ''
+
+    w = mountDialog({ ...base, current: 'weathered_planks', previous: 'hd_aa_vlastni_povrchy' }, sent)
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="ph-revert"]')).not.toBeNull()
     w.unmount()
   })
 

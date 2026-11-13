@@ -80,6 +80,28 @@ internal static class PolyHavenCommands
             };
         });
 
-        return new Command("polyhaven", T("cli.polyhaven.description")) { search, apply };
+        var revert = new Command("revert", T("cli.polyhaven.revert.description")) { material };
+        revert.SetAction(async (parse, ct) =>
+        {
+            var mat = parse.GetValue(material)!;
+            if (TaskOf(mat) is not { } task)
+            {
+                await Console.Error.WriteLineAsync(T("error.task.notFound", mat));
+                return 2;
+            }
+
+            var bus = services.GetRequiredService<IEventBus>();
+            using var print = bus.Subscribe<AppEvent>(e => Console.WriteLine(EventText.Format(e, language)));
+            var r = await services.GetRequiredService<PolyHavenInstall>().RevertAsync(task, ct);
+            Console.WriteLine(T("cli.install.status." + r.Status.ToString().ToLowerInvariant(), r.Summary));
+            return r.Status switch
+            {
+                InstallStatus.Deployed => 0,
+                InstallStatus.WaitingForGame or InstallStatus.Locked => 3,
+                _ => 1,
+            };
+        });
+
+        return new Command("polyhaven", T("cli.polyhaven.description")) { search, apply, revert };
     }
 }

@@ -82,7 +82,8 @@
       "gameRunning": "Hra už běží:",
       "deploying": "Běží nasazení – počkej na něj:",
       "noSteam": "Nenašel jsem steam.exe pro",
-      "noCatalog": "Katalog Poly Haven není k dispozici:"
+      "noCatalog": "Katalog Poly Haven není k dispozici:",
+      "nothingToRevert": "Není co vrátit u"
     }
   },
   "state": {
@@ -264,6 +265,10 @@
     "apply": "Použít",
     "close": "Zavřít",
     "applying": "Stahuji 2K materiál, sestavuji VTF a nasazuji… (asi 1–3 min)",
-    "license": "Materiály z polyhaven.com, licence CC0. Stahují se až po Použít; katalog je den v mezipaměti out\\app_polyhaven."
+    "license": "Materiály z polyhaven.com, licence CC0. Stahují se až po Použít; katalog je den v mezipaměti out\\app_polyhaven.",
+    "revert": "Vrátit předchozí",
+    "revertYes": "Vrátit",
+    "revertConfirm": "Zrušit poslední Použít a znovu nasadit předchozí vzhled: {previous}?",
+    "reverting": "Vracím předchozí materiál a nasazuji…"
   }
 }

@@ -43,6 +43,7 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `image.remove` | `folder, material, image` | `{ removed, backup }` – moves the layer's own `surfaces\<stem>_NN.png` to `removed\` (Preserve; nothing is deleted); refused while an operation runs (`busy`); other names → `notFound` |
 | `polyhaven.search` | `folder, material, query?` | `PhSearchResult { supported, family, floor, profile, tileM, tileEstimated, conflicts[], current, catalog, assets[] }` – candidates by the material kind (catalog: app cache 1 day → API → `work\pbr\ph_textures.json`) |
 | `polyhaven.apply` | `folder, material, asset, rotate, env (uvnitr\|venku)` | `OperationResult` – recipe line + `surf.py build` + pipeline (`busy` while another operation runs); errors `noCatalog`, `notFound` |
+| `polyhaven.revert` | `folder, material` | `OperationResult` – undoes the last apply (task key `polyhaven_predchozi`: previous recipe line, winner, moved VMTs, scale fix); error `nothingToRevert` |
 | `console.start` | `cols, rows` | `{ started }` – starts the agent CLI in a pseudo console (once per window; a running one is only resized); error `agent` |
 | `console.input` | `data` (typed text / VT) | null |
 | `console.resize` | `cols, rows` | null |

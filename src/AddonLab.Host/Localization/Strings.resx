@@ -547,4 +547,10 @@
   <data name="cli.polyhaven.kind" xml:space="preserve">
     <value>kind {0}, floor {1}, profile {2}, game tile {3} m (estimate {4}), supported {5}, would win: [{6}], deployed: {7}</value>
   </data>
+  <data name="event.PolyHavenReverted" xml:space="preserve">
+    <value>{0}: Poly Haven reverted, back to {1}</value>
+  </data>
+  <data name="cli.polyhaven.revert.description" xml:space="preserve">
+    <value>Revert the last Poly Haven apply of the layer (previous material back, deploy)</value>
+  </data>
 </root>
