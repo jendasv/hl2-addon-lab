@@ -18,7 +18,8 @@ internal static class SurfaceCommands
         var material = new Argument<string>("material") { Description = T("cli.surface.build.material") };
         var opt = new Option<string[]>("--opt") { Description = T("cli.surface.build.option"), AllowMultipleArgumentsPerToken = false };
         var up2 = new Option<string?>("--up2") { Description = T("cli.surface.build.up2") };
-        var build = new Command("build", T("cli.surface.build.description")) { image, material, opt, up2 };
+        var upModel = new Option<string?>("--upscaler") { Description = T("cli.surface.build.upscaler") };
+        var build = new Command("build", T("cli.surface.build.description")) { image, material, opt, up2, upModel };
         build.SetAction(async (parse, ct) =>
         {
             var args = new List<string>();
@@ -36,7 +37,7 @@ internal static class SurfaceCommands
             var up2Path = parse.GetValue(up2);
             var own = services.GetRequiredService<GameContext>().CreateOwnSurface(
                 services.GetRequiredService<Preserve>(), services.GetRequiredService<TimeProvider>(),
-                up2Path is null ? services.GetRequiredService<AiContext>().CreateUpscaler(language) : new FileUpscaler(Path.GetFullPath(up2Path)));
+                up2Path is null ? services.GetRequiredService<AiContext>().CreateUpscaler(language, parse.GetValue(upModel)) : new FileUpscaler(Path.GetFullPath(up2Path)));
             try
             {
                 var r = await own.RunAsync(parse.GetValue(image)!, parse.GetValue(material)!, args, ct);

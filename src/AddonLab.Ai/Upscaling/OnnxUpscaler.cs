@@ -52,7 +52,7 @@ public sealed class OnnxUpscaler : IUpscaler, IDisposable
     {
         if (allowGpu)
         {
-            var gpu = new SessionOptions { EnableMemoryPattern = false, ExecutionMode = ExecutionMode.ORT_SEQUENTIAL };
+            var gpu = new SessionOptions { EnableMemoryPattern = false, ExecutionMode = ExecutionMode.ORT_SEQUENTIAL, LogSeverityLevel = OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR };
             try
             {
                 gpu.AppendExecutionProvider_DML(0);
@@ -64,7 +64,7 @@ public sealed class OnnxUpscaler : IUpscaler, IDisposable
             }
         }
 
-        return (new InferenceSession(modelPath, new SessionOptions()), UpscaleDevice.Cpu);
+        return (new InferenceSession(modelPath, new SessionOptions { LogSeverityLevel = OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR }), UpscaleDevice.Cpu);
     }
 
     public Task UpscaleAsync(string input, string output, CancellationToken cancellationToken) =>

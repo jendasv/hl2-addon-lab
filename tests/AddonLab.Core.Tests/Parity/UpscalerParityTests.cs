@@ -45,7 +45,7 @@ public sealed class UpscalerParityTests
     public async Task Upscale_is_similar_to_upscayl(string material)
     {
         var expected = Corpus.Json("own/prehled.json").AsArray().First(n => (string)n!["material"]! == material)!;
-        var model = ModelCatalog.Find(ModelCatalog.DefaultUpscaler)!;
+        var model = ModelCatalog.Find(ModelCatalog.OnnxUpscaler)!;
         var modelPath = Path.Combine(Corpus.Lab, "out", "app_models", model.File);
         Assert.SkipUnless(File.Exists(modelPath), $"Upscaler model not downloaded: {modelPath}");
 

@@ -1,5 +1,19 @@
 [
   {
+    "id": "ultrasharp-v1",
+    "name": "4x-UltraSharp (V1, ESRGAN) – Upscayl",
+    "author": "Kim2091",
+    "file": "ultrasharp-4x",
+    "size": 0,
+    "sha256": "",
+    "license": "CC-BY-NC-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "page": "https://openmodeldb.info/models/4x-UltraSharp",
+    "urls": [],
+    "scale": 4,
+    "kind": "upscayl"
+  },
+  {
     "id": "ultrasharp-v2",
     "name": "4x-UltraSharpV2 (DAT2)",
     "author": "Kim2091",
@@ -13,6 +27,7 @@
       "https://huggingface.co/Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_fp32_op17.onnx",
       "https://hf-mirror.com/Kim2091/UltraSharpV2/resolve/main/4x-UltraSharpV2_fp32_op17.onnx"
     ],
-    "scale": 4
+    "scale": 4,
+    "kind": "onnx"
   }
 ]

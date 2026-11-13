@@ -98,7 +98,7 @@ public sealed class ModelStoreTests : IDisposable
     [Fact]
     public void Catalog_has_the_default_upscaler()
     {
-        var m = ModelCatalog.Find(ModelCatalog.DefaultUpscaler)!;
+        var m = ModelCatalog.Find(ModelCatalog.OnnxUpscaler)!;
         m.Sha256.Should().HaveLength(64);
         m.Urls.Should().NotBeEmpty();
         m.Scale.Should().Be(4);

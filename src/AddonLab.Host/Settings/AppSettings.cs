@@ -66,7 +66,11 @@ public sealed class AppPaths
 public sealed class AiSettings
 {
     [JsonPropertyName("upscalerModel")]
-    public string UpscalerModel { get; set; } = "ultrasharp-v2";
+    public string UpscalerModel { get; set; } = "ultrasharp-v1";
+
+    /// <summary>Upscayl resources folder (<c>bin\upscayl-bin.exe</c>, <c>models\</c>) for <c>upscayl</c> models.</summary>
+    [JsonPropertyName("upscayl")]
+    public string Upscayl { get; set; } = @"C:\Program Files\Upscayl\resources";
 
     [JsonPropertyName("gpu")]
     public bool Gpu { get; set; } = true;

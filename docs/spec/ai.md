@@ -67,3 +67,13 @@ no API key, no extra cost). Manual trigger only (button / `al prompt refine <mat
   The folder lies outside `C:\addonlab\app` → the development CLAUDE.md is not loaded, `C:\addonlab\CLAUDE.md` (project rules) is.
 - `al agent [--prepare]`: writes the workspace and starts the interactive session in the terminal (with `--add-dir`
   tasks and surfaces). The GUI console (F7) runs the same `Interactive` process in a ConPTY pseudo console + xterm.js.
+
+## 5. Two upscalers (ADR-19, 13 Nov)
+- Catalog entries have `kind`: `onnx` (downloaded file, `OnnxUpscaler`) or `upscayl` (`file` = ncnn model name of the
+  installed Upscayl, nothing to download; `size`/`sha256` empty).
+- `ultrasharp-v1` (`upscayl`, default): `upscayl-bin -i <in> -o <out> -m <ai.upscayl>\models -n ultrasharp-4x -s 2 -f png`
+  – the exact call of `own_surface.py`; parity test = pixel-identical to the corpus `up2.png`.
+- `ultrasharp-v2` (`onnx`): §1; compared visually (SSIM 0.72–0.83 vs V1 is expected, not a failure).
+- Choice: setting `ai.upscalerModel`; per call `al upscale --model <id>`, per surface `al surface build --upscaler <id>`.
+  `al model download|import` only for `onnx` entries; `al model list` marks the current one with `*`.
+- ONNX Runtime log level = error (its warnings on stderr broke PowerShell callers).
