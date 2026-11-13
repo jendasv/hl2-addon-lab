@@ -33,6 +33,12 @@ const previews = computed(() => {
 
 const blocked = computed(() => !!tasks.running || !!host.status?.busy)
 
+/** Whether this button of this image is the one running (only that one spins). */
+function isRunning(image: string, processOnly: boolean): boolean {
+  const r = tasks.running
+  return !!r && !!d.value && r.folder === d.value.folder && r.material === d.value.summary.material && r.image === image && r.processOnly === processOnly
+}
+
 async function copy(key: string, text: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(text)
@@ -275,13 +281,37 @@ async function install(image: string, processOnly: boolean): Promise<void> {
             width="160"
             object-fit="cover"
           />
-          <n-text>{{ s.name }}</n-text>
+          <n-space
+            :size="4"
+            align="center"
+          >
+            <n-text :strong="s.name === d.summary.image">
+              {{ s.name }}
+            </n-text>
+            <n-tag
+              v-if="isRunning(s.name, false) || isRunning(s.name, true)"
+              size="small"
+              type="info"
+              data-test="image-running"
+            >
+              {{ isRunning(s.name, true) ? t('detail.processing') : t('detail.deploying') }}
+            </n-tag>
+            <n-tag
+              v-else-if="s.name === d.summary.image"
+              size="small"
+              :type="stateTagType(d.summary.state.kind)"
+              :title="d.summary.state.label"
+              data-test="image-current"
+            >
+              {{ t(stateKey(d.summary.state.kind)) }}
+            </n-tag>
+          </n-space>
           <n-space :size="4">
             <n-button
               size="small"
               type="primary"
               :disabled="blocked"
-              :loading="tasks.running === d.summary.material"
+              :loading="isRunning(s.name, false)"
               data-test="install"
               @click="install(s.name, false)"
             >
@@ -290,6 +320,8 @@ async function install(image: string, processOnly: boolean): Promise<void> {
             <n-button
               size="small"
               :disabled="blocked"
+              :loading="isRunning(s.name, true)"
+              data-test="process-only"
               @click="install(s.name, true)"
             >
               {{ t('detail.processOnly') }}

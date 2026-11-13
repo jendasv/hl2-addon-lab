@@ -44,7 +44,9 @@
       "game": "Teď ve hře",
       "new": "Nová textura",
       "screen": "Snímek obrazovky"
-    }
+    },
+    "processing": "zpracovává se…",
+    "deploying": "zpracovává se + nasazuje…"
   },
   "install": {
     "status": {

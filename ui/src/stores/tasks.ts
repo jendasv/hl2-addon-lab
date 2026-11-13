@@ -62,6 +62,13 @@ export interface SavedImage {
   height: number
 }
 
+export interface RunningInstall {
+  folder: string
+  material: string
+  image: string
+  processOnly: boolean
+}
+
 export interface TaskFilters {
   state: string | null
   map: string | null
@@ -101,7 +108,8 @@ export const useTasksStore = defineStore('tasks', () => {
   const filters = ref<TaskFilters>({ state: null, map: null, search: '' })
   const selected = ref<{ folder: string; material: string } | null>(null)
   const detail = ref<LayerDetail | null>(null)
-  const running = ref<string | null>(null)
+  /** The one install running from this window: which layer, which image, which button. */
+  const running = ref<RunningInstall | null>(null)
 
   const filtered = computed(() => filterFolders(folders.value, filters.value))
   const maps = computed(() =>
@@ -147,7 +155,7 @@ export const useTasksStore = defineStore('tasks', () => {
   async function install(image: string, processOnly: boolean): Promise<OperationResult> {
     const s = selected.value
     if (!s) throw new Error('no layer selected')
-    running.value = s.material
+    running.value = { folder: s.folder, material: s.material, image, processOnly }
     try {
       return await call<OperationResult>('install.run', { material: s.material, folder: s.folder, image, processOnly })
     } finally {

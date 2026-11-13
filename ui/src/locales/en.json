@@ -44,7 +44,9 @@
       "game": "In game now",
       "new": "New texture",
       "screen": "Screenshot"
-    }
+    },
+    "processing": "processing…",
+    "deploying": "processing + deploy…"
   },
   "install": {
     "status": {
