@@ -41,6 +41,8 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `settings.get` | – | `SettingsInfo { settings: { paths, ai: { upscalerModel, upscayl, gpu, agent } }, missingPaths, secrets: { openai: bool }, models: [{ id, name, upscayl, sizeMb, license, state }], file }` |
 | `settings.save` | `settings` (same shape), `secrets?: { openai: value \| "" (remove) }` | `SettingsInfo`; unknown keys and the language stay; takes effect after an app restart |
 | `image.remove` | `folder, material, image` | `{ removed, backup }` – moves the layer's own `surfaces\<stem>_NN.png` to `removed\` (Preserve; nothing is deleted); refused while an operation runs (`busy`); other names → `notFound` |
+| `polyhaven.search` | `folder, material, query?` | `PhSearchResult { supported, family, floor, profile, tileM, tileEstimated, conflicts[], current, catalog, assets[] }` – candidates by the material kind (catalog: app cache 1 day → API → `work\pbr\ph_textures.json`) |
+| `polyhaven.apply` | `folder, material, asset, rotate, env (uvnitr\|venku)` | `OperationResult` – recipe line + `surf.py build` + pipeline (`busy` while another operation runs); errors `noCatalog`, `notFound` |
 | `console.start` | `cols, rows` | `{ started }` – starts the agent CLI in a pseudo console (once per window; a running one is only resized); error `agent` |
 | `console.input` | `data` (typed text / VT) | null |
 | `console.resize` | `cols, rows` | null |
@@ -88,3 +90,7 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   (remembered in localStorage); disabled while the game runs.
 - **Delete image**: a ✕ button appears on hover over a generated image in the detail; a confirmation (the current
   state's image says the deployed texture stays) and then `image.remove`.
+- **Poly Haven dialog (F7g, ADR-20)**: `PolyHavenDialog.vue` from the images card of the detail – candidate grid (thumbnails
+  from the Poly Haven CDN), search, HL2 3×3 next to the asset at the same world scale (`phTileSize`), rotate 90°,
+  reflections inside/outside, list of addons that would win (moved to `removed\` on Use), Use. Core: `PolyHaven/`
+  (`PolyHavenCatalog`, `PolyHavenMatch`, `PolyHavenInstall`); CLI `al polyhaven search|apply`.

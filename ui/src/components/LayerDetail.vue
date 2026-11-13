@@ -16,6 +16,7 @@ import { promptForClipboard, useTasksStore, type OperationResult } from '../stor
 import { useHostStore } from '../stores/host'
 import ComparePanel from './ComparePanel.vue'
 import PromptRefine from './PromptRefine.vue'
+import PolyHavenDialog from './PolyHavenDialog.vue'
 import { stateKey, stateTagType } from './stateTag'
 
 const { t } = useI18n()
@@ -25,6 +26,7 @@ const host = useHostStore()
 const d = computed(() => tasks.detail)
 const copied = ref<string | null>(null)
 const result = ref<{ ok: boolean; text: string } | null>(null)
+const showPolyHaven = ref(false)
 
 const previews = computed(() => {
   const imgs = d.value?.images ?? {}
@@ -266,14 +268,23 @@ async function removeImage(image: string): Promise<void> {
       :title="t('detail.images')"
     >
       <template #header-extra>
-        <n-button
-          size="small"
-          :loading="saving"
-          data-test="paste-image"
-          @click="pasteButton"
-        >
-          {{ t('paste.button') }}
-        </n-button>
+        <n-space :size="6">
+          <n-button
+            size="small"
+            data-test="open-polyhaven"
+            @click="showPolyHaven = true"
+          >
+            {{ t('ph.open') }}
+          </n-button>
+          <n-button
+            size="small"
+            :loading="saving"
+            data-test="paste-image"
+            @click="pasteButton"
+          >
+            {{ t('paste.button') }}
+          </n-button>
+        </n-space>
       </template>
       <n-text
         depth="3"
@@ -396,6 +407,7 @@ async function removeImage(image: string): Promise<void> {
     </n-card>
 
     <compare-panel />
+    <poly-haven-dialog v-model:show="showPolyHaven" />
 
     <n-collapse>
       <n-collapse-item

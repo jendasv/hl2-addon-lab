@@ -81,7 +81,8 @@
       "agent": "Agent selhal:",
       "gameRunning": "Hra už běží:",
       "deploying": "Běží nasazení – počkej na něj:",
-      "noSteam": "Nenašel jsem steam.exe pro"
+      "noSteam": "Nenašel jsem steam.exe pro",
+      "noCatalog": "Katalog Poly Haven není k dispozici:"
     }
   },
   "state": {
@@ -237,5 +238,32 @@
       "ep2": "HL2: MMod – Epizoda 2"
     },
     "running": "Hra běží."
+  },
+  "ph": {
+    "open": "Vybrat z Poly Haven…",
+    "title": "Poly Haven – {material}",
+    "search": "Hledat (např. planks, rust, plaster)",
+    "kind": "Návrhy pro: {family}, {where} (profil surf.py {profile})",
+    "floor": "podlaha",
+    "wall": "stěna",
+    "none": "Nic nenalezeno – zkus jiná slova.",
+    "noCatalog": "Katalog Poly Haven se nepodařilo načíst (offline?).",
+    "size": "{m} m",
+    "deployed": "nasazeno",
+    "unsupported": "Poly Haven jde jen u obyčejných povrchů – prolínací vrstvy a překryvy potřebují vygenerovaný obrázek.",
+    "hl2": "HL2 originál, 3×3 dlaždice",
+    "pick": "Vyber materiál vlevo",
+    "scale": "Stejné měřítko jako ve hře: jedna dlaždice ve hře ≈ {tile} m, náhledy ukazují {span} m.",
+    "estimated": "(odhad – materiál není v near_area.json)",
+    "small": "Malý vzor ({size} m na dlaždici {tile} m) – na velkých stěnách může být vidět opakování.",
+    "rotate": "Otočit o 90° (např. prkna jiným směrem než originál)",
+    "env": "Odrazy:",
+    "inside": "uvnitř",
+    "outside": "venku",
+    "conflicts": "Tyto addony mají vlastní VMT materiálu a ve hře by vyhrály; po Použít se přesunou do removed\\: {list}",
+    "apply": "Použít",
+    "close": "Zavřít",
+    "applying": "Stahuji 2K materiál, sestavuji VTF a nasazuji… (asi 1–3 min)",
+    "license": "Materiály z polyhaven.com, licence CC0. Stahují se až po Použít; katalog je den v mezipaměti out\\app_polyhaven."
   }
 }

@@ -81,7 +81,8 @@
       "agent": "Agent failed:",
       "gameRunning": "The game is already running:",
       "deploying": "A deploy is running – wait for it:",
-      "noSteam": "steam.exe was not found for"
+      "noSteam": "steam.exe was not found for",
+      "noCatalog": "The Poly Haven catalog is not available:"
     }
   },
   "state": {
@@ -237,5 +238,32 @@
       "ep2": "HL2: MMod – Episode Two"
     },
     "running": "The game is running."
+  },
+  "ph": {
+    "open": "Choose from Poly Haven…",
+    "title": "Poly Haven – {material}",
+    "search": "Search (e.g. planks, rust, plaster)",
+    "kind": "Suggested for: {family}, {where} (surf.py profile {profile})",
+    "floor": "floor",
+    "wall": "wall",
+    "none": "Nothing found – try other words.",
+    "noCatalog": "The Poly Haven catalog could not be loaded (offline?).",
+    "size": "{m} m",
+    "deployed": "deployed",
+    "unsupported": "Poly Haven works only for plain surfaces – blend layers and overlays need the generated image.",
+    "hl2": "HL2 original, 3×3 tiles",
+    "pick": "Pick a material on the left",
+    "scale": "Same scale as in the game: one game tile ≈ {tile} m, the boxes show {span} m.",
+    "estimated": "(estimate – the material is not in near_area.json)",
+    "small": "Small pattern ({size} m on a {tile} m tile) – the repetition may be visible on large walls.",
+    "rotate": "Rotate by 90° (e.g. planks in the other direction than the original)",
+    "env": "Reflections:",
+    "inside": "inside",
+    "outside": "outside",
+    "conflicts": "These addons have their own VMT of the material and would win in the game; on Use they are moved to removed\\: {list}",
+    "apply": "Use",
+    "close": "Close",
+    "applying": "Downloading 2K material, building VTF and deploying… (about 1–3 min)",
+    "license": "Materials from polyhaven.com, licence CC0. Downloaded only after Use; the catalog is cached for a day in out\\app_polyhaven."
   }
 }

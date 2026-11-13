@@ -1,6 +1,7 @@
 using AddonLab.Core.Deploy;
 using AddonLab.Core.Events;
 using AddonLab.Core.Install;
+using AddonLab.Core.PolyHaven;
 using AddonLab.Core.Preservation;
 using AddonLab.Host.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,6 +66,12 @@ public static class HostServices
             var pipe = new PythonPipeline(new PipelineOptions(paths.Python, paths.AddonlabRoot,
                 Path.Combine(paths.Game, "console.log"), TimeSpan.FromMinutes(15)));
             return new DeployService(lk, pipe, sp.GetRequiredService<IGameProcess>(), sp.GetRequiredService<IEventBus>(), time);
+        });
+        services.AddSingleton(sp =>
+        {
+            var paths = sp.GetRequiredService<SettingsStore>().Load().Paths;
+            return new PolyHavenInstall(new PolyHavenPaths(paths.AddonlabRoot, paths.CustomSrc), sp.GetRequiredService<DeployService>(),
+                sp.GetRequiredService<Preserve>(), sp.GetRequiredService<IEventBus>(), sp.GetRequiredService<TimeProvider>());
         });
         return services;
     }

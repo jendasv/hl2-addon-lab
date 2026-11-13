@@ -412,7 +412,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     existující prompty doplněny o 2K (záloha `removedpp_prompty_2k_20261113_201052`);
   - **smazání vygenerovaného obrázku** (přání uživatele 13. 11.): ✕ při najetí myší na náhled, potvrzení, obrázek se
     přesune do `removed\` (pravidlo nic nemazat), ne během zpracování/nasazení; nasazená textura ve hře zůstává;
-  - **F7g Poly Haven – plán (ADR-20), čeká na schválení**:
+  - **F7g Poly Haven – implementováno 13. 11., čeká na test uživatele (nasazení z dialogu + hra)**: dialog z detailu
+    (Vybrat z Poly Haven…), `al polyhaven search|apply`; ověřeno: katalog 869 textur (430 ms, cache `outpp_polyhaven`),
+    kandidáti pro 7 vrstev odpovídají druhu (prkna/rezavý kov/skála/omítka/střecha/beton), prolínací vrstva odmítnuta,
+    `surf.py prebuild` weathered_planks pro woodfloor007a 15 s (2K sada + VTF, bez nasazení); zjištěno: konflikty
+    `hd_aa_vlastni_povrchy` u woodfloor007a a plasterwallpaper005a, cliffface001a dlaždice 19,5 m;
+  - F7g plán (schváleno 13. 11.):
     1. katalog `api.polyhaven.com/assets?t=textures` + `/files/<id>` → cache `out\app_polyhaven\` (katalog 1 den, náhledy,
        1k barva pro náhled, 2k sada pro nasazení); rozměr = max(dimensions) (katalog má chyby, lessons/surfaces.md);
     2. kandidáti podle kategorie úkolu (dřevo, kov, beton, omítka, cihla, kámen, příroda) a podlaha/stěna, hledání podle

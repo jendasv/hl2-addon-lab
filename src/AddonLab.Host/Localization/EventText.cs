@@ -36,6 +36,7 @@ public static class EventText
             DeployStepDone d => T(d.Script, d.ExitCode, d.Last),
             Deployed d => T(string.Join(", ", d.Materials), d.Result),
             DeployFailed d => T(string.Join(", ", d.Materials), d.Status, d.Summary),
+            AddonLab.Core.PolyHaven.PolyHavenDeployed p => T(p.Material, p.Asset),
             AddonLab.Core.Prompts.PromptRefineStarted p => T(p.Material),
             AddonLab.Core.Prompts.PromptRefined p => T(p.Material, Text.Get("event.PromptRefined." + p.Outcome, language)),
             AddonLab.Core.Prompts.PromptRefineFailed p => T(p.Material, p.Message),

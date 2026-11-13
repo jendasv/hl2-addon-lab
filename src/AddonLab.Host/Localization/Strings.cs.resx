@@ -517,4 +517,34 @@
   <data name="event.PromptRefineFailed" xml:space="preserve">
     <value>Automatické upřesnění {0} selhalo (zůstává prompt ze šablony, použij tlačítko): {1}</value>
   </data>
+  <data name="event.PolyHavenDeployed" xml:space="preserve">
+    <value>Materiál Poly Haven {1} nasazen pro {0}</value>
+  </data>
+  <data name="cli.polyhaven.description" xml:space="preserve">
+    <value>Materiály Poly Haven (CC0) pro povrch: kandidáti a nasazení</value>
+  </data>
+  <data name="cli.polyhaven.search.description" xml:space="preserve">
+    <value>Kandidáti pro vrstvu (podle druhu, nebo --query)</value>
+  </data>
+  <data name="cli.polyhaven.query" xml:space="preserve">
+    <value>Hledaná slova (jméno, tagy, kategorie)</value>
+  </data>
+  <data name="cli.polyhaven.asset" xml:space="preserve">
+    <value>Id assetu Poly Haven (např. weathered_planks)</value>
+  </data>
+  <data name="cli.polyhaven.rotate" xml:space="preserve">
+    <value>Otočit o 90°</value>
+  </data>
+  <data name="cli.polyhaven.outside" xml:space="preserve">
+    <value>Odrazy venku (výchozí uvnitř)</value>
+  </data>
+  <data name="cli.polyhaven.apply.description" xml:space="preserve">
+    <value>Nasadit asset pro vrstvu (recept + surf.py + pipeline, hra zavřená)</value>
+  </data>
+  <data name="cli.polyhaven.noAsset" xml:space="preserve">
+    <value>Asset {0} není v katalogu Poly Haven.</value>
+  </data>
+  <data name="cli.polyhaven.kind" xml:space="preserve">
+    <value>druh {0}, podlaha {1}, profil {2}, dlaždice ve hře {3} m (odhad {4}), podporováno {5}, vyhrály by: [{6}], nasazeno: {7}</value>
+  </data>
 </root>

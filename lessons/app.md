@@ -127,3 +127,9 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   u projektu Host navíc `#:property TargetFramework=net10.0-windows`. Hodí se na rychlé ověření metod hostitele nad daty.
 - **sed a ` ` (13. 11.)**: `sed 's/…/… …/'` vloží celý nalezený text (` ` = shoda) – přepsalo řádek kódu. Pravidlo platí:
   řetězce se zpětnými lomítky jen přes Edit / Python skript; po úpravě zkontrolovat obsah, ne jen build.
+- **Poly Haven přes surf.py (13. 11.) [ověřeno: kód scale_fix_update.py, prebuild]**: (1) `pbr_surfaces` prohrává s
+  `0_*`, `hd_*` aj. (abecední pořadí custom) – před nasazením přesunout jejich VMT materiálu do removed; (2) materiál se
+  starou opravou měřítka v `out\scale_fix.json` si ji `scale_fix_update` ponechá (`vmt == 0_fixes` → zachovat) a 0_fixes
+  pak vyhraje → záznam odebrat a spustit `make_fixes` (ne scale_fix_update); (3) prolínací materiály čtou textury přímo
+  (`$basetexture2`), VMT z pbr_surfaces se jich netýká → Poly Haven jen pro roli povrch; (4) `near_area.json` nemá všechny
+  materiály → surf.py bere 128 jednotek (náhled to označí jako odhad); (5) po nasazení ověřit vítěze VMT v custom_src.

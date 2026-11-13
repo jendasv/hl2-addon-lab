@@ -1,0 +1,91 @@
+using System.Text.Json.Serialization;
+using AddonLab.Core.PolyHaven;
+using AddonLab.Core.Tasks;
+using AddonLab.Host.Contract;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AddonLab.Host.Ui;
+
+public sealed record PhAssetView(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("sizeM")] double SizeM,
+    [property: JsonPropertyName("thumb")] string Thumb,
+    [property: JsonPropertyName("diffuse")] string Diffuse,
+    [property: JsonPropertyName("page")] string Page,
+    [property: JsonPropertyName("tags")] IReadOnlyList<string> Tags);
+
+public sealed record PhSearchResult(
+    [property: JsonPropertyName("supported")] bool Supported,
+    [property: JsonPropertyName("family")] string Family,
+    [property: JsonPropertyName("floor")] bool Floor,
+    [property: JsonPropertyName("profile")] string Profile,
+    [property: JsonPropertyName("tileM")] double TileM,
+    [property: JsonPropertyName("tileEstimated")] bool TileEstimated,
+    [property: JsonPropertyName("conflicts")] IReadOnlyList<string> Conflicts,
+    [property: JsonPropertyName("current")] string? Current,
+    [property: JsonPropertyName("catalog")] bool Catalog,
+    [property: JsonPropertyName("assets")] IReadOnlyList<PhAssetView> Assets);
+
+/// <summary>Poly Haven dialog (ADR-20): <c>polyhaven.search</c>, <c>polyhaven.apply</c>.</summary>
+public static class PolyHavenMethods
+{
+    public static PhAssetView View(PhAsset a)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        return new PhAssetView(a.Id, a.Name, a.SizeM, a.Thumb, a.Diffuse1k, a.Page, a.Tags);
+    }
+
+    /// <summary>Catalog loader shared by the GUI and the CLI (app cache 1 day, then API, offline the surf.py copy).</summary>
+    public static Task<PolyHavenCatalog?> LoadCatalogAsync(IServiceProvider services, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var ph = services.GetRequiredService<PolyHavenInstall>();
+        return PolyHavenCatalog.LoadAsync(ph.Paths.AppCatalog, ph.Paths.SurfCatalog, services.GetRequiredService<HttpClient>(),
+            TimeSpan.FromDays(1), DateTimeOffset.UtcNow, ct);
+    }
+
+    public static PhSearchResult Search(PolyHavenInstall ph, PolyHavenCatalog? catalog, string taskPath, string? query, int limit = 48)
+    {
+        ArgumentNullException.ThrowIfNull(ph);
+        var task = TaskFile.Load(taskPath);
+        var mat = task.Material ?? string.Empty;
+        var kind = PolyHavenMatch.Classify(mat);
+        var tile = ph.Tile(mat);
+        var assets = catalog is null ? [] : PolyHavenMatch.Search(catalog, kind, query, limit).Select(View).ToList();
+        return new PhSearchResult(PolyHavenInstall.Supported(task), kind.Family, kind.Floor, kind.Profile, tile.Meters, tile.Estimated,
+            ph.Conflicts(mat).Select(c => c.Addon).ToList(), (string?)task.Root["polyhaven"]?["asset"], catalog is not null, assets);
+    }
+
+    public static void Register(UiHost host, IServiceProvider services, TaskQueries queries,
+        Func<string, Func<Task<OperationResult>>, Task<OperationResult>> exclusive)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(queries);
+        ArgumentNullException.ThrowIfNull(exclusive);
+        var ph = services.GetRequiredService<PolyHavenInstall>();
+        PolyHavenCatalog? cached = null;
+        async Task<PolyHavenCatalog?> Catalog(CancellationToken ct) => cached ??= await LoadCatalogAsync(services, ct).ConfigureAwait(false);
+        string Task(System.Text.Json.JsonElement? p)
+        {
+            var material = UiHost.Str(p, "material");
+            return queries.FindTask(UiHost.Str(p, "folder"), material) ?? throw new RpcException(RpcErrors.NotFound, material);
+        }
+
+        host.Register("polyhaven.search", async (p, ct) =>
+            Search(ph, await Catalog(ct).ConfigureAwait(false), Task(p), UiHost.OptStr(p, "query")));
+        host.Register("polyhaven.apply", async (p, ct) =>
+        {
+            var task = Task(p);
+            var id = UiHost.Str(p, "asset");
+            var catalog = await Catalog(ct).ConfigureAwait(false) ?? throw new RpcException("noCatalog", PolyHavenCatalog.ApiUrl);
+            var asset = catalog.Find(id) ?? throw new RpcException(RpcErrors.NotFound, id);
+            var env = UiHost.OptStr(p, "env") is "venku" ? "venku" : "uvnitr";
+            return await exclusive(TaskFile.Load(task).Material ?? id, async () =>
+            {
+                var r = await ph.ApplyAsync(task, asset, catalog, UiHost.Flag(p, "rotate"), env, ct).ConfigureAwait(false);
+                return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
+            }).ConfigureAwait(false);
+        });
+    }
+}
