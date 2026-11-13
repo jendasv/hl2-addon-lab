@@ -381,6 +381,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   - **ostrý F7 13. 11.** (d2_coast_11, `nature/cliffface001a`): vzorek se nejdřív ztratil – `setpos` slepený se značkou
     na jednom řádku; opraveno v `legacy\povrch.py` i `ConsoleLogParser` (parita, test), stav vrácen a vzorek zpracován;
     automatický prompt zařadil skálu jako „hlína / štěrk“ → `al prompt refine` + `apply` (skalní stěna, tráva nahoře);
+  - **první ostré nasazení 13. 11. (`al install nature/cliffface001a`) rozbilo hru**: VMT `blendrockdirt008d` s komentovaným
+    blokem → make_fixes vložil měřítko před název shaderu → útesy bez textury. Opraveno ve sdílených
+    `tools\make_fixes.py`, `scale_audit.py`, `scale_fix_update.py` (komentáře `//` se přeskakují), znovu nasazeno 2×,
+    „lisi se 0“. Návrh: kontrola platnosti VMT (první token = shader) v pipeline – teď ji nic nehlídá;
   - zbývá (DoD): celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
