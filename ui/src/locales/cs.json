@@ -41,9 +41,10 @@
     "log": "Log zpracování",
     "image": {
       "hl2": "Originál HL2",
-      "game": "Teď ve hře",
+      "game": "Ve hře při vzorku (F7)",
       "new": "Nová textura",
-      "screen": "Snímek obrazovky"
+      "screen": "Snímek obrazovky",
+      "newPolyHaven": "Nasazeno – Poly Haven {asset}"
     },
     "processing": "zpracovává se…",
     "deploying": "zpracovává se + nasazuje…",

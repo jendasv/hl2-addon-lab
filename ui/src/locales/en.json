@@ -41,9 +41,10 @@
     "log": "Processing log",
     "image": {
       "hl2": "HL2 original",
-      "game": "In game now",
+      "game": "In game at sample time (F7)",
       "new": "New texture",
-      "screen": "Screenshot"
+      "screen": "Screenshot",
+      "newPolyHaven": "Deployed – Poly Haven {asset}"
     },
     "processing": "processing…",
     "deploying": "processing + deploy…",

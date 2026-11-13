@@ -47,6 +47,8 @@ export interface LayerDetail {
   nextImage: string
   saveAs: string
   log: string | null
+  /** Deployed Poly Haven asset; the 'new' preview then shows it over one game tile. */
+  polyHaven?: string | null
 }
 
 export interface OperationResult {

@@ -95,4 +95,17 @@ public sealed class PolyHavenTests : IDisposable
         File.WriteAllText(Path.Combine(_root, "out", "near_area.json"), "{\"wood/woodfloor007a\": [1894.8, 7, 256.0, 512]}");
         ph.Tile("wood/woodfloor007a").Should().Be(new GameTile(256, false));
     }
+
+    [Fact]
+    public void Preview_repeats_the_texture_to_cover_one_game_tile()
+    {
+        // 2x1 source: red | blue
+        var src = new AddonLab.Imaging.RgbImage(2, 1, [255, 0, 0, 0, 0, 255]);
+        var img = PolyHavenInstall.Tiled(src, 8, 4, 2);
+        img.Width.Should().Be(8);
+        img.Height.Should().Be(4);
+        string Px(int x, int y) => img.Rgb[((y * 8) + x) * 3] == 255 ? "r" : "b";
+        string.Concat(Enumerable.Range(0, 8).Select(x => Px(x, 0))).Should().Be("rrbbrrbb", "two repetitions across the tile");
+        string.Concat(Enumerable.Range(0, 8).Select(x => Px(x, 3))).Should().Be("rrbbrrbb");
+    }
 }

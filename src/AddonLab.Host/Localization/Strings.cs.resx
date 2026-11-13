@@ -565,4 +565,10 @@
   <data name="cli.polyhaven.glossInfo" xml:space="preserve">
     <value>lesk: nasazený {0}, výchozí pro nové použití {1} (originál HL2 lesklý: {2})</value>
   </data>
+  <data name="cli.polyhaven.preview.description" xml:space="preserve">
+    <value>Zapsat náhled nasazeného vzhledu novy_&lt;stem&gt;.png (textura Poly Haven na ploše jedné dlaždice hry)</value>
+  </data>
+  <data name="cli.polyhaven.noPreview" xml:space="preserve">
+    <value>{0}: žádná nasazená textura z Poly Haven</value>
+  </data>
 </root>

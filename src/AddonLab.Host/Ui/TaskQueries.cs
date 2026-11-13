@@ -51,7 +51,8 @@ public sealed record LayerDetail(
     [property: JsonPropertyName("surfaces")] IReadOnlyList<SurfaceImage> Surfaces,
     [property: JsonPropertyName("nextImage")] string NextImage,
     [property: JsonPropertyName("saveAs")] string SaveAs,
-    [property: JsonPropertyName("log")] string? Log);
+    [property: JsonPropertyName("log")] string? Log,
+    [property: JsonPropertyName("polyHaven")] string? PolyHaven = null);
 
 /// <summary>
 /// Read-only views of the task folders for the UI. Files are served by WebView2 virtual hosts
@@ -110,7 +111,7 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
         var log = Path.Combine(dir, $"zpracovani_{stem}.log");
         var next = NextImage(stem);
         return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, reserve, layerText,
-            Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null);
+            Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"]);
     }
 
     /// <summary>Task file of a layer: the folder's <c>ukol_*.json</c> with this material.</summary>

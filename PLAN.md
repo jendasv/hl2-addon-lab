@@ -425,6 +425,9 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     jinak tint profilu), recept vždy s `tint=`; v dialogu posuvník Lesk + Změnit jen lesk (`polyhaven.gloss`,
     `al polyhaven gloss <mat> <tint>`, ~1 min, textury z cache); woodwall043a nasazena s leskem 0 (ověřeno: VMT bez
     odrazů, lisi se 0) – čeká na test ve hře;
+  - **Náhled nasazeného vzhledu** (13. 11.): po Použít `novy_<stem>.png` z nasazené textury opakované na ploše jedné
+    dlaždice hry (stejné měřítko jako originál), v detailu hned vedle originálu se štítkem „Nasazeno – Poly Haven …“;
+    „Teď ve hře“ přejmenováno na „Ve hře při vzorku (F7)“; `al polyhaven preview`; náhledy doplněny pro woodwall043a a woodfloor007a;
   - F7g plán (schváleno 13. 11.):
     1. katalog `api.polyhaven.com/assets?t=textures` + `/files/<id>` → cache `out\app_polyhaven\` (katalog 1 den, náhledy,
        1k barva pro náhled, 2k sada pro nasazení); rozměr = max(dimensions) (katalog má chyby, lessons/surfaces.md);

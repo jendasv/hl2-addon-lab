@@ -76,6 +76,19 @@ public static class PolyHavenMethods
             : (string?)p["asset"] is { } a ? "Poly Haven " + a : (string?)p["vitez"] ?? "HL2";
     }
 
+    /// <summary>Rewrites the deployed-look preview of a layer whose Poly Haven asset is deployed (size from the catalog).</summary>
+    public static async Task<string?> RefreshPreviewAsync(PolyHavenInstall ph, string taskPath, IServiceProvider services, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(ph);
+        if ((string?)TaskFile.Load(taskPath).Root["polyhaven"]?["asset"] is not { } id)
+        {
+            return null;
+        }
+
+        var catalog = await LoadCatalogAsync(services, ct).ConfigureAwait(false);
+        return catalog?.Find(id) is { } a ? ph.WritePreview(taskPath, a.SizeM) : null;
+    }
+
     public static void Register(UiHost host, IServiceProvider services, TaskQueries queries,
         Func<string, Func<Task<OperationResult>>, Task<OperationResult>> exclusive)
     {
@@ -128,6 +141,7 @@ public static class PolyHavenMethods
             return await exclusive(t.Material ?? task, async () =>
             {
                 var r = await ph.RevertAsync(task, ct).ConfigureAwait(false);
+                await RefreshPreviewAsync(ph, task, services, ct).ConfigureAwait(false);
                 return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
             }).ConfigureAwait(false);
         });

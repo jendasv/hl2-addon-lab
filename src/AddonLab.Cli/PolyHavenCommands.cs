@@ -106,6 +106,21 @@ internal static class PolyHavenCommands
             };
         });
 
+        var preview = new Command("preview", T("cli.polyhaven.preview.description")) { material };
+        preview.SetAction(async (parse, ct) =>
+        {
+            var mat = parse.GetValue(material)!;
+            if (TaskOf(mat) is not { } task)
+            {
+                await Console.Error.WriteLineAsync(T("error.task.notFound", mat));
+                return 2;
+            }
+
+            var png = await PolyHavenMethods.RefreshPreviewAsync(services.GetRequiredService<PolyHavenInstall>(), task, services, ct);
+            Console.WriteLine(png ?? T("cli.polyhaven.noPreview", mat));
+            return png is null ? 1 : 0;
+        });
+
         var revert = new Command("revert", T("cli.polyhaven.revert.description")) { material };
         revert.SetAction(async (parse, ct) =>
         {
@@ -119,6 +134,7 @@ internal static class PolyHavenCommands
             var bus = services.GetRequiredService<IEventBus>();
             using var print = bus.Subscribe<AppEvent>(e => Console.WriteLine(EventText.Format(e, language)));
             var r = await services.GetRequiredService<PolyHavenInstall>().RevertAsync(task, ct);
+            await PolyHavenMethods.RefreshPreviewAsync(services.GetRequiredService<PolyHavenInstall>(), task, services, ct);
             Console.WriteLine(T("cli.install.status." + r.Status.ToString().ToLowerInvariant(), r.Summary));
             return r.Status switch
             {
@@ -128,6 +144,6 @@ internal static class PolyHavenCommands
             };
         });
 
-        return new Command("polyhaven", T("cli.polyhaven.description")) { search, apply, gloss, revert };
+        return new Command("polyhaven", T("cli.polyhaven.description")) { search, apply, gloss, preview, revert };
     }
 }

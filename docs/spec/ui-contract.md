@@ -99,3 +99,8 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
 - **Gloss** (13. 11.): `PhSearchResult.gloss { current, default, profile, original }`; default = 0 (matte, no `$envmap`) when the
   HL2 original VMT has no `$envmap`, else the profile tint from `surfaces\profiles.txt`. The recipe line always carries
   `tint=`. Dialog: slider 0–0.6 (marks matte / profile), "Change gloss only" when the deployed asset is shown and the value differs.
+- **Deployed-look preview** (13. 11.): after a Poly Haven apply (and a revert back to an asset) `novy_<stem>.png` is written from
+  the `pbr_surfaces` VTF repeated over one game tile (tileM / asset size, aspect of `hl2_<stem>.png`); after a revert to an own
+  surface it is rewritten from `hd_aa_vlastni_povrchy`, otherwise moved to `removed\`. `LayerDetail.polyHaven` = deployed asset;
+  the detail shows the previews in the order HL2 original, deployed ("Deployed – Poly Haven <asset>"), at sample time, screenshot.
+  CLI `al polyhaven preview <mat>`.

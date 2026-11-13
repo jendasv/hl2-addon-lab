@@ -8,6 +8,9 @@ using AddonLab.Core.Install;
 using AddonLab.Core.Preservation;
 using AddonLab.Core.Py;
 using AddonLab.Core.Tasks;
+using AddonLab.Imaging;
+using AddonLab.Imaging.Png;
+using AddonLab.Imaging.Vtf;
 
 namespace AddonLab.Core.PolyHaven;
 
@@ -189,6 +192,7 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         };
         t.StateText = d.Ok ? $"NASAZENO {stamp} (Poly Haven {asset.Id}; {d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
         t.Save(taskPath, _writer);
+        WritePreview(taskPath, asset.SizeM);
         if (d.Ok)
         {
             events.Publish(new PolyHavenDeployed(mat, asset.Id));
@@ -291,12 +295,84 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
 
         t.StateText = d.Ok ? $"NASAZENO {stamp} (vraceno pred Poly Haven: {restored}; {d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
         t.Save(taskPath, _writer);
+        RestorePreview(taskPath, t, winner);
         if (d.Ok)
         {
             events.Publish(new PolyHavenReverted(mat, restored));
         }
 
         return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
+    }
+
+    /// <summary>Name of the "new texture" preview in the task folder (shared with the own-surface install).</summary>
+    public static string PreviewPath(string taskPath, TaskFile task) =>
+        Path.Combine(Path.GetDirectoryName(taskPath)!, $"novy_{task?.Stem}.png");
+
+    /// <summary>
+    /// Writes <c>novy_&lt;stem&gt;.png</c> from the deployed <c>pbr_surfaces</c> texture repeated to cover one game tile
+    /// (the area of <c>hl2_&lt;stem&gt;.png</c>), so the detail compares the original and the deployed look at the same scale.
+    /// Returns the file or null (no texture).
+    /// </summary>
+    public string? WritePreview(string taskPath, double assetMeters)
+    {
+        var task = TaskFile.Load(taskPath);
+        var mat = task.Material!;
+        var vtf = Path.Combine(paths.CustomSrc, PolyHavenPaths.OutDir, "materials", PolyHavenPaths.OutDir, mat.Replace('/', '_') + ".vtf");
+        if (!File.Exists(vtf) || assetMeters <= 0)
+        {
+            return null;
+        }
+
+        var src = VtfDecoder.Decode(File.ReadAllBytes(vtf), 1024).Image;
+        var hl2 = Path.Combine(Path.GetDirectoryName(taskPath)!, $"hl2_{task.Stem}.png");
+        var (w, h) = (1024, 1024);
+        if (File.Exists(hl2) && PngCodec.Decode(File.ReadAllBytes(hl2)).Rgb is { } o && o.Width > 0)
+        {
+            (w, h) = (1024, Math.Max(1, (int)Math.Round(1024.0 * o.Height / o.Width, MidpointRounding.ToEven)));
+        }
+
+        var png = PreviewPath(taskPath, task);
+        _writer.Write(png, PngCodec.EncodeRgb(Tiled(src, w, h, Tile(mat).Meters / assetMeters)));
+        return png;
+    }
+
+    /// <summary>
+    /// <paramref name="src"/> repeated <paramref name="repeats"/> times across a <paramref name="width"/> px wide image (nearest
+    /// sample; the height covers the same metres per pixel, like <c>surf.py</c>'s aspect-scaled t axis).
+    /// </summary>
+    public static RgbImage Tiled(RgbImage src, int width, int height, double repeats)
+    {
+        ArgumentNullException.ThrowIfNull(src);
+        var rgb = new byte[width * height * 3];
+        var perPx = repeats / width; // source repetitions per output pixel, both axes
+        for (var y = 0; y < height; y++)
+        {
+            var v = y * perPx;
+            var sy = (int)((v - Math.Floor(v)) * src.Height) % src.Height;
+            for (var x = 0; x < width; x++)
+            {
+                var u = x * perPx;
+                var sx = (int)((u - Math.Floor(u)) * src.Width) % src.Width;
+                Array.Copy(src.Rgb, ((sy * src.Width) + sx) * 3, rgb, ((y * width) + x) * 3, 3);
+            }
+        }
+
+        return new RgbImage(width, height, rgb);
+    }
+
+    private void RestorePreview(string taskPath, TaskFile task, string? winner)
+    {
+        var png = PreviewPath(taskPath, task);
+        var basetex = (string?)task.Root["rozbor"]?["basetex"] ?? task.Material!;
+        var own = Path.Combine(paths.CustomSrc, "hd_aa_vlastni_povrchy", "materials", basetex.Replace('/', Path.DirectorySeparatorChar) + ".vtf");
+        if (string.Equals(winner, "hd_aa_vlastni_povrchy", StringComparison.OrdinalIgnoreCase) && File.Exists(own))
+        {
+            _writer.Write(png, PngCodec.EncodeRgb(VtfDecoder.Decode(File.ReadAllBytes(own), 1024).Image));
+        }
+        else if (File.Exists(png) && (string?)task.Root["polyhaven"]?["asset"] is null)
+        {
+            preserve.MoveAway(png);
+        }
     }
 
     /// <summary>Gloss of the layer for the dialog (see <see cref="GlossInfo"/>).</summary>

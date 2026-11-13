@@ -30,9 +30,15 @@ const showPolyHaven = ref(false)
 
 const previews = computed(() => {
   const imgs = d.value?.images ?? {}
-  return (['hl2', 'game', 'new', 'screen'] as const)
+  const ph = d.value?.polyHaven
+  // the deployed look right after the original, so the two are side by side
+  return (['hl2', 'new', 'game', 'screen'] as const)
     .filter((k) => imgs[k])
-    .map((k) => ({ key: k, url: imgs[k]!, label: t(`detail.image.${k}`) }))
+    .map((k) => ({
+      key: k,
+      url: imgs[k]!,
+      label: k === 'new' && ph ? t('detail.image.newPolyHaven', { asset: ph }) : t(`detail.image.${k}`),
+    }))
 })
 
 const blocked = computed(() => !!tasks.running || !!host.status?.busy)

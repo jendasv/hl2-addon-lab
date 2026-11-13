@@ -565,4 +565,10 @@
   <data name="cli.polyhaven.glossInfo" xml:space="preserve">
     <value>gloss: deployed {0}, default for a new apply {1} (HL2 original glossy: {2})</value>
   </data>
+  <data name="cli.polyhaven.preview.description" xml:space="preserve">
+    <value>Write the deployed-look preview novy_&lt;stem&gt;.png of the layer (Poly Haven texture over one game tile)</value>
+  </data>
+  <data name="cli.polyhaven.noPreview" xml:space="preserve">
+    <value>{0}: no deployed Poly Haven texture</value>
+  </data>
 </root>
