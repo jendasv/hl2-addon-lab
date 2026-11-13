@@ -25,7 +25,7 @@ public delegate Task<StepResult> StepRunner(ProcessStartInfo start, string scrip
 /// <summary>
 /// The Python deploy pipeline (ADR-10, spec deploy.md §2): the scripts in <c>C:\addonlab\tools\</c> run with the Python
 /// of LibreOffice, cwd = <c>C:\addonlab</c>, <c>PYTHONIOENCODING=utf-8</c>, the lock token in
-/// <see cref="DeployLock.EnvToken"/>. Only stable lines are interpreted: exit code, <c>chybejici textury</c>, <c>lisi se 0</c>.
+/// <see cref="DeployLock.EnvToken"/>. Only stable lines are interpreted: exit code, <c>chybejici textury</c>, <c>lint</c>, <c>lisi se 0</c>.
 /// </summary>
 public sealed partial class PythonPipeline(PipelineOptions options, StepRunner? runner = null)
 {
@@ -34,6 +34,9 @@ public sealed partial class PythonPipeline(PipelineOptions options, StepRunner? 
 
     [GeneratedRegex(@"^== chybejici textury \(sachovnice ve hre\): (\d+) VMT", RegexOptions.CultureInvariant)]
     private static partial Regex MissingHeader();
+
+    [GeneratedRegex(@"^== lint: VMT s problemem: (\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex LintHeader();
 
     public PipelineOptions Options => options;
 
@@ -114,6 +117,40 @@ public sealed partial class PythonPipeline(PipelineOptions options, StepRunner? 
 
         return lines.Skip(i + 1).TakeWhile(l => l.StartsWith("   ", StringComparison.Ordinal))
             .Select(l => l.Trim().Split(' ', 2)[0]).ToList();
+    }
+
+    /// <summary>
+    /// Number of active VMTs that <c>lint_vmt.py</c> (run by <c>check_all po</c>) reports as unreadable for the engine
+    /// (e.g. no shader name first – 13 Nov, blendrockdirt008d); null when the line is missing.
+    /// </summary>
+    public static int? InvalidVmtCount(string checkOutput)
+    {
+        ArgumentNullException.ThrowIfNull(checkOutput);
+        foreach (var l in checkOutput.Split('\n'))
+        {
+            var m = LintHeader().Match(l.TrimEnd('\r'));
+            if (m.Success)
+            {
+                return int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Material paths listed in <c>out\lint_vmt.txt</c> (entry lines: label, path; details are indented).</summary>
+    public IReadOnlyList<string> InvalidVmts()
+    {
+        var p = Path.Combine(options.AddonlabRoot, "out", "lint_vmt.txt");
+        if (!File.Exists(p))
+        {
+            return [];
+        }
+
+        return File.ReadAllLines(p, System.Text.Encoding.UTF8)
+            .Where(l => l.Length > 0 && !char.IsWhiteSpace(l[0]))
+            .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries) is { Length: > 1 } f ? f[1] : l.Trim())
+            .ToList();
     }
 
     public static bool DeployMatches(string vpkLast) => DeployOk().IsMatch(vpkLast ?? "");

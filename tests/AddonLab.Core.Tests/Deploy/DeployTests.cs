@@ -144,6 +144,15 @@ public sealed class DeployTests : IDisposable
         r.Missing.Should().Equal("materials/wood/woodfloor007a.vmt");
         calls.Should().NotContain(c => c.StartsWith("vpk_build", StringComparison.Ordinal));
 
+        // unreadable VMT anywhere (lint_vmt via check_all po) stops before vpk_build (13 Nov, blendrockdirt008d)
+        Directory.CreateDirectory(Path.Combine(_root, "out"));
+        File.WriteAllText(Path.Combine(_root, "out", "lint_vmt.txt"), "0_fixes                  materials/nature/blendrockdirt008d.vmt\n    nezacina nazvem shaderu: \"$bumptransform\"\n");
+        (svc, calls, _, game) = Service((s, a) => Ok(s, a, "== lint: VMT s problemem: 1 (detail x)\n"));
+        r = await svc.DeployAsync("app", [], true, CancellationToken.None);
+        (r.Status, r.Summary).Should().Be((DeployStatus.InvalidVmt, "neplatne VMT: materials/nature/blendrockdirt008d.vmt"));
+        calls.Should().NotContain(c => c.StartsWith("vpk_build", StringComparison.Ordinal));
+        PythonPipeline.InvalidVmtCount("== lint: VMT s problemem: 0 (detail x)").Should().Be(0);
+
         (svc, calls, _, game) = Service((s, a) => s == "make_fixes.py" ? new StepResult(s, a, 1, "x\nboom\n", "", TimeSpan.Zero) : Ok(s, a, ""));
         r = await svc.DeployAsync("app", [], false, CancellationToken.None);
         (r.Status, r.Summary).Should().Be((DeployStatus.StepFailed, "CHYBA tools/make_fixes.py: boom"));

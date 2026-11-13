@@ -30,6 +30,7 @@ public enum DeployStatus
     Locked,
     StepFailed,
     IncompleteAsset,
+    InvalidVmt,
     Mismatch,
 }
 
@@ -142,6 +143,13 @@ public sealed class DeployService(DeployLock deployLock, PythonPipeline pipeline
         if (ours.Count > 0)
         {
             return Fail(DeployStatus.IncompleteAsset, "chybejici textury: " + string.Join(", ", ours), ours);
+        }
+
+        // any unreadable VMT stops the deploy (baseline 13 Nov = 0): the engine would show the checkerboard
+        if (PythonPipeline.InvalidVmtCount(po.Stdout) is > 0)
+        {
+            var bad = Pipeline.InvalidVmts();
+            return Fail(DeployStatus.InvalidVmt, "neplatne VMT: " + string.Join(", ", bad.Take(5)) + (bad.Count > 5 ? ", ..." : ""), bad);
         }
 
         if (game.IsRunning())

@@ -199,7 +199,7 @@ public sealed partial class InstallService(
 
     private void MarkDeployed(IEnumerable<string> taskPaths, DeployOutcome d)
     {
-        if (d.Status is not (DeployStatus.Deployed or DeployStatus.StepFailed or DeployStatus.Mismatch or DeployStatus.IncompleteAsset))
+        if (d.Status is not (DeployStatus.Deployed or DeployStatus.StepFailed or DeployStatus.Mismatch or DeployStatus.IncompleteAsset or DeployStatus.InvalidVmt))
         {
             return; // game running / locked: stays pending
         }
