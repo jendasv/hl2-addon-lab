@@ -118,3 +118,12 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   → DeployService pak spustí `vpk_build.py kontrola` (jen čte) a rozhoduje podle jejího řádku.
 - **Build při otevřeném okně (13. 11.)**: běžící `AddonLab.exe` zamyká DLL v `bin\Release` → `build.cmd` skončí BUILD FAILED
   (MSB3026), i když testy prošly. Před buildem okno zavřít; commit nespouštět řetězeně za buildem bez kontroly výsledku.
+- **ConPTY (13. 11.) [ověřeno: PseudoConsoleTests, živý start Claude Code]**: (1) dítě zdědí standardní handly rodiče, má-li je
+  přesměrované (test, al.exe) → píše mimo pseudokonzoli; nastavit `STARTF_USESTDHANDLES` s nulovými handly. (2) Po skončení
+  procesu drží konzole výstupní rouru otevřenou – konec hlásit až po `ClosePseudoConsole` a EOF čtení, jinak se ztratí
+  poslední výstup. (3) Příkazový řádek pro `CreateProcessW` jako zapisovatelný `char[]` (CA1838 zakazuje StringBuilder).
+- **`dotnet run soubor.cs` (13. 11.)**: souborové aplikace mají výchozí `PublishAot` → JSON přes reflexi je vypnutý
+  (`InvalidOperationException … Reflection-based serialization has been disabled`); do skriptu `#:property PublishAot=false`,
+  u projektu Host navíc `#:property TargetFramework=net10.0-windows`. Hodí se na rychlé ověření metod hostitele nad daty.
+- **sed a ` ` (13. 11.)**: `sed 's/…/… …/'` vloží celý nalezený text (` ` = shoda) – přepsalo řádek kódu. Pravidlo platí:
+  řetězce se zpětnými lomítky jen přes Edit / Python skript; po úpravě zkontrolovat obsah, ne jen build.

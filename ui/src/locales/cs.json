@@ -198,5 +198,19 @@
     "revert": "Vrátit",
     "saved": "Uloženo. Projeví se po restartu aplikace.",
     "modelOptionUpscayl": "{name} – {state}, nainstalovaný Upscayl, {license}"
+  },
+  "console": {
+    "title": "Konzole agenta",
+    "expand": "▴ Konzole agenta",
+    "collapse": "▾ Konzole agenta",
+    "start": "Spustit",
+    "stop": "Zastavit",
+    "stopped": "[agent zastaven – Enter nebo Spustit ho spustí znovu]",
+    "exited": "[agent skončil s kódem {code} – Enter nebo Spustit ho spustí znovu]",
+    "state": {
+      "idle": "nespuštěn",
+      "running": "běží",
+      "exited": "skončil"
+    }
   }
 }

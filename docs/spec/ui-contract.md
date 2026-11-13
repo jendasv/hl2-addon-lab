@@ -15,6 +15,8 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `rpc.result` | host → UI | `{ id, ok, result, error: { code, message } \| null }` – always sent for a request (not after window close) |
 | `event` | host → UI | `{ code, text, time }` – every core `AppEvent`; `code` = record name, `text` localized (`EventText`), `time` HH:mm:ss |
 | `status` | host → UI | `StatusInfo` every 2 s and right after watcher / install / deploy changes |
+| `console.output` | host → UI | `{ data }` – agent console text (VT, UTF-8 decoded across reads) |
+| `console.exit` | host → UI | `{ code }` – after the last output (the console is closed 250 ms after the process ends, then EOF) |
 
 `rpc` handlers run off the WPF UI thread; posting back is marshalled by the window. Error codes: `badRequest`,
 `unknownMethod`, `notFound`, `failed`, `busy` (another install/deploy runs in this window), `noImage`, `notHosted`
@@ -38,6 +40,11 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `prompt.apply` | `folder, material` | `{ outcome }` = `ApplyOutcome` (`Applied`, `AlreadyApplied`, `Conflict`, `NoProposal`, `NoLayer`) |
 | `settings.get` | – | `SettingsInfo { settings: { paths, ai: { upscalerModel, upscayl, gpu, agent } }, missingPaths, secrets: { openai: bool }, models: [{ id, name, upscayl, sizeMb, license, state }], file }` |
 | `settings.save` | `settings` (same shape), `secrets?: { openai: value \| "" (remove) }` | `SettingsInfo`; unknown keys and the language stay; takes effect after an app restart |
+| `console.start` | `cols, rows` | `{ started }` – starts the agent CLI in a pseudo console (once per window; a running one is only resized); error `agent` |
+| `console.input` | `data` (typed text / VT) | null |
+| `console.resize` | `cols, rows` | null |
+| `console.stop` | – | null – closes the pseudo console, the agent ends |
+| `console.status` | – | `{ running }` |
 
 `state.kind` = `TaskStateKind` name; `state.text` = raw `stav` (data); `state.label` = localized label.
 `setpos` = first sample rounded half-to-even (same as the prompt header).
@@ -70,3 +77,7 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   of one image. Going back to an older version = Install on it (processed and deployed again).
 - **Settings (F7e)**: `SettingsPage.vue` (header button toggles it with the layer detail; picking a layer returns to the
   detail). API keys are write-only (DPAPI, `SecretProtector`), never sent back to the UI.
+- **Agent console (F7f, ADR-17)**: `AgentConsolePanel.vue` at the bottom (xterm.js 5.5 + fit addon): collapsed bar, first
+  expand starts the agent, top edge drag sets the height (localStorage), Start / Stop, Enter restarts after an exit.
+  Host: `Terminal/PseudoConsole.cs` (ConPTY via Win32, `STARTF_USESTDHANDLES` with null handles), `Ui/ConsoleMethods.cs`
+  (workspace prepared by `AgentWorkspace.Ensure`, `al.exe` found next to the app or in the CLI build output).

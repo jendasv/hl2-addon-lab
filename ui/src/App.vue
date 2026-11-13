@@ -3,6 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NConfigProvider, NLayout, NLayoutContent, NLayoutHeader, NLayoutSider, NSpace, NTag, NText, darkTheme } from 'naive-ui'
 import { useOsTheme } from 'naive-ui'
+import AgentConsolePanel from './components/AgentConsolePanel.vue'
+import { BAR_HEIGHT } from './components/agentConsole'
 import EventsDrawer from './components/EventsDrawer.vue'
 import InstallBar from './components/InstallBar.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
@@ -38,6 +40,7 @@ const dark = computed(() => osTheme.value === 'dark')
 
 const host = useHostStore()
 const showEvents = ref(false)
+const consoleHeight = ref(BAR_HEIGHT)
 /** Right pane: layer detail or settings; picking a layer goes back to the detail. */
 const page = ref<'detail' | 'settings'>('detail')
 watch(
@@ -108,7 +111,7 @@ onMounted(() => {
       </n-layout-header>
       <n-layout
         has-sider
-        style="height: calc(100vh - 62px)"
+        :style="{ height: `calc(100vh - 62px - ${consoleHeight}px)` }"
         :class="dark ? 'al-dark' : 'al-light'"
       >
         <n-layout-sider
@@ -144,6 +147,12 @@ onMounted(() => {
           <layer-detail v-else />
         </n-layout-content>
       </n-layout>
+      <agent-console-panel
+        v-if="hosted"
+        v-model:height="consoleHeight"
+        :dark="dark"
+        :class="dark ? 'al-dark' : 'al-light'"
+      />
     </n-layout>
     <events-drawer v-model:show="showEvents" />
   </n-config-provider>

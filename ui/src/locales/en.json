@@ -198,5 +198,19 @@
     "revert": "Revert",
     "saved": "Saved. Restart the app to apply.",
     "modelOptionUpscayl": "{name} – {state}, installed Upscayl, {license}"
+  },
+  "console": {
+    "title": "Agent console",
+    "expand": "▴ Agent console",
+    "collapse": "▾ Agent console",
+    "start": "Start",
+    "stop": "Stop",
+    "stopped": "[agent stopped – press Enter or Start to run it again]",
+    "exited": "[agent ended with code {code} – press Enter or Start to run it again]",
+    "state": {
+      "idle": "not started",
+      "running": "running",
+      "exited": "ended"
+    }
   }
 }

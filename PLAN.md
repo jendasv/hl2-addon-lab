@@ -391,6 +391,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     se stavem, Upscayl, GPU), agent (poskytovatel, exe, model, argumenty), API klíč OpenAI (jen zápis, DPAPI, nezobrazí se);
     uložení zachová neznámé klíče a jazyk; změny kromě jazyka platí po restartu (služby čtou nastavení při startu);
     ověřeno `settings.get` nad skutečným nastavením (525 ms, cesty existují, oba modely připravené);
+  - **F7f hotovo**: spodní panel **Konzole agenta** – sbalená lišta, rozbalení kliknutím spustí agenta (Claude Code CLI
+    v `outpp_agent`, stejně jako `al agent`) v pseudokonzoli Windows (ConPTY přes Win32 API, bez knihovny), výška
+    tažením za horní okraj (pamatuje si ji), Spustit / Zastavit, po skončení Enter = znovu; zavření okna agenta ukončí;
+    npm `@xterm/xterm` 5.5.0 + `@xterm/addon-fit` 0.10.0 (schváleno uživatelem 13. 11.); ověřeno: testy ConPTY (výstup
+    s diakritikou, vstup, kód konce, 3× stabilní) a živý start Claude Code v2.1.323 / Opus 5.5 v pseudokonzoli → zastaven;
+  - **zbývá k DoD F7**: uživatel projde celý tok jen v GUI na novém povrchu + kontrolní seznam UI;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =

@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private UiHost? _ui;
     private UiSession? _session;
+    private AgentConsole? _console;
 
     public MainWindow(IServiceProvider services)
     {
@@ -60,6 +61,7 @@ public partial class MainWindow : Window
         _ui = new UiHost(json => Dispatcher.InvokeAsync(() => Web.CoreWebView2?.PostWebMessageAsJson(json)),
             _services.GetRequiredService<IEventBus>(), () => _store.Load().Language);
         _session = UiMethods.Register(_ui, _services);
+        _console = ConsoleMethods.Register(_ui, _services);
         // status reads the lock file and the process list -> off the UI thread
         _statusTimer.Tick += (_, _) => _ = Task.Run(() => _ui.Post(MessageTypes.Status, _session.Status()));
 
@@ -127,6 +129,7 @@ public partial class MainWindow : Window
     private async Task ShutdownAsync()
     {
         _statusTimer.Stop();
+        _console?.Dispose(); // the agent ends with its pseudo console
         if (_session is not null)
         {
             await _session.Watch.StopAsync();
