@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using AddonLab.Core.Py;
 
 namespace AddonLab.Core.Tasks;
@@ -187,6 +188,56 @@ public sealed class PromptFile
 
         var (offset, length) = r.GetOffsetAndLength(b.Text.Length);
         b.Text = string.Concat(b.Text.AsSpan(0, offset), newText, b.Text.AsSpan(offset + length));
+        Blocks = Split(Text);
+        return true;
+    }
+
+    public const string SaveAsPrefix = "Ulož jako: ";
+    public const string LastImagePrefix = "Poslední obrázek: ";
+    public const string ProcessingPrefix = "Zpracování (spustí se samo";
+
+    /// <summary>
+    /// After an image was installed (13 Nov): in the layer of <paramref name="material"/> the <c>Ulož jako</c> line and the
+    /// processing command point to the next free file <paramref name="nextImage"/> and a line <c>Poslední obrázek: …</c>
+    /// (replaced on each install) is put right before <c>Ulož jako</c>. Only these lines change – the PROMPT sub-block and
+    /// any hand edits stay. Returns false when the layer or its <c>Ulož jako</c> line is missing.
+    /// </summary>
+    public bool TrySetImageLines(string material, string stem, string nextImage, string lastImageText)
+    {
+        ArgumentNullException.ThrowIfNull(stem);
+        if (FindLayer(material) is not { } b)
+        {
+            return false;
+        }
+
+        var file = new Regex(Regex.Escape(stem) + @"_\d+\.png", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var sb = new StringBuilder();
+        var done = false;
+        foreach (var (start, end, content) in Lines(b.Text))
+        {
+            var newline = b.Text[(start + content.Length)..end];
+            if (content.StartsWith(LastImagePrefix, StringComparison.Ordinal))
+            {
+                continue; // replaced below
+            }
+
+            if (content.StartsWith(SaveAsPrefix, StringComparison.Ordinal) && !done)
+            {
+                sb.Append(LastImagePrefix).Append(lastImageText).Append(newline.Length > 0 ? newline : "\r\n");
+                sb.Append(file.Replace(content, nextImage, 1)).Append(newline);
+                done = true;
+                continue;
+            }
+
+            sb.Append(content.StartsWith(ProcessingPrefix, StringComparison.Ordinal) ? file.Replace(content, nextImage, 1) : content).Append(newline);
+        }
+
+        if (!done)
+        {
+            return false;
+        }
+
+        b.Text = sb.ToString();
         Blocks = Split(Text);
         return true;
     }

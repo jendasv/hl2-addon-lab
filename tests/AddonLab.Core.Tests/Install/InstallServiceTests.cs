@@ -89,4 +89,26 @@ public sealed class InstallServiceTests : IDisposable
         TaskFile.Load(b).State.Kind.Should().Be(TaskStateKind.Deployed);
         svc.Pending().Should().BeEmpty();
     }
+
+    [Fact]
+    public async System.Threading.Tasks.Task Deploy_updates_last_image_and_next_save_name_in_prompt_only()
+    {
+        var (svc, _) = Service();
+        var a = Task("wood_a", """{"material": "wood/a", "soubor": "a", "stav": "zdroj hotov, ceka na nasazeni", "obrazek": "a_02.png"}""");
+        Image("a_01.png", TimeSpan.FromHours(1));
+        Image("A_02.PNG", TimeSpan.FromHours(1));
+        var rule = new string('=', 70);
+        string Prompt(string extra, string save, string cmd) => string.Join("\r\n",
+            "Vzorek: wood/a", "", rule, "VRSTVA 1: wood/a – povrch", rule, "", "PROMPT", "", "rucne upraveny text", "",
+            "Negativně: nic", "", extra + save, "Ve hře teď: x", "", "Zpracování (spustí se samo, když hlídač běží): own_surface.py " + cmd + " wood/a --nasad", "");
+        var pt = Path.Combine(Path.GetDirectoryName(a)!, "prompt.txt");
+        File.WriteAllBytes(pt, [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes(Prompt("", @"Ulož jako: C:\s\a_01.png (poměr 1:1)", "surfaces/a_01.png"))]);
+
+        (await svc.DeployPendingAsync(CancellationToken.None)).Ok.Should().BeTrue();
+
+        var raw = File.ReadAllBytes(pt);
+        raw[..3].Should().Equal(0xEF, 0xBB, 0xBF);
+        System.Text.Encoding.UTF8.GetString(raw[3..]).Should().Be(Prompt("Poslední obrázek: a_02.png – nasazeno 13. 11. 09:30\r\n", @"Ulož jako: C:\s\a_03.png (poměr 1:1)", "surfaces/a_03.png"));
+        svc.NextImageName("a").Should().Be("a_03.png");
+    }
 }

@@ -164,6 +164,7 @@ public sealed partial class InstallService(
 
         u.Save(taskPath, writer);
         MarkSeen(image, mat);
+        UpdatePrompt(taskPath, u, "zpracováno, čeká na nasazení");
         if (processOnly)
         {
             return new InstallOutcome(InstallStatus.Processed, r.Color, preview);
@@ -210,6 +211,37 @@ public sealed partial class InstallService(
             var u = TaskFile.Load(p);
             u.StateText = d.Ok ? $"NASAZENO {stamp} ({d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
             u.Save(p, writer);
+            UpdatePrompt(p, u, d.Ok ? $"nasazeno {stamp}" : "chyba nasazení – viz stav úkolu");
+        }
+    }
+
+    /// <summary>Next free <c>surfaces\&lt;stem&gt;_NN.png</c> (max existing number + 1, two digits).</summary>
+    public string NextImageName(string stem)
+    {
+        var re = new Regex("^" + Regex.Escape(stem) + @"_(\d+)\.png\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var max = Directory.Exists(paths.Surfaces)
+            ? Directory.EnumerateFiles(paths.Surfaces).Select(f => re.Match(Path.GetFileName(f))).Where(m => m.Success)
+                .Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max()
+            : 0;
+        return $"{stem}_{(max + 1).ToString("D2", CultureInfo.InvariantCulture)}.png";
+    }
+
+    /// <summary>
+    /// prompt.txt of the task: <c>Poslední obrázek: &lt;image&gt; – &lt;status&gt;</c> and <c>Ulož jako</c> → next free file, so a
+    /// new version is not saved over / without a number (user 13 Nov). Only these lines change, through Preserve.
+    /// </summary>
+    private void UpdatePrompt(string taskPath, TaskFile u, string status)
+    {
+        var pt = Path.Combine(Path.GetDirectoryName(taskPath)!, "prompt.txt");
+        if (u.Material is not { } mat || u.Stem is not { } stem || u.Image is not { } img || !File.Exists(pt))
+        {
+            return;
+        }
+
+        var pf = PromptFile.Load(pt);
+        if (pf.TrySetImageLines(mat, stem, NextImageName(stem), $"{img} – {status}"))
+        {
+            writer.Write(pt, pf.ToBytes());
         }
     }
 
