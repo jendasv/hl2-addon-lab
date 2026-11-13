@@ -92,5 +92,43 @@
       "unsupported": "Reading the clipboard is not supported here – use Ctrl+V.",
       "dropUrl": "Only a file or the image itself can be dropped, not a link – save the image or copy it and press Ctrl+V."
     }
+  },
+  "status": {
+    "gameRunning": "Game running",
+    "gameClosed": "Game closed",
+    "deploying": "Deploying ({who})",
+    "staleLock": "Stale deploy lock",
+    "lockDetail": "Deploy lock: {who} since {since} ({material})",
+    "busy": "Running: {what}",
+    "watcher": "F7 watcher",
+    "watchBlock": {
+      "None": "free",
+      "Running": "running here",
+      "AlreadyRunning": "runs in another app / al watch",
+      "LegacyRunning": "runs in povrch.py (legacy)"
+    }
+  },
+  "events": {
+    "open": "Events ({n})",
+    "title": "Events",
+    "clear": "Clear",
+    "empty": "No events yet."
+  },
+  "installBar": {
+    "ready": "Images ready to install: {n}",
+    "pending": "Waiting for deploy ({n}): {list}",
+    "deployPending": "Deploy waiting",
+    "item": "{image} → {material}"
+  },
+  "deploy": {
+    "status": {
+      "Deployed": "Deployed",
+      "GameRunning": "Game is running",
+      "Locked": "Another deploy is running",
+      "StepFailed": "Deploy step failed",
+      "IncompleteAsset": "Incomplete asset",
+      "InvalidVmt": "Invalid VMT",
+      "Mismatch": "Game differs from the source"
+    }
   }
 }

@@ -46,6 +46,23 @@ public sealed class WatchContextTests : IDisposable
     }
 
     [Fact]
+    public async Task Gui_watch_runner_holds_the_claim_until_stopped()
+    {
+        var ctx = Context();
+        using var runner = new AddonLab.Host.Ui.WatchRunner(ctx);
+        runner.Start().Should().BeNull();
+        runner.Running.Should().BeTrue();
+        runner.Start().Should().BeNull("second start is a no-op");
+        ctx.TryClaim(out var block).Should().BeNull();
+        block.Should().Be(WatchBlock.AlreadyRunning);
+
+        await runner.StopAsync();
+        runner.Running.Should().BeFalse();
+        using var free = ctx.TryClaim(out _);
+        free.Should().NotBeNull("released on stop");
+    }
+
+    [Fact]
     public void Legacy_watch_command_line_is_recognized()
     {
         WatchContext.IsLegacyWatch("\"C:\\Program Files\\LibreOffice\\program\\python.exe\" C:\\addonlab\\app\\legacy\\povrch.py watch\r\n").Should().BeTrue();

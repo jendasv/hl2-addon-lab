@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NConfigProvider, NLayout, NLayoutContent, NLayoutHeader, NLayoutSider, NSpace, NTag, NText, darkTheme } from 'naive-ui'
 import { useOsTheme } from 'naive-ui'
+import EventsDrawer from './components/EventsDrawer.vue'
+import InstallBar from './components/InstallBar.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import StatusBar from './components/StatusBar.vue'
 import LayerDetail from './components/LayerDetail.vue'
 import TaskList from './components/TaskList.vue'
 import { naiveLocaleFor } from './i18n'
 import { isHosted } from './host/bridge'
+import { useHostStore } from './stores/host'
 import { useSettingsStore } from './stores/settings'
 import { useTasksStore } from './stores/tasks'
 
@@ -31,8 +35,14 @@ const hosted = isHosted()
 const tasks = useTasksStore()
 const dark = computed(() => osTheme.value === 'dark')
 
+const host = useHostStore()
+const showEvents = ref(false)
+
 onMounted(() => {
-  if (hosted) void tasks.load()
+  if (!hosted) return
+  void tasks.load()
+  void host.refreshStatus()
+  void host.refreshOverview()
 })
 </script>
 
@@ -66,6 +76,10 @@ onMounted(() => {
             </n-text>
           </n-space>
           <n-space align="center">
+            <status-bar
+              v-if="hosted"
+              @events="showEvents = true"
+            />
             <n-tag
               size="small"
               :type="hosted ? 'success' : 'warning'"
@@ -103,6 +117,7 @@ onMounted(() => {
               {{ t('tasks.refresh') }}
             </n-button>
           </n-space>
+          <install-bar v-if="hosted" />
           <task-list />
         </n-layout-sider>
         <n-layout-content
@@ -113,6 +128,7 @@ onMounted(() => {
         </n-layout-content>
       </n-layout>
     </n-layout>
+    <events-drawer v-model:show="showEvents" />
   </n-config-provider>
 </template>
 

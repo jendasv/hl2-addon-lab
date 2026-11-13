@@ -92,5 +92,43 @@
       "unsupported": "Čtení schránky tu není podporované – použij Ctrl+V.",
       "dropUrl": "Přetáhnout jde jen soubor nebo samotný obrázek, ne odkaz – obrázek ulož nebo zkopíruj a dej Ctrl+V."
     }
+  },
+  "status": {
+    "gameRunning": "Hra běží",
+    "gameClosed": "Hra zavřená",
+    "deploying": "Nasazuje se ({who})",
+    "staleLock": "Mrtvý zámek nasazení",
+    "lockDetail": "Zámek nasazení: {who} od {since} ({material})",
+    "busy": "Běží: {what}",
+    "watcher": "Hlídač F7",
+    "watchBlock": {
+      "None": "volný",
+      "Running": "běží tady",
+      "AlreadyRunning": "běží v jiné aplikaci / al watch",
+      "LegacyRunning": "běží v povrch.py (starý)"
+    }
+  },
+  "events": {
+    "open": "Události ({n})",
+    "title": "Události",
+    "clear": "Vymazat",
+    "empty": "Zatím žádné události."
+  },
+  "installBar": {
+    "ready": "Obrázky připravené k nasazení: {n}",
+    "pending": "Čeká na nasazení ({n}): {list}",
+    "deployPending": "Nasadit čekající",
+    "item": "{image} → {material}"
+  },
+  "deploy": {
+    "status": {
+      "Deployed": "Nasazeno",
+      "GameRunning": "Hra běží",
+      "Locked": "Běží jiné nasazení",
+      "StepFailed": "Krok nasazení selhal",
+      "IncompleteAsset": "Neúplný asset",
+      "InvalidVmt": "Neplatné VMT",
+      "Mismatch": "Hra se liší od zdroje"
+    }
   }
 }

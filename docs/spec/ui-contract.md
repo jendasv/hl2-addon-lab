@@ -24,10 +24,10 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 
 | method | params | result |
 |---|---|---|
-| `status.get` | – | `StatusInfo { gameRunning, lock: { holder, since, material, alive } \| null, watcher, watcherHere, busy }`; `watcher` = `Running` (this window) or the `WatchBlock` name (`Free`, `App`, `Legacy`) |
+| `status.get` | – | `StatusInfo { gameRunning, lock: { holder, since, material, alive } \| null, watcher, watcherHere, busy }`; `watcher` = `Running` (this window) or the `WatchBlock` name (`None` = free, `AlreadyRunning` = another app / `al watch`, `LegacyRunning` = `povrch.py`) |
 | `tasks.list` | – | `TaskFolder[] { folder, layers: LayerSummary[] }`, newest folder first; `LayerSummary { material, stem, role, map, state: { kind, text, label }, image, thumb, modified }` |
 | `task.detail` | `folder, material` | `LayerDetail { folder, summary, blendOf, setpos, options, images: { hl2?, game?, new?, screen? }, prompt, reserve, layerText, surfaces: [{ name, url, ready, modified }], nextImage, saveAs, log }` |
-| `watch.start` | – | `{ started, block }` (`block` = why not: `App`, `Legacy`) |
+| `watch.start` | – | `{ started, block }` (`block` = why not: `AlreadyRunning`, `LegacyRunning`) |
 | `watch.stop` | – | null |
 | `install.list` | – | `{ ready: [{ material, image, folder }], pending: [material] }` |
 | `install.run` | `material, folder?, image?, processOnly?, upscaler?` | `{ status (InstallStatus), summary, preview }` – answers when processing + deploy end |
@@ -55,3 +55,7 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   via canvas; PNG is sent byte-exact). The host checks the PNG signature + IHDR (`notImage`), writes
   `surfaces\.<stem>_<guid>.part` and renames it to the next free `<stem>_NN.png` (never overwrites, `noStem` when the
   layer has no stem). Result `{ name, path, width, height }`. Clipboard read is allowed only for the app's own origin.
+- **Watcher and install (F7c)**: `StatusBar.vue` in the header (game, deploy lock with holder / stale lock, `busy`,
+  watcher switch – disabled when the watcher runs elsewhere: `AlreadyRunning`, `LegacyRunning`), `EventsDrawer.vue`
+  (event stream, newest first, clear), `InstallBar.vue` above the task list (`install.list`: ready images → open the
+  layer, pending materials → `deploy.pending`). Overview reloads with the task list after events.

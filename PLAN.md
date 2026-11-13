@@ -375,6 +375,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   - oprava 13. 11.: v detailu se točí jen kliknuté tlačítko kliknutého obrázku, obrázek úkolu má štítek stavu;
     nasazení „beze zmeny“ se ověří `vpk_build.py kontrola` (dřív falešná CHYBA – woodfloor007a opraven živým nasazením 11:53);
     `al install --image <jméno>` hledá holé jméno v `surfaces\`;
+  - **F7c hotovo**: stavový řádek v hlavičce (hra běží/zavřená, zámek nasazení s držitelem a mrtvý zámek, běžící operace,
+    přepínač hlídače F7 – zašedlý, když hlídač běží jinde: jiná aplikace / `al watch` / povrch.py), panel Události
+    (proud událostí jádra, vymazat), nad seznamem úkolů přehled „připravené obrázky“ (klik = detail) a „čeká na
+    nasazení“ s tlačítkem Nasadit čekající (`deploy.pending`); ověřeno nad skutečnými službami (status, install.list,
+    watch.start → Running → watch.stop → None);
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =

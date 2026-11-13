@@ -180,7 +180,7 @@ export const useTasksStore = defineStore('tasks', () => {
     () => host.events.length,
     () => {
       clearTimeout(timer)
-      timer = setTimeout(() => void Promise.all([load(), loadDetail()]), 700)
+      timer = setTimeout(() => void Promise.all([load(), loadDetail(), host.refreshOverview().catch(() => undefined)]), 700)
     },
   )
 
