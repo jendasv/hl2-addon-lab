@@ -91,6 +91,24 @@ public sealed class InstallServiceTests : IDisposable
     }
 
     [Fact]
+    public async System.Threading.Tasks.Task Install_of_the_already_processed_image_only_deploys()
+    {
+        // processing throws in this test service -> any re-processing would fail the test (13 Nov: process only, then Install)
+        var (svc, calls) = Service();
+        var t = Task("wood_a", """{"material": "wood/a", "soubor": "a", "stav": "zdroj hotov, ceka na nasazeni", "obrazek": "a_02.png", "plne_meritko": true}""");
+        Image("a_02.png", TimeSpan.FromMinutes(5));
+        InstallService.IsProcessed(t, "a_02.png").Should().BeTrue();
+        InstallService.IsProcessed(t, "a_01.png").Should().BeFalse();
+
+        var r = await svc.InstallAsync(t, Path.Combine(_root, "surfaces", "a_02.png"), false, null, CancellationToken.None);
+
+        r.Status.Should().Be(InstallStatus.Deployed);
+        calls.Should().NotContain("check_all.py pred").And.Contain("scale_fix_update.py").And.Contain("vpk_build.py nasad --ok");
+        TaskFile.Load(t).State.Kind.Should().Be(TaskStateKind.Deployed);
+        InstallService.IsProcessed(t, "a_02.png").Should().BeFalse("deployed, nothing waiting");
+    }
+
+    [Fact]
     public async System.Threading.Tasks.Task Deploy_updates_last_image_and_next_save_name_in_prompt_only()
     {
         var (svc, _) = Service();

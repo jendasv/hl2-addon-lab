@@ -30,7 +30,7 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `watch.start` | – | `{ started, block }` (`block` = why not: `AlreadyRunning`, `LegacyRunning`) |
 | `watch.stop` | – | null |
 | `install.list` | – | `{ ready: [{ material, image, folder }], pending: [material] }` |
-| `install.run` | `material, folder?, image?, processOnly?, upscaler?` | `{ status (InstallStatus), summary, preview }` – answers when processing + deploy end |
+| `install.run` | `material, folder?, image?, processOnly?, upscaler?` | `{ status (InstallStatus), summary, preview }` – answers when processing + deploy end; when the image is the task's processed source still waiting (`SourceReady` + same `obrazek`) and `processOnly` is false, it only deploys (no second processing) |
 | `deploy.pending` | – | `{ status (DeployStatus), summary, preview: null }` |
 
 `state.kind` = `TaskStateKind` name; `state.text` = raw `stav` (data); `state.label` = localized label.

@@ -46,7 +46,9 @@
       "screen": "Snímek obrazovky"
     },
     "processing": "zpracovává se…",
-    "deploying": "zpracovává se + nasazuje…"
+    "deploying": "zpracovává se + nasazuje…",
+    "deployOnly": "Nasadit (už zpracováno)",
+    "deployingOnly": "nasazuje se…"
   },
   "install": {
     "status": {

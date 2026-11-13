@@ -33,6 +33,11 @@ const previews = computed(() => {
 
 const blocked = computed(() => !!tasks.running || !!host.status?.busy)
 
+/** The image is the task's processed source waiting for a deploy: Install only deploys (no second processing). */
+function isProcessed(image: string): boolean {
+  return !!d.value && d.value.summary.image === image && d.value.summary.state.kind === 'SourceReady'
+}
+
 /** Whether this button of this image is the one running (only that one spins). */
 function isRunning(image: string, processOnly: boolean): boolean {
   const r = tasks.running
@@ -294,7 +299,7 @@ async function install(image: string, processOnly: boolean): Promise<void> {
               type="info"
               data-test="image-running"
             >
-              {{ isRunning(s.name, true) ? t('detail.processing') : t('detail.deploying') }}
+              {{ isRunning(s.name, true) ? t('detail.processing') : isProcessed(s.name) ? t('detail.deployingOnly') : t('detail.deploying') }}
             </n-tag>
             <n-tag
               v-else-if="s.name === d.summary.image"
@@ -315,7 +320,7 @@ async function install(image: string, processOnly: boolean): Promise<void> {
               data-test="install"
               @click="install(s.name, false)"
             >
-              {{ t('detail.install') }}
+              {{ isProcessed(s.name) ? t('detail.deployOnly') : t('detail.install') }}
             </n-button>
             <n-button
               size="small"

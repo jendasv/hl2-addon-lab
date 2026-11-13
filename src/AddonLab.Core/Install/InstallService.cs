@@ -131,9 +131,15 @@ public sealed partial class InstallService(
             return new InstallOutcome(InstallStatus.Locked, by!.Message);
         }
 
+        var dir = Path.GetDirectoryName(taskPath)!;
+        if (!processOnly && IsProcessed(u, Path.GetFileName(image)))
+        {
+            // the source in custom_src is already this image ("process only" before): deploy only, no second processing
+            return await DeployProcessedAsync(handle, taskPath, u, mat, PreviewOf(dir, stem), cancellationToken).ConfigureAwait(false);
+        }
+
         await deploy.Pipeline.RunAsync("check_all.py", ["pred"], handle.Token, cancellationToken).ConfigureAwait(false);
         events.Publish(new ProcessingStarted(Path.GetFileName(image), mat));
-        var dir = Path.GetDirectoryName(taskPath)!;
         var logPath = Path.Combine(dir, $"zpracovani_{stem}.log");
         OwnSurfaceResult r;
         try
@@ -170,13 +176,28 @@ public sealed partial class InstallService(
             return new InstallOutcome(InstallStatus.Processed, r.Color, preview);
         }
 
+        return await DeployProcessedAsync(handle, taskPath, u, mat, preview, cancellationToken, r.Color).ConfigureAwait(false);
+    }
+
+    /// <summary>Whether <paramref name="imageName"/> is the task's processed source still waiting for a deploy.</summary>
+    public static bool IsProcessed(string taskPath, string imageName) => IsProcessed(TaskFile.Load(taskPath), imageName);
+
+    private static bool IsProcessed(TaskFile u, string imageName) =>
+        u.State.Kind == TaskStateKind.SourceReady && string.Equals(u.Image, imageName, StringComparison.OrdinalIgnoreCase);
+
+    private static string? PreviewOf(string dir, string stem) =>
+        Path.Combine(dir, $"novy_{stem}.png") is var p && File.Exists(p) ? p : null;
+
+    private async Task<InstallOutcome> DeployProcessedAsync(DeployLockHandle handle, string taskPath, TaskFile u, string mat, string? preview,
+        CancellationToken cancellationToken, string? color = null)
+    {
         if (deploy.Game.IsRunning())
         {
             events.Publish(new WaitingForGameExit([mat]));
-            return new InstallOutcome(InstallStatus.WaitingForGame, r.Color, preview);
+            return new InstallOutcome(InstallStatus.WaitingForGame, color ?? mat, preview);
         }
 
-        var d = await deploy.RunLockedAsync(handle, [mat], r.FullScale, cancellationToken).ConfigureAwait(false);
+        var d = await deploy.RunLockedAsync(handle, [mat], (bool?)u.Root[FullScaleKey] == true, cancellationToken).ConfigureAwait(false);
         MarkDeployed([taskPath], d);
         return new InstallOutcome(d.Ok ? InstallStatus.Deployed : d.Status == DeployStatus.GameRunning ? InstallStatus.WaitingForGame : InstallStatus.DeployFailed,
             d.Summary, preview, d);

@@ -46,7 +46,9 @@
       "screen": "Screenshot"
     },
     "processing": "processing…",
-    "deploying": "processing + deploy…"
+    "deploying": "processing + deploy…",
+    "deployOnly": "Deploy (already processed)",
+    "deployingOnly": "deploying…"
   },
   "install": {
     "status": {

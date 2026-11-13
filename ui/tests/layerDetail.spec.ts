@@ -41,6 +41,9 @@ describe('layer detail', () => {
     const w = mount(LayerDetail, { global: { plugins: [pinia, createAppI18n()] } })
 
     const cards = () => w.findAll('.surface')
+    // _02 is processed and waiting (SourceReady): Install only deploys, _01 would be processed first
+    expect(cards()[1]!.get('[data-test="install"]').text()).toBe('Deploy (already processed)')
+    expect(cards()[0]!.get('[data-test="install"]').text()).toBe('Install')
     expect(cards()[1]!.find('[data-test="image-current"]').exists()).toBe(true)
     expect(cards()[0]!.find('[data-test="image-current"]').exists()).toBe(false)
 
