@@ -40,6 +40,7 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `prompt.apply` | `folder, material` | `{ outcome }` = `ApplyOutcome` (`Applied`, `AlreadyApplied`, `Conflict`, `NoProposal`, `NoLayer`) |
 | `settings.get` | – | `SettingsInfo { settings: { paths, ai: { upscalerModel, upscayl, gpu, agent } }, missingPaths, secrets: { openai: bool }, models: [{ id, name, upscayl, sizeMb, license, state }], file }` |
 | `settings.save` | `settings` (same shape), `secrets?: { openai: value \| "" (remove) }` | `SettingsInfo`; unknown keys and the language stay; takes effect after an app restart |
+| `image.remove` | `folder, material, image` | `{ removed, backup }` – moves the layer's own `surfaces\<stem>_NN.png` to `removed\` (Preserve; nothing is deleted); refused while an operation runs (`busy`); other names → `notFound` |
 | `console.start` | `cols, rows` | `{ started }` – starts the agent CLI in a pseudo console (once per window; a running one is only resized); error `agent` |
 | `console.input` | `data` (typed text / VT) | null |
 | `console.resize` | `cols, rows` | null |
@@ -85,3 +86,5 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   (workspace prepared by `AgentWorkspace.Ensure`, `al.exe` found next to the app or in the CLI build output).
 - **Game launcher**: `GameLauncher.vue` in the header – dropdown (game), Launch button, the chosen game shown next to it
   (remembered in localStorage); disabled while the game runs.
+- **Delete image**: a ✕ button appears on hover over a generated image in the detail; a confirmation (the current
+  state's image says the deployed texture stays) and then `image.remove`.

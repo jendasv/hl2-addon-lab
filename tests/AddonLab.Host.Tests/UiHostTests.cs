@@ -111,4 +111,28 @@ public sealed class UiHostTests : IDisposable
         noStem.Should().Throw<RpcException>().Which.Code.Should().Be("noStem");
         Directory.GetFiles(surfaces).Select(Path.GetFileName).Should().BeEquivalentTo("cliff_01.png", "cliff_02.png", "cliff_03.png");
     }
+
+    [Fact]
+    public void Removing_an_image_accepts_only_the_layers_own_file_and_moves_it_to_removed()
+    {
+        var surfaces = Path.Combine(_root, "surfaces");
+        Directory.CreateDirectory(surfaces);
+        foreach (var f in new[] { "cliff_01.png", "cliffs_01.png", "cliff_01.jpg" })
+        {
+            File.WriteAllBytes(Path.Combine(surfaces, f), [1]);
+        }
+
+        var q = new TaskQueries(Path.Combine(_root, "povrchy"), surfaces, () => []);
+        q.SurfacePath("cliff", "CLIFF_01.png").Should().Be(Path.Combine(surfaces, "cliff_01.png"));
+        q.SurfacePath("cliff", "cliffs_01.png").Should().BeNull();
+        q.SurfacePath("cliff", "cliff_01.jpg").Should().BeNull();
+        q.SurfacePath("cliff", @"..\cliff_01.png").Should().BeNull();
+
+        var preserve = new AddonLab.Core.Preservation.Preserve(
+            new AddonLab.Core.Preservation.PreserveOptions(_root, Path.Combine(_root, "custom_src")), TimeProvider.System);
+        var backup = preserve.MoveAway(q.SurfacePath("cliff", "cliff_01.png")!);
+        File.Exists(Path.Combine(surfaces, "cliff_01.png")).Should().BeFalse();
+        File.ReadAllBytes(backup!).Should().Equal([1]);
+        backup.Should().StartWith(Path.Combine(_root, "removed"));
+    }
 }

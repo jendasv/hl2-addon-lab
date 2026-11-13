@@ -173,6 +173,18 @@ export const useTasksStore = defineStore('tasks', () => {
     return r
   }
 
+  /** Moves a generated image of the selected layer to `removed\` (nothing is deleted); returns the backup path. */
+  async function removeImage(image: string): Promise<string> {
+    const s = selected.value
+    if (!s) throw new Error('no layer selected')
+    try {
+      const r = await call<{ removed: string; backup: string }>('image.remove', { folder: s.folder, material: s.material, image })
+      return r.backup
+    } finally {
+      await loadDetail()
+    }
+  }
+
   // the core reports new tasks, processing and deploys as events -> refresh (debounced)
   const host = useHostStore()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -184,5 +196,5 @@ export const useTasksStore = defineStore('tasks', () => {
     },
   )
 
-  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install, saveImage }
+  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install, saveImage, removeImage }
 })

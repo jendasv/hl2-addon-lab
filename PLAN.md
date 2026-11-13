@@ -409,6 +409,8 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     volba Nastavení → Agent → „Upřesnit prompty po F7“ (výchozí vypnuto, rozhodnutí uživatele): po založení úkolu
     oknem Claude upřesní každou novou vrstvu a návrh zapíše (kontrola hashe), průběh v Událostech; jen okno, ne `al watch`;
     existující prompty doplněny o 2K (záloha `removedpp_prompty_2k_20261113_201052`);
+  - **smazání vygenerovaného obrázku** (přání uživatele 13. 11.): ✕ při najetí myší na náhled, potvrzení, obrázek se
+    přesune do `removed\` (pravidlo nic nemazat), ne během zpracování/nasazení; nasazená textura ve hře zůstává;
   - **zbývá k DoD F7**: uživatel projde celý tok jen v GUI na novém povrchu + kontrolní seznam UI;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným

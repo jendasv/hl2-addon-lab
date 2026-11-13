@@ -176,6 +176,10 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             .ToList();
     }
 
+    /// <summary>Full path of the layer's generated image <paramref name="name"/> (<c>&lt;stem&gt;_NN.png</c>); null = not this layer's.</summary>
+    public string? SurfacePath(string stem, string name) =>
+        SurfaceFiles(stem).Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).Select(f => f.Path).FirstOrDefault();
+
     private IEnumerable<(string Name, string Path, string Number)> SurfaceFiles(string stem)
     {
         if (stem.Length == 0 || !Directory.Exists(surfacesRoot))

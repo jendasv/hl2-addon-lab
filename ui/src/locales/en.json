@@ -48,7 +48,14 @@
     "processing": "processing…",
     "deploying": "processing + deploy…",
     "deployOnly": "Deploy (already processed)",
-    "deployingOnly": "deploying…"
+    "deployingOnly": "deploying…",
+    "remove": "Delete image (moves it to removed\\)",
+    "removeConfirm": "Delete {name}? It is moved to removed\\, nothing is lost.",
+    "removeCurrent": "Delete {name}? It is the image of the current state – what is deployed in the game stays. The file is moved to removed\\.",
+    "removeYes": "Delete",
+    "removeNo": "Cancel",
+    "removed": "{name} moved to {backup}",
+    "removeIcon": "✕"
   },
   "install": {
     "status": {

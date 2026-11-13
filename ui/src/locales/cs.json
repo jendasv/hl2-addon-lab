@@ -48,7 +48,14 @@
     "processing": "zpracovává se…",
     "deploying": "zpracovává se + nasazuje…",
     "deployOnly": "Nasadit (už zpracováno)",
-    "deployingOnly": "nasazuje se…"
+    "deployingOnly": "nasazuje se…",
+    "remove": "Smazat obrázek (přesune se do removed\\)",
+    "removeConfirm": "Smazat {name}? Přesune se do removed\\, nic se neztratí.",
+    "removeCurrent": "Smazat {name}? Je to obrázek současného stavu – co je nasazené ve hře, zůstane. Soubor se přesune do removed\\.",
+    "removeYes": "Smazat",
+    "removeNo": "Zrušit",
+    "removed": "{name} přesunut do {backup}",
+    "removeIcon": "✕"
   },
   "install": {
     "status": {

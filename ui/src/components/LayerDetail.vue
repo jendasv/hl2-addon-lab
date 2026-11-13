@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NCard, NCode, NCollapse, NCollapseItem, NEmpty, NImage, NSpace, NTag, NText } from 'naive-ui'
+import { NAlert, NButton, NCard, NCode, NCollapse, NCollapseItem, NEmpty, NImage, NPopconfirm, NSpace, NTag, NText } from 'naive-ui'
 import { RpcError } from '../host/rpc'
 import {
   ImageInputError,
@@ -125,6 +125,16 @@ async function install(image: string, processOnly: boolean): Promise<void> {
     const r: OperationResult = await tasks.install(image, processOnly)
     const ok = r.status === 'Deployed' || r.status === 'Processed'
     result.value = { ok, text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+  } catch (e) {
+    result.value = { ok: false, text: errorText(e) }
+  }
+}
+
+async function removeImage(image: string): Promise<void> {
+  result.value = null
+  try {
+    const backup = await tasks.removeImage(image)
+    result.value = { ok: true, text: t('detail.removed', { name: image, backup }) }
   } catch (e) {
     result.value = { ok: false, text: errorText(e) }
   }
@@ -290,12 +300,35 @@ async function install(image: string, processOnly: boolean): Promise<void> {
           :key="s.name"
           class="surface"
         >
-          <n-image
-            :src="s.url"
-            :alt="s.name"
-            width="160"
-            object-fit="cover"
-          />
+          <div class="thumb">
+            <n-image
+              :src="s.url"
+              :alt="s.name"
+              width="160"
+              object-fit="cover"
+            />
+            <n-popconfirm
+              :positive-text="t('detail.removeYes')"
+              :negative-text="t('detail.removeNo')"
+              @positive-click="removeImage(s.name)"
+            >
+              <template #trigger>
+                <n-button
+                  class="remove"
+                  size="tiny"
+                  type="error"
+                  circle
+                  :disabled="blocked || isRunning(s.name, false) || isRunning(s.name, true)"
+                  :title="t('detail.remove')"
+                  :aria-label="t('detail.remove')"
+                  data-test="remove-image"
+                >
+                  {{ t('detail.removeIcon') }}
+                </n-button>
+              </template>
+              {{ s.name === d.summary.image ? t('detail.removeCurrent', { name: s.name }) : t('detail.removeConfirm', { name: s.name }) }}
+            </n-popconfirm>
+          </div>
           <n-space
             :size="4"
             align="center"
@@ -397,5 +430,8 @@ async function install(image: string, processOnly: boolean): Promise<void> {
 .previews figcaption { font-size: 12px; opacity: 0.7; }
 .surfaces { display: flex; flex-wrap: wrap; gap: 12px; }
 .surface { display: flex; flex-direction: column; gap: 4px; }
+.thumb { position: relative; width: 160px; }
+.thumb .remove { position: absolute; top: 4px; right: 4px; opacity: 0; transition: opacity 0.15s; }
+.thumb:hover .remove, .thumb .remove:focus-visible { opacity: 1; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-family: Consolas, monospace; font-size: 12px; max-height: 360px; overflow: auto; }
 </style>

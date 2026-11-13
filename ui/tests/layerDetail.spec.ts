@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { dispatch } from '../src/host/bridge'
+import { MSG_RPC_RESULT, setTestHook } from '../src/host/rpc'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import LayerDetail from '../src/components/LayerDetail.vue'
@@ -31,6 +33,8 @@ const detail: Detail = {
   log: null,
 }
 
+afterEach(() => setTestHook(null))
+
 describe('layer detail', () => {
   it('marks only the clicked image as running and the task image as current', async () => {
     const pinia = createPinia()
@@ -55,5 +59,27 @@ describe('layer detail', () => {
     expect(cards()[1]!.find('[data-test="install"]').classes()).not.toContain('n-button--loading')
     expect(cards()[0]!.find('[data-test="process-only"]').classes()).not.toContain('n-button--loading')
     expect(cards()[0]!.find('[data-test="install"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('removes an image through the host (moved to removed) and reloads the detail', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const tasks = useTasksStore()
+    tasks.selected = { folder: detail.folder, material: detail.summary.material }
+    tasks.detail = detail
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    setTestHook((r) => {
+      sent.push(r)
+      const result = r.method === 'image.remove' ? { removed: r.params?.image, backup: 'C:/addonlab/removed/x.png' } : detail
+      queueMicrotask(() => dispatch({ type: MSG_RPC_RESULT, payload: { id: r.id, ok: true, result } }))
+    })
+    const w = mount(LayerDetail, { global: { plugins: [pinia, createAppI18n()] } })
+    expect(w.findAll('[data-test="remove-image"]')).toHaveLength(2)
+
+    const backup = await tasks.removeImage('woodfloor007a_01.png')
+    await flushPromises()
+    expect(backup).toBe('C:/addonlab/removed/x.png')
+    expect(sent.find((r) => r.method === 'image.remove')).toMatchObject({ method: 'image.remove', params: { folder: detail.folder, material: detail.summary.material, image: 'woodfloor007a_01.png' } })
+    expect(sent.at(-1)!.method).toBe('task.detail')
   })
 })

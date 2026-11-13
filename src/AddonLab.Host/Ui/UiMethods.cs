@@ -246,6 +246,19 @@ public static class UiMethods
 
             return Task.FromResult<object?>(ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data));
         });
+        // "delete" of a generated image = move to removed\ (rule: nothing is deleted); not while an operation runs
+        host.Register("image.remove", async (p, _) =>
+        {
+            var folder = UiHost.Str(p, "folder");
+            var material = UiHost.Str(p, "material");
+            var image = UiHost.Str(p, "image");
+            var task = queries.FindTask(folder, material) ?? throw new RpcException(RpcErrors.NotFound, material);
+            var path = queries.SurfacePath(Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, image)
+                ?? throw new RpcException(RpcErrors.NotFound, image);
+            var r = await Exclusive(material, () => Task.FromResult(new OperationResult("Removed",
+                services.GetRequiredService<Core.Preservation.Preserve>().MoveAway(path) ?? path, null))).ConfigureAwait(false);
+            return new { removed = image, backup = r.Summary };
+        });
         host.Register("watch.start", (_, _) =>
         {
             var block = runner.Start();
