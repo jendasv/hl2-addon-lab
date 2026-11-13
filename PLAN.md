@@ -378,6 +378,9 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     omylem ostrým `al deploy` při testu (0_fixes netknutý, zbytek `0_fixes_new` → `removed\pokus_nasazeni_20261113\`).
     **13. 11. vráceno** (uživatel: „ano vrať ji“): `C:\addonlab\work` zpět, záznam v
     `removed\uklid_20261112\vraceno.json`; ověřeno: všech 67 vygenerovaných zdrojů make_fixes + plot existuje;
+  - **ostrý F7 13. 11.** (d2_coast_11, `nature/cliffface001a`): vzorek se nejdřív ztratil – `setpos` slepený se značkou
+    na jednom řádku; opraveno v `legacy\povrch.py` i `ConsoleLogParser` (parita, test), stav vrácen a vzorek zpracován;
+    automatický prompt zařadil skálu jako „hlína / štěrk“ → `al prompt refine` + `apply` (skalní stěna, tráva nahoře);
   - zbývá (DoD): celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště

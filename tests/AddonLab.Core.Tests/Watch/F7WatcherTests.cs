@@ -74,4 +74,15 @@ public sealed class F7WatcherTests : IDisposable
 
         condition().Should().BeTrue();
     }
+
+    [Fact]
+    public void Setpos_on_the_marker_line_is_found()
+    {
+        // real log 13 Nov: the game glued setpos to the marker line, setang came on the next one
+        var lines = new List<string> { "##POVRCH## setpos 4549.146973 6922.632324 507.998718;", "setang 7.646508 -130.757721 0.001777", "hit material \"nature/cliffface001a\"" };
+        var ev = ConsoleLogParser.SamplesFrom(lines, 0).Should().ContainSingle().Subject;
+        ev.Pos.Should().Equal(4549.146973, 6922.632324, 507.998718);
+        ev.Ang.Should().Equal(7.646508, -130.757721, 0.001777);
+        ev.Material.Should().Be("nature/cliffface001a");
+    }
 }

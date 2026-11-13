@@ -86,7 +86,7 @@ def samples_from(lines, start):
         if i < start or MARK not in l:
             continue
         ev = {"line": i, "maps": list(dict.fromkeys(reversed(maps)))}
-        for l2 in lines[i + 1:i + 13]:
+        for l2 in lines[i:i + 13]:  # (13. 11.) i radek znacky – setpos se do logu nekdy zapise hned za ni
             m = re.search(r"setpos (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)", l2)
             if m and "pos" not in ev:
                 ev["pos"] = [float(m.group(k)) for k in (1, 2, 3)]

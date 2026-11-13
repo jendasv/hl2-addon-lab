@@ -122,7 +122,8 @@ public static partial class ConsoleLogParser
             }
 
             var ev = new F7Sample { Line = i, Maps = Enumerable.Reverse(maps).Distinct(StringComparer.Ordinal).ToList() };
-            for (var j = i + 1; j < Math.Min(lines.Count, i + 1 + DataWindow); j++)
+            // the marker line itself too: the game sometimes writes setpos right after the marker on the same line (13 Nov)
+            for (var j = i; j < Math.Min(lines.Count, i + 1 + DataWindow); j++)
             {
                 var l2 = lines[j];
                 if (SetPos().Match(l2) is { Success: true } p && ev.Pos is null)
