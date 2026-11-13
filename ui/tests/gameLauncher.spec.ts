@@ -42,6 +42,15 @@ describe('game launcher', () => {
     await flushPromises()
     expect(sent.at(-1)).toMatchObject({ method: 'game.launch', params: { id: 'ep1' } })
     expect(w.text()).toContain('Starting through Steam…')
+
+    const host = useHostStore()
+    host.status = { gameRunning: true, lock: null, watcher: 'None', watcherHere: false, busy: null }
+    await nextTick()
+    expect(w.text()).toContain('The game is running.')
+    host.status = { ...host.status, gameRunning: false }
+    await nextTick()
+    expect(w.text()).not.toContain('The game is running.')
+    expect(w.text()).not.toContain('Starting through Steam…')
   })
 
   it('defaults to the first available game, marks the addon game and is disabled while the game runs', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NDropdown, NSpace, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
@@ -30,6 +30,12 @@ const options = computed(() =>
 )
 const current = computed(() => games.value.find((g) => g.id === selected.value) ?? null)
 const running = computed(() => !!host.status?.gameRunning)
+
+// the launch note follows the game: "running" once it is detected, gone when it is closed
+watch(running, (now) => {
+  if (now && message.value?.ok) message.value = { ok: true, text: t('game.running') }
+  else if (!now) message.value = null
+})
 
 function choose(id: string): void {
   selected.value = id

@@ -227,6 +227,7 @@
       "hl2": "HL2: MMod – Half-Life 2",
       "ep1": "HL2: MMod – Episode One",
       "ep2": "HL2: MMod – Episode Two"
-    }
+    },
+    "running": "The game is running."
   }
 }
