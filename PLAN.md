@@ -357,7 +357,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
-- **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – rozpracováno**:
+- **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =
     `NASAZENI BEZI …`, kód 3, legacy úkoly nechá čekat); ověřeno testy C# ↔ Python (živý držitel, token, mrtvý zámek,
@@ -389,7 +389,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     oprava F7 parseru, kontrola platnosti VMT v nasazení (lint_vmt „nezacina nazvem shaderu“ → stav `InvalidVmt`),
     bezešvost po směrech (`bezesva_smer`, recept `--prolnutx/y`, prompt) v legacy i aplikaci, korpus přegenerován, 242 testů;
     staré cesty `C:\addonlab\povrchy\` v prompt.txt přepsány (2 úkoly);
-  - zbývá (DoD): celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
+  - po instalaci se v prompt.txt vrstvy doplní „Poslední obrázek“ a „Ulož jako“ ukáže další volné číslo; sdílené nástroje commitnuty v gitu C:ddonlab (a86f001).
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
     `C:\addonlab\out\app_models\`, stažení až po potvrzení (`al model download --yes`), zrcadla, kontrola SHA-256, import
