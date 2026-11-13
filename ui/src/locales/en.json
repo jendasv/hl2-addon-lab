@@ -228,18 +228,16 @@
     }
   },
   "game": {
-    "menu": "Game ▾",
+    "menu": "{name} ▾",
     "launch": "Launch",
-    "none": "No game selected",
-    "started": "Starting through Steam…",
+    "none": "Choose game ▾",
     "withAddons": "(with our addons)",
     "alreadyRunning": "The game is already running.",
     "name": {
       "hl2": "HL2: MMod – Half-Life 2",
       "ep1": "HL2: MMod – Episode One",
       "ep2": "HL2: MMod – Episode Two"
-    },
-    "running": "The game is running."
+    }
   },
   "ph": {
     "open": "Choose from Poly Haven…",

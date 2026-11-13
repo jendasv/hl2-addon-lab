@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NDropdown, NSpace, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
@@ -22,7 +22,7 @@ const host = useHostStore()
 const games = ref<GameOption[]>([])
 const selected = ref<string | null>(null)
 const launching = ref(false)
-const message = ref<{ ok: boolean; text: string } | null>(null)
+const error = ref<string | null>(null)
 
 const label = (g: GameOption) => t(`game.name.${g.id}`) + (g.addons ? ` ${t('game.withAddons')}` : '')
 const options = computed(() =>
@@ -31,15 +31,11 @@ const options = computed(() =>
 const current = computed(() => games.value.find((g) => g.id === selected.value) ?? null)
 const running = computed(() => !!host.status?.gameRunning)
 
-// the launch note follows the game: "running" once it is detected, gone when it is closed
-watch(running, (now) => {
-  if (now && message.value?.ok) message.value = { ok: true, text: t('game.running') }
-  else if (!now) message.value = null
-})
+// whether the game runs is shown once, by the status bar next to the F7 watcher switch; here only launch errors
 
 function choose(id: string): void {
   selected.value = id
-  message.value = null
+  error.value = null
   try {
     localStorage.setItem(SELECTED_KEY, id)
   } catch {
@@ -50,12 +46,11 @@ function choose(id: string): void {
 async function launch(): Promise<void> {
   if (!current.value) return
   launching.value = true
-  message.value = null
+  error.value = null
   try {
     await call('game.launch', { id: current.value.id })
-    message.value = { ok: true, text: t('game.started') }
   } catch (e) {
-    message.value = { ok: false, text: e instanceof RpcError ? `${t(`rpc.error.${e.code}`)} ${e.message}`.trim() : String(e) }
+    error.value = e instanceof RpcError ? `${t(`rpc.error.${e.code}`)} ${e.message}`.trim() : String(e)
   } finally {
     launching.value = false
   }
@@ -93,7 +88,7 @@ onMounted(async () => {
         size="small"
         data-test="game-menu"
       >
-        {{ t('game.menu') }}
+        <span data-test="game-selected">{{ current ? t('game.menu', { name: label(current) }) : t('game.none') }}</span>
       </n-button>
     </n-dropdown>
     <n-button
@@ -108,22 +103,10 @@ onMounted(async () => {
       {{ t('game.launch') }}
     </n-button>
     <n-text
-      v-if="current"
-      data-test="game-selected"
+      v-if="error"
+      type="error"
     >
-      {{ label(current) }}
-    </n-text>
-    <n-text
-      v-else
-      depth="3"
-    >
-      {{ t('game.none') }}
-    </n-text>
-    <n-text
-      v-if="message"
-      :type="message.ok ? 'success' : 'error'"
-    >
-      {{ message.text }}
+      {{ error }}
     </n-text>
   </n-space>
 </template>

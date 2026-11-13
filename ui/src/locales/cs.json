@@ -228,18 +228,16 @@
     }
   },
   "game": {
-    "menu": "Hra ▾",
+    "menu": "{name} ▾",
     "launch": "Spustit",
-    "none": "Není vybraná hra",
-    "started": "Spouštím přes Steam…",
+    "none": "Vybrat hru ▾",
     "withAddons": "(s našimi addony)",
     "alreadyRunning": "Hra už běží.",
     "name": {
       "hl2": "HL2: MMod – Half-Life 2",
       "ep1": "HL2: MMod – Epizoda 1",
       "ep2": "HL2: MMod – Epizoda 2"
-    },
-    "running": "Hra běží."
+    }
   },
   "ph": {
     "open": "Vybrat z Poly Haven…",
