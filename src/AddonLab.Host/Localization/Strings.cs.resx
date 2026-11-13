@@ -292,4 +292,100 @@
   <data name="cli.upscale.ssim" xml:space="preserve">
     <value>SSIM {0} proti {1}</value>
   </data>
+  <data name="cli.model.info.upscayl" xml:space="preserve">
+    <value>{0}: {1}, autor {2}, licence {3} ({4}), součást nainstalovaného Upscaylu, zdroj {6}</value>
+  </data>
+  <data name="error.model.upscayl" xml:space="preserve">
+    <value>Upscaler {0} potřebuje Upscayl s modelem v {1} – nainstaluj Upscayl nebo nastav ai.upscayl</value>
+  </data>
+  <data name="error.model.notDownloadable" xml:space="preserve">
+    <value>Model {0} se nestahuje – je součástí Upscaylu ({1})</value>
+  </data>
+  <data name="cli.upscale.model" xml:space="preserve">
+    <value>Upscaler z katalogu (al model list); výchozí z nastavení</value>
+  </data>
+  <data name="cli.surface.build.upscaler" xml:space="preserve">
+    <value>Upscaler pro tento povrch (ultrasharp-v1 = Upscayl, ultrasharp-v2 = ONNX); výchozí z nastavení</value>
+  </data>
+  <data name="cli.deploy.description" xml:space="preserve">
+    <value>Nasadit custom_src do hry (Python pipeline pod zámkem nasazení, jen se zavřenou hrou)</value>
+  </data>
+  <data name="cli.deploy.materials" xml:space="preserve">
+    <value>Nasazované materiály (nekompletní asset některého z nich nasazení zastaví)</value>
+  </data>
+  <data name="cli.deploy.fullScale" xml:space="preserve">
+    <value>Spustit scale_fix_update.py místo make_fixes.py (změnil se rozměr textury)</value>
+  </data>
+  <data name="cli.deploy.dry" xml:space="preserve">
+    <value>Jen ukázat stav hry, zámku a kroky</value>
+  </data>
+  <data name="cli.deploy.state" xml:space="preserve">
+    <value>Hra: {0}; zámek nasazení: {1}</value>
+  </data>
+  <data name="cli.deploy.game.running" xml:space="preserve">
+    <value>běží</value>
+  </data>
+  <data name="cli.deploy.game.closed" xml:space="preserve">
+    <value>zavřená</value>
+  </data>
+  <data name="cli.deploy.lock.free" xml:space="preserve">
+    <value>volný</value>
+  </data>
+  <data name="cli.deploy.lock.held" xml:space="preserve">
+    <value>drží {0} od {1} ({2}, pid {3})</value>
+  </data>
+  <data name="cli.deploy.lock.dead" xml:space="preserve">
+    <value>mrtvý – držitel {0} od {1} ({2}, pid {3}) neběží</value>
+  </data>
+  <data name="cli.deploy.steps" xml:space="preserve">
+    <value>Kroky: {0}</value>
+  </data>
+  <data name="cli.deploy.step" xml:space="preserve">
+    <value>{0} ({1} s, kód {2}): {3}</value>
+  </data>
+  <data name="cli.deploy.done" xml:space="preserve">
+    <value>Nasazeno: {0}</value>
+  </data>
+  <data name="cli.deploy.archived" xml:space="preserve">
+    <value>console.log archivován: {0}</value>
+  </data>
+  <data name="error.deploy.gamerunning" xml:space="preserve">
+    <value>Hra běží – zavři ji a nasaď znovu</value>
+  </data>
+  <data name="error.deploy.locked" xml:space="preserve">
+    <value>Běží jiné nasazení: {0}</value>
+  </data>
+  <data name="error.deploy.stepfailed" xml:space="preserve">
+    <value>Nasazení zastaveno: {0}</value>
+  </data>
+  <data name="error.deploy.incompleteasset" xml:space="preserve">
+    <value>Nasazení zastaveno – nekompletní asset (šachovnice ve hře): {0}</value>
+  </data>
+  <data name="error.deploy.mismatch" xml:space="preserve">
+    <value>Kontrola nasazení selhala (hra nevidí totéž co custom_src): {0}</value>
+  </data>
+  <data name="error.deploy.deployed" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="cli.deploy.unlock.description" xml:space="preserve">
+    <value>Odstranit mrtvý zámek nasazení (držitel neběží); zámek jde do removed\</value>
+  </data>
+  <data name="cli.deploy.unlock.yes" xml:space="preserve">
+    <value>Potvrdit odstranění</value>
+  </data>
+  <data name="cli.deploy.unlock.alive" xml:space="preserve">
+    <value>Držitel běží – zámek nelze odstranit</value>
+  </data>
+  <data name="cli.deploy.unlock.confirm" xml:space="preserve">
+    <value>Potvrď volbou --yes</value>
+  </data>
+  <data name="cli.deploy.unlock.done" xml:space="preserve">
+    <value>Zámek odstraněn (uložen v {0})</value>
+  </data>
+  <data name="cli.check.description" xml:space="preserve">
+    <value>Spustit tools\check_all.py pred|po (snímek před / kontrola po změně)</value>
+  </data>
+  <data name="cli.check.phase" xml:space="preserve">
+    <value>pred = před změnou, po = po ní</value>
+  </data>
 </root>

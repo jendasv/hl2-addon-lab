@@ -63,3 +63,19 @@ Content (UTF-8 JSON, `indent=1`):
 
 ## 4. CLI
 `al deploy [--dry]` (`--dry` = only print the steps and the lock/game state), `al deploy unlock`, `al check pred|po`.
+
+## 5. Implementation notes (F6, 13 Nov)
+- Python side = new shared module `tools\deploy_lock.py` (`acquire`, `release`, `held` context manager, `Locked`,
+  `EXIT_LOCKED = 3`). `vpk_build.py nasad|zabal|vrat --ok` runs inside `held("cli")`; without `--ok` (listing) no lock.
+  `legacy\povrch.py deploy` runs inside `held("legacy")`; a refusal returns the `NASAZENI BEZI …` line and `step`
+  keeps the tasks pending (announced once) instead of marking them `NASAZENO`.
+- A stale lock: Python moves it to `removed\deploy_lock\<yyyyMMdd_HHmmss>_deploy.lock` (unique name – `shutil.move`
+  overwrites on Windows); C# uses Preserve (`removed\prepsano\<day>\_app\out\deploy.lock`).
+- `pid_start`: process creation FILETIME truncated to milliseconds, local offset; compared as an instant (both sides).
+  A half-written lock is read twice (0.2 s apart), then treated as dead.
+- App holder id = `app` (GUI and `al`). `DeployService.DeployAsync` = own lock; `RunLockedAsync(handle, …)` = under a
+  lock taken earlier (install: lock → check_all pred → processing → pipeline).
+- The game is checked before the lock and again before `vpk_build` (it may be started during the slow steps).
+- `measure\povrch_MMDD_HHMM.log` never overwrites an earlier archive (`_2`, `_3` …) – the oracle would overwrite.
+- Events: `WaitingForGameExit`, `DeployLocked`, `DeployStepDone`, `Deployed`, `DeployFailed` (legacy texts for the first
+  three with an oracle line + `Deployed`).

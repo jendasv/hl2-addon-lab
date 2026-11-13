@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(LAB, "tools"))
 import srclib  # noqa: E402
 import vtf2png  # noqa: E402
 import ai_package  # noqa: E402
+import deploy_lock  # noqa: E402
 
 ROOT = LAB   # tools\\, out\\, measure\\, surfaces\\ (sdilene)
 APPDATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
@@ -669,6 +670,15 @@ def process_image(png, path, u):
 
 
 def deploy(u):
+    # (13. 11.) cela pipeline pod zamkem nasazeni (deploy_lock.py) – soubezne s aplikaci AddonLab se nenasazuje
+    try:
+        with deploy_lock.held("legacy"):
+            return _deploy(u)
+    except deploy_lock.Locked as e:
+        return str(e)
+
+
+def _deploy(u):
     py = PY
     steps = [[py, "tools/mask_audit.py"], [py, "tools/make_fixes.py"], [py, "tools/check_all.py", "po"],
              [py, "tools/vpk_build.py", "nasad", "--ok"]]
@@ -726,6 +736,12 @@ def step(state):
                 state["hlaseno"] = pending
         else:
             res = deploy(None)
+            if res.startswith("NASAZENI BEZI"):   # (13. 11.) zamek drzi jiny proces -> zkusit v dalsim kroku
+                if state.get("hlaseno") != [res]:
+                    say(res)
+                    state["hlaseno"] = [res]
+                json.dump(state, open(STATE, "w", encoding="utf-8"), indent=1)
+                return
             for path, u in tasks():
                 if u["material"] in pending:
                     u["stav"] = "NASAZENO %s (%s)" % (time.strftime("%d. %m. %H:%M"), res)

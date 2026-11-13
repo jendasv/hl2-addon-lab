@@ -292,4 +292,100 @@
   <data name="cli.upscale.ssim" xml:space="preserve">
     <value>SSIM {0} against {1}</value>
   </data>
+  <data name="cli.model.info.upscayl" xml:space="preserve">
+    <value>{0}: {1}, author {2}, licence {3} ({4}), part of the installed Upscayl, source {6}</value>
+  </data>
+  <data name="error.model.upscayl" xml:space="preserve">
+    <value>Upscaler {0} needs Upscayl with its model in {1} – install Upscayl or set ai.upscayl</value>
+  </data>
+  <data name="error.model.notDownloadable" xml:space="preserve">
+    <value>Model {0} is not downloaded – it comes with Upscayl ({1})</value>
+  </data>
+  <data name="cli.upscale.model" xml:space="preserve">
+    <value>Upscaler from the catalog (al model list); default from the settings</value>
+  </data>
+  <data name="cli.surface.build.upscaler" xml:space="preserve">
+    <value>Upscaler for this surface (ultrasharp-v1 = Upscayl, ultrasharp-v2 = ONNX); default from the settings</value>
+  </data>
+  <data name="cli.deploy.description" xml:space="preserve">
+    <value>Deploy custom_src into the game (Python pipeline under the deploy lock, game closed only)</value>
+  </data>
+  <data name="cli.deploy.materials" xml:space="preserve">
+    <value>Materials being deployed (an incomplete asset of these stops the deploy)</value>
+  </data>
+  <data name="cli.deploy.fullScale" xml:space="preserve">
+    <value>Run scale_fix_update.py instead of make_fixes.py (texture size changed)</value>
+  </data>
+  <data name="cli.deploy.dry" xml:space="preserve">
+    <value>Only show the game and lock state and the steps</value>
+  </data>
+  <data name="cli.deploy.state" xml:space="preserve">
+    <value>Game: {0}; deploy lock: {1}</value>
+  </data>
+  <data name="cli.deploy.game.running" xml:space="preserve">
+    <value>running</value>
+  </data>
+  <data name="cli.deploy.game.closed" xml:space="preserve">
+    <value>closed</value>
+  </data>
+  <data name="cli.deploy.lock.free" xml:space="preserve">
+    <value>free</value>
+  </data>
+  <data name="cli.deploy.lock.held" xml:space="preserve">
+    <value>held by {0} since {1} ({2}, pid {3})</value>
+  </data>
+  <data name="cli.deploy.lock.dead" xml:space="preserve">
+    <value>stale – holder {0} since {1} ({2}, pid {3}) is not running</value>
+  </data>
+  <data name="cli.deploy.steps" xml:space="preserve">
+    <value>Steps: {0}</value>
+  </data>
+  <data name="cli.deploy.step" xml:space="preserve">
+    <value>{0} ({1} s, exit {2}): {3}</value>
+  </data>
+  <data name="cli.deploy.done" xml:space="preserve">
+    <value>Deployed: {0}</value>
+  </data>
+  <data name="cli.deploy.archived" xml:space="preserve">
+    <value>console.log archived: {0}</value>
+  </data>
+  <data name="error.deploy.gamerunning" xml:space="preserve">
+    <value>The game is running – close it and deploy again</value>
+  </data>
+  <data name="error.deploy.locked" xml:space="preserve">
+    <value>Another deploy is running: {0}</value>
+  </data>
+  <data name="error.deploy.stepfailed" xml:space="preserve">
+    <value>Deploy stopped: {0}</value>
+  </data>
+  <data name="error.deploy.incompleteasset" xml:space="preserve">
+    <value>Deploy stopped – incomplete asset (checkerboard in game): {0}</value>
+  </data>
+  <data name="error.deploy.mismatch" xml:space="preserve">
+    <value>Deploy check failed (game does not see custom_src): {0}</value>
+  </data>
+  <data name="error.deploy.deployed" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="cli.deploy.unlock.description" xml:space="preserve">
+    <value>Remove a stale deploy lock (holder not running); the lock goes to removed\</value>
+  </data>
+  <data name="cli.deploy.unlock.yes" xml:space="preserve">
+    <value>Confirm the removal</value>
+  </data>
+  <data name="cli.deploy.unlock.alive" xml:space="preserve">
+    <value>The holder is running – the lock cannot be removed</value>
+  </data>
+  <data name="cli.deploy.unlock.confirm" xml:space="preserve">
+    <value>Confirm with --yes</value>
+  </data>
+  <data name="cli.deploy.unlock.done" xml:space="preserve">
+    <value>Lock removed (kept in {0})</value>
+  </data>
+  <data name="cli.check.description" xml:space="preserve">
+    <value>Run tools\check_all.py pred|po (snapshot before / check after a change)</value>
+  </data>
+  <data name="cli.check.phase" xml:space="preserve">
+    <value>pred = before a change, po = after</value>
+  </data>
 </root>

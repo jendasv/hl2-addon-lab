@@ -1,3 +1,4 @@
+using AddonLab.Core.Deploy;
 using AddonLab.Core.Events;
 using AddonLab.Core.Preservation;
 using AddonLab.Host.Settings;
@@ -38,6 +39,16 @@ public static class HostServices
         services.AddSingleton(_ => new HttpClient { Timeout = TimeSpan.FromMinutes(30) });
         services.AddSingleton(sp => new AiContext(sp.GetRequiredService<SettingsStore>().Load(), sp.GetRequiredService<Preserve>(),
             sp.GetRequiredService<HttpClient>()));
+        services.AddSingleton<IGameProcess, GameProcess>();
+        services.AddSingleton(sp =>
+        {
+            var paths = sp.GetRequiredService<SettingsStore>().Load().Paths;
+            var time = sp.GetRequiredService<TimeProvider>();
+            var lk = new DeployLock(Path.Combine(paths.AddonlabRoot, "out", "deploy.lock"), sp.GetRequiredService<Preserve>(), time);
+            var pipe = new PythonPipeline(new PipelineOptions(paths.Python, paths.AddonlabRoot,
+                Path.Combine(paths.Game, "console.log"), TimeSpan.FromMinutes(15)));
+            return new DeployService(lk, pipe, sp.GetRequiredService<IGameProcess>(), sp.GetRequiredService<IEventBus>(), time);
+        });
         return services;
     }
 

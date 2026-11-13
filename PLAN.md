@@ -91,6 +91,7 @@ Změna ADR = nový záznam s datem (starý se neruší, jen označí „nahrazen
 | ADR-16 (12. 11.) | **Model upscaleru 4x-UltraSharpV2** (DAT2, Kim2091, CC BY-NC-SA 4.0 – jen nekomerčně), ONNX fp32 opset 17; SHA-256 z OpenModelDB | volba uživatele; V2 vypadá jinak než dnešní Upscayl (V1) → SSIM proti Upscaylu jen informativní, rozhoduje test ve hře |
 | ADR-17 (12. 11.) | **Univerzální vrstva AI CLI + konzole agenta v aplikaci**: rozhraní `IAgentProvider` (headless volání se strukturovaným výstupem + interaktivní relace), profil v nastavení `ai.agent` (`provider`, `executable`, `model`, `extraArgs`); **výchozí a zatím jediný poskytovatel Claude Code CLI**, další CLI (Codex, Gemini…) = nová třída. Konzole běží v pracovním prostoru `C:\addonlab\out\app_agent\` s generovanými `CLAUDE.md`/`AGENTS.md` (pravidla + příkazy `al`); v terminálu `al agent`, v GUI **spodní panel konzole jako v PhpStormu** – výchozí skrytý, otevře se kliknutím na lištu, výška nastavitelná tažením a pamatuje se (ConPTY + xterm.js, F7) | uživatel: „součástí aplikace i konzole, kde poběží činnost claude cli pro tuto aplikaci“; „mít to univerzálně a možnost nastavit i jinou ai consoli do budoucna, defaultně claude cli“ |
 | ADR-18 (12. 11.) | **AI co nejméně – featury programujeme**: agent jen tam, kde je potřeba úsudek nad obrázkem/textem (upřesnění promptu, posouzení výsledku); vše opakovatelné je funkce aplikace s příkazem `al`. Agent v konzoli má instrukci používat `al` a chybějící funkci navrhnout jako featuru, ne ji obcházet skripty. Lokální AI modely (stažitelné) možná do budoucna – zatím odloženo (13. 11.) | uživatel: „aby co nejvíce aplikace pokrývala naše potřeby a využívala Claude CLI co nejméně, tj. že si featury naprogramujeme“ |
+| ADR-19 (13. 11.) | **Dva upscalery na výběr**: `ultrasharp-v1` = UltraSharp V1 přes nainstalovaný Upscayl (`upscayl-bin`, stejné volání jako `own_surface.py` → pixelově stejný výsledek, rychlý; **výchozí**) a `ultrasharp-v2` = 4x-UltraSharpV2 přes ONNX (ostřejší detail, ~2,5 min na obrázek, víc zvýrazní „tkaný“ vzor z ChatGPT). Volba v nastavení `ai.upscalerModel` i u povrchu (`al surface build --upscaler`, v UI přepínač u vrstvy); cesta k Upscaylu `ai.upscayl` | uživatel po porovnání `parity\upscale_vzorek`: „onnx obrázky jsou někdy lepší než upscayl, ale někdy je to naopak, takže bych udělal možnost obou“ |
 
 ---
 
@@ -207,7 +208,7 @@ Model `TaskFile` nad `JsonNode`:
 3. Přidání bloku (nová vrstva nebo vzorek) je vždy jen připojení na konec.
 4. Round-trip test: parse → serialize musí vrátit bajtově stejný soubor (BOM, CRLF) na všech vzorech.
 
-### 7.4 Upřesnění promptu (Claude API)
+### 7.4 Upřesnění promptu (Claude Code CLI, ADR-15/17)
 - Vstup:
   - `screen.jpg`, `hl2_<stem>.png` a `hra_<stem>.png`;
   - kostra promptu ze šablony;
@@ -215,7 +216,7 @@ Model `TaskFile` nad `JsonNode`:
   - zásady z `lessons/surfaces.md` (systémový prompt jako resource).
 - Výstup: strukturovaně (JSON) `prompt`, `negativ` a `poznamka`. Zapíše se jako návrh, uživatel ho potvrdí.
   Po potvrzení se uloží do bloku a hlavička PROMPT dostane „(upřesněno Claudem …)“.
-- Model a rozpočet se nastavují (ot. 4). Bez klíče funkce chybí, ale aplikace běží dál.
+- Model se nastavuje (`ai.agent`); bez nainstalovaného CLI funkce chybí, ale aplikace běží dál.
 
 ---
 
@@ -224,8 +225,8 @@ Model `TaskFile` nad `JsonNode`:
 Kroky podle `docs/surface-renewal.md` §7. Volby receptu (`--crop`, `--normala`, `--relief`, `--meritko`, `--odraz`, `--alfa`,
 `--prolnutx/y`, `--opakovat`, `--oblast`, `--sirka/--vyska`, `--grid`, `--liny`, …) jako typovaný `SurfaceOptions`.
 Do CLI se dál serializují stejnými názvy, kvůli `own_surfaces.json`.
-- Upscale: obrázek < cíl → `Ai.Upscaler` (ONNX DirectML, ×2/×4). Bez GPU použije CPU, s varováním na dobu.
-  Parita s Upscaylem nebude bajtová, ověřuje se metrikou (SSIM ≥ 0,98 proti Upscaylu na korpusu) a ve hře.
+- Upscale: obrázek < cíl → `Ai` upscaler (Upscayl V1 nebo ONNX V2 DirectML; ONNX bez GPU na CPU, s varováním na dobu).
+  **ADR-19:** výchozí V1 přes nainstalovaný Upscayl (pixelově shodný s dneškem), V2 přes ONNX na výběr u povrchu.
 - Výstup do `custom_src\hd_aa_vlastni_povrchy\` přes `Preserve`. Náhled `novy_<stem>.png`, log `zpracovani_<stem>.log`.
 
 ---
@@ -356,7 +357,16 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
-- **12. 11. 2026 – F5 (AI) – kód hotový, DoD čeká na model a schválení**:
+- **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – rozpracováno**:
+  - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
+    `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =
+    `NASAZENI BEZI …`, kód 3, legacy úkoly nechá čekat); ověřeno testy C# ↔ Python (živý držitel, token, mrtvý zámek,
+    recyklované PID);
+  - **PythonPipeline + DeployService**: mask_audit → scale_fix_update|make_fixes → check_all po (nekompletní asset
+    nasazovaného materiálu = stop) → vpk_build nasad --ok („lisi se 0“) → archiv console.log; hra se kontroluje před
+    zámkem i před vpk_build; `al deploy [materiály] [--full-scale] [--dry]`, `al deploy unlock [--yes]`, `al check pred|po`;
+  - zbývá: F7Watcher (`al watch`), ImageDetector, InstallService (`al install`), ostré nasazení a test ve hře.
+- **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
     `C:\addonlab\out\app_models\`, stažení až po potvrzení (`al model download --yes`), zrcadla, kontrola SHA-256, import
     ručně staženého souboru (`al model import <soubor>`); poškozený soubor jde přes Preserve;
@@ -376,8 +386,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     `AgentPromptRefiner` (upřesnění je teď nezávislé na konkrétním CLI), nastavení `ai.agent`, pracovní prostor
     `C:\addonlab\out\app_agent\` (`CLAUDE.md` + `AGENTS.md` z šablony, přes Preserve jen při změně), `al agent [--prepare]`;
     ověřeno: prostor vytvořen, upřesnění přes novou vrstvu proběhlo (dirtfloor006a). GUI panel konzole → F7.
-  **Další krok:** stáhnout model v prohlížeči + `al model import` → změřit SSIM a vyzkoušet ve hře; schválit 3 návrhy;
-  pak **F6** (nasazení, hlídač F7, instalace tlačítkem).
+  - **13. 11. – model V2 naimportován ručně** (huggingface blokovaný); SSIM proti Upscaylu 0,72–0,83 (25 vzorků,
+    `C:\addonlab\app\parity\upscale_vzorek\` – páry `_upscayl`/`_onnx` + `ssim.txt`); V2 ~2,5 min/obrázek na RTX 3070 Ti;
+    uživatel: někdy lepší V2, někdy V1 → **ADR-19 oba upscalery** (V1 přes Upscayl výchozí, paritní test pixel po pixelu);
+    DoD „SSIM ≥ 0,98“ nahrazen paritou V1 + vizuálním porovnáním V2. Návrhy promptu uživatel přijal („vyzkoušíme za chodu“),
+    negativ zkrácen na ≤ 10 položek (ChatGPT nemá negativní pole). **F5 hotová.**
+  **Další krok: F6** (nasazení, zámek, hlídač F7, instalace tlačítkem).
 - **12. 11. 2026 – F4 (zpracování obrazu) – hotovo**:
   - **pbrtool převzat beze změny algoritmu**: `src\AddonLab.Imaging\Pbr\PbrToolLegacy.cs` generuje
     `legacy\korpus\port_pbrtool.py` z `C:\addonlab\tools\pbrtool\pbrtool.cs` (jen namespace, `Main` → `Execute`,

@@ -90,3 +90,17 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   spára na okraji kvůli `--crop=auto`).
 - **Python v Bash heredocu dál láme zpětná lomítka (12. 11.) [ověřeno – 5. výskyt]**: `"\n"` v řetězci uvnitř
   heredocu skončil jako skutečný konec řádku → SyntaxError. Skripty jen přes Write, znaky přes `chr()`.
+- **UltraSharpV2 (DAT2) je ~10× pomalejší než V1 (13. 11.) [ověřeno, RTX 3070 Ti Laptop]**: obrázek 1254² → 2× trvá
+  70–280 s přes DirectML (CPU: výřez 200² za 83 s); SSIM proti Upscaylu V1 0,72–0,83. Výsledek je ostřejší, ale víc
+  zvýrazní „tkaný“ vzor, který mají obrázky z ChatGPT už ve zdroji. → ADR-19: V1 přes Upscayl výchozí, V2 na výběr.
+- **V1 netřeba stahovat (13. 11.) [ověřeno]**: Upscayl má `ultrasharp-4x` (ncnn) a `upscayl-bin -s 2` dává pixelově
+  totéž co dnešní own_surface – ONNX runtime ncnn modely neumí, proto `UpscaylUpscaler` volá exe.
+- **ONNX Runtime píše varování na stderr (13. 11.) [ověřeno]**: „Some nodes were not assigned to the preferred execution
+  providers“ → PowerShell 5.1 s `$ErrorActionPreference='Stop'` to bere jako chybu a skript spadne. `LogSeverityLevel = ERROR`.
+- **Dlouhé úlohy na pozadí může Claude Code zabít při nedostatku paměti (13. 11.) [ověřeno]**: paritní test V2 (25×
+  ~2,5 min) zastaven v 16/25. Dlouhé dávky dělat po kouscích s průběžným zápisem výsledků (`ssim.txt`) a umět navázat.
+- **Spuštěný test/al drží DLL v bin\Debug (13. 11.) [ověřeno]**: build pak padá na MSB3027. Dlouhé běhy pouštět z kopie
+  binárek (scratchpad) nebo počkat, než doběhnou.
+- **Zámek nasazení C# ↔ Python (13. 11.) [ověřeno testem]**: `pid_start` = čas startu procesu z FILETIME oříznutý na ms
+  s místním posunem (Python `isoformat(timespec="milliseconds")`, C# `yyyy-MM-ddTHH:mm:ss.fffzzz`), porovnává se jako
+  okamžik. `shutil.move` na Windows **přepíše** existující cíl (rename selže → copy) → odkládané soubory vždy s unikátním jménem.
