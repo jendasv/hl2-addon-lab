@@ -134,6 +134,7 @@ public partial class MainWindow : Window
         {
             await _session.Watch.StopAsync();
             _session.Watch.Dispose();
+            _session.AutoRefine.Dispose(); // a running refinement is cancelled with the window
         }
 
         _ui?.Dispose();

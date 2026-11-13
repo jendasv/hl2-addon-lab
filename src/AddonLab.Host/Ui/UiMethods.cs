@@ -118,7 +118,7 @@ public sealed class WatchRunner(WatchContext context) : IDisposable
 }
 
 /// <summary>What the window keeps from <see cref="UiMethods.Register"/>: the watcher (stopped on close) and the status.</summary>
-public sealed record UiSession(WatchRunner Watch, Func<StatusInfo> Status);
+public sealed record UiSession(WatchRunner Watch, Func<StatusInfo> Status, AutoRefiner AutoRefine);
 
 /// <summary>Default RPC methods of the GUI (contract: <c>docs/spec/ui-contract.md</c>).</summary>
 public static class UiMethods
@@ -288,6 +288,14 @@ public static class UiMethods
         }).ConfigureAwait(false));
         SettingsMethods.Register(host, services);
         GameMethods.Register(host, services);
-        return new UiSession(runner, Status);
+        var auto = new AutoRefiner(services.GetRequiredService<Core.Events.IEventBus>(), () => store.Load().Ai.Agent.AutoRefine,
+            async (folder, stem, ct) =>
+            {
+                var ai = services.GetRequiredService<AiContext>();
+                var r = Refinement();
+                await r.RefineAsync(folder, stem, ai.Guidelines, $"{ai.Settings.Agent.Provider}/{ai.Settings.Agent.Model}", ct).ConfigureAwait(false);
+                return r.Apply(folder, stem);
+            });
+        return new UiSession(runner, Status, auto);
     }
 }

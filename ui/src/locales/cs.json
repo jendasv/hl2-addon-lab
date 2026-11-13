@@ -200,7 +200,9 @@
     "save": "Uložit",
     "revert": "Vrátit",
     "saved": "Uloženo. Projeví se po restartu aplikace.",
-    "modelOptionUpscayl": "{name} – {state}, nainstalovaný Upscayl, {license}"
+    "modelOptionUpscayl": "{name} – {state}, nainstalovaný Upscayl, {license}",
+    "autoRefine": "Upřesnit prompty po F7",
+    "autoRefineHint": "Claude napíše detailní prompt každé nové vrstvě hned po F7 (jeden dotaz na vrstvu, asi 1–2 min, na pozadí). Vypnuto = jen tlačítkem Upřesnit Claudem."
   },
   "console": {
     "title": "Konzole agenta",

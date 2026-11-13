@@ -19,7 +19,8 @@ public sealed record AgentView(
     [property: JsonPropertyName("provider")] string Provider,
     [property: JsonPropertyName("executable")] string Executable,
     [property: JsonPropertyName("model")] string Model,
-    [property: JsonPropertyName("extraArgs")] IReadOnlyList<string> ExtraArgs);
+    [property: JsonPropertyName("extraArgs")] IReadOnlyList<string> ExtraArgs,
+    [property: JsonPropertyName("autoRefine")] bool AutoRefine = false);
 
 public sealed record AiView(
     [property: JsonPropertyName("upscalerModel")] string UpscalerModel,
@@ -63,7 +64,7 @@ public static class SettingsMethods
         var p = s.Paths;
         var a = s.Ai;
         return new SettingsView(new PathsView(p.AddonlabRoot, p.CustomSrc, p.Game, p.Workshop, p.Tasks, p.Python),
-            new AiView(a.UpscalerModel, a.Upscayl, a.Gpu, new AgentView(a.Agent.Provider, a.Agent.Executable, a.Agent.Model, a.Agent.ExtraArgs)));
+            new AiView(a.UpscalerModel, a.Upscayl, a.Gpu, new AgentView(a.Agent.Provider, a.Agent.Executable, a.Agent.Model, a.Agent.ExtraArgs, a.Agent.AutoRefine)));
     }
 
     /// <summary>Keys of paths that do not exist (python and the agent executable are files, the rest folders).</summary>
@@ -110,6 +111,7 @@ public static class SettingsMethods
         (a.UpscalerModel, a.Upscayl, a.Gpu) = (v.Ai.UpscalerModel, v.Ai.Upscayl.Trim(), v.Ai.Gpu);
         (a.Agent.Provider, a.Agent.Executable, a.Agent.Model) = (v.Ai.Agent.Provider.Trim(), v.Ai.Agent.Executable.Trim(), v.Ai.Agent.Model.Trim());
         a.Agent.ExtraArgs = v.Ai.Agent.ExtraArgs.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        a.Agent.AutoRefine = v.Ai.Agent.AutoRefine;
         foreach (var (name, value) in secrets ?? new Dictionary<string, string?>())
         {
             if (!SecretNames.Contains(name))

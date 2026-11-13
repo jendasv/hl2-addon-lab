@@ -77,3 +77,10 @@ no API key, no extra cost). Manual trigger only (button / `al prompt refine <mat
 - Choice: setting `ai.upscalerModel`; per call `al upscale --model <id>`, per surface `al surface build --upscaler <id>`.
   `al model download|import` only for `onnx` entries; `al model list` marks the current one with `*`.
 - ONNX Runtime log level = error (its warnings on stderr broke PowerShell callers).
+
+- **Refine instructions (13 Nov)**: the agent writes a detailed, self-contained prompt (material, layout and scale in % of
+  the image and cm, colours, wear, surface structure; 4–6 paragraphs, 2K quality) that works without the attached image.
+- **Automatic refinement** (setting `ai.agent.autoRefine`, default off): `Host/Ui/AutoRefiner` subscribes to
+  `TaskCreated` (GUI window only), refines each new layer one by one and applies the proposal (hash check – edits made
+  meanwhile are kept; a conflict leaves the proposal in the detail). Events `PromptRefineStarted`, `PromptRefined`
+  (outcome), `PromptRefineFailed`. The setting is read per task, no restart needed.

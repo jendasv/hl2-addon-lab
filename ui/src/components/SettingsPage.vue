@@ -12,7 +12,7 @@ interface SettingsView {
     upscalerModel: string
     upscayl: string
     gpu: boolean
-    agent: { provider: string; executable: string; model: string; extraArgs: string[] }
+    agent: { provider: string; executable: string; model: string; extraArgs: string[]; autoRefine: boolean }
   }
 }
 
@@ -200,6 +200,20 @@ onMounted(load)
           </n-form-item>
           <n-form-item :label="t('settings.agentArgs')">
             <n-dynamic-tags v-model:value="form.ai.agent.extraArgs" />
+          </n-form-item>
+          <n-form-item :label="t('settings.autoRefine')">
+            <n-space
+              vertical
+              :size="2"
+            >
+              <n-switch
+                v-model:value="form.ai.agent.autoRefine"
+                data-test="auto-refine"
+              />
+              <n-text depth="3">
+                {{ t('settings.autoRefineHint') }}
+              </n-text>
+            </n-space>
           </n-form-item>
         </n-form>
       </n-card>

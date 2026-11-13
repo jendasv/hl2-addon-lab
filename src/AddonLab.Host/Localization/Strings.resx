@@ -493,4 +493,28 @@
   <data name="event.ProcessingFailed" xml:space="preserve">
     <value>Processing of {0} failed – see {1}: {2}</value>
   </data>
+  <data name="event.PromptRefineStarted" xml:space="preserve">
+    <value>Claude is refining the prompt of {0} (automatically after F7)…</value>
+  </data>
+  <data name="event.PromptRefined" xml:space="preserve">
+    <value>Prompt of {0} refined by Claude: {1}</value>
+  </data>
+  <data name="event.PromptRefined.Applied" xml:space="preserve">
+    <value>written into prompt.txt</value>
+  </data>
+  <data name="event.PromptRefined.AlreadyApplied" xml:space="preserve">
+    <value>already in prompt.txt</value>
+  </data>
+  <data name="event.PromptRefined.Conflict" xml:space="preserve">
+    <value>prompt.txt changed meanwhile – the proposal waits in the detail (Use proposal)</value>
+  </data>
+  <data name="event.PromptRefined.NoProposal" xml:space="preserve">
+    <value>no proposal</value>
+  </data>
+  <data name="event.PromptRefined.NoLayer" xml:space="preserve">
+    <value>the layer is not in prompt.txt</value>
+  </data>
+  <data name="event.PromptRefineFailed" xml:space="preserve">
+    <value>Automatic refinement of {0} failed (the template prompt stays, use the button): {1}</value>
+  </data>
 </root>

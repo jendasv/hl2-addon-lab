@@ -493,4 +493,28 @@
   <data name="event.ProcessingFailed" xml:space="preserve">
     <value>Zpracování {0} selhalo – viz {1}: {2}</value>
   </data>
+  <data name="event.PromptRefineStarted" xml:space="preserve">
+    <value>Claude upřesňuje prompt {0} (automaticky po F7)…</value>
+  </data>
+  <data name="event.PromptRefined" xml:space="preserve">
+    <value>Prompt {0} upřesněn Claudem: {1}</value>
+  </data>
+  <data name="event.PromptRefined.Applied" xml:space="preserve">
+    <value>zapsáno do prompt.txt</value>
+  </data>
+  <data name="event.PromptRefined.AlreadyApplied" xml:space="preserve">
+    <value>už je v prompt.txt</value>
+  </data>
+  <data name="event.PromptRefined.Conflict" xml:space="preserve">
+    <value>prompt.txt se mezitím změnil – návrh čeká v detailu (Použít návrh)</value>
+  </data>
+  <data name="event.PromptRefined.NoProposal" xml:space="preserve">
+    <value>bez návrhu</value>
+  </data>
+  <data name="event.PromptRefined.NoLayer" xml:space="preserve">
+    <value>vrstva v prompt.txt není</value>
+  </data>
+  <data name="event.PromptRefineFailed" xml:space="preserve">
+    <value>Automatické upřesnění {0} selhalo (zůstává prompt ze šablony, použij tlačítko): {1}</value>
+  </data>
 </root>

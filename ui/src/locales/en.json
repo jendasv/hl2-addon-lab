@@ -200,7 +200,9 @@
     "save": "Save",
     "revert": "Revert",
     "saved": "Saved. Restart the app to apply.",
-    "modelOptionUpscayl": "{name} – {state}, installed Upscayl, {license}"
+    "modelOptionUpscayl": "{name} – {state}, installed Upscayl, {license}",
+    "autoRefine": "Refine prompts after F7",
+    "autoRefineHint": "Claude writes a detailed prompt for every new layer right after F7 (one request per layer, about 1–2 min, in the background). Off = only the Refine with Claude button."
   },
   "console": {
     "title": "Agent console",

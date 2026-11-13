@@ -12,12 +12,28 @@ Současný prompt:
 Současný negativní prompt: {negative}
 
 Úkol:
-- Napiš lepší prompt v češtině. Zachovej rozvržení a měřítko originálu z hl2_*.png (počet, směr a velikost prvků, spáry, okraje) a vzhled podle screenshotu ze hry; dodrž poměr stran a bezešvost z rozboru.
-- Pohled kolmo shora bez perspektivy, rovnoměrné rozptýlené světlo, bez vržených stínů, odlesků a lesku, žádný text ani vodoznak.
+- Napiš podrobný prompt v češtině, který SÁM O SOBĚ, i bez přiloženého obrázku, popíše původní povrch tak konkrétně,
+  aby generátor vytvořil věrnou, ale bohatší a kvalitnější verzi. Obrázek originálu uživatel přiloží jen někdy – prompt
+  na něm nesmí záviset. Popiš:
+  1. materiál a druh povrchu konkrétně (např. „rezavý vlnitý plech s řadami nýtů“, ne „kov“), jeho stáří a co se s ním
+     za ty roky dělo;
+  2. rozvržení a měřítko podle hl2_*.png: tvar, počet, velikost (v % šířky obrázku a odhadem ve skutečných cm), směr
+     a rozmístění prvků (prkna, cihly, panely, dlaždice, spáry, praskliny, nýty, lišty, okraje) a co je nahoře, dole,
+     vlevo a vpravo;
+  3. barvy konkrétně podle screenshotu ze hry a hra_*.png – hlavní tón, odstíny, skvrny a jak jsou po ploše rozložené;
+  4. opotřebení a drobné detaily – rez, oprýskaný nátěr, špína, mech, stékance, oděrky, praskliny – kde jsou a jak velké;
+  5. strukturu povrchu (zrno, vlákna, hrubost) a matnost.
+- Kde originál není zřetelný, vyber věrohodnou konkrétní variantu – popis má být konkrétní, ne obecný. Generátor tak
+  může přijít se zajímavou variantou, ale charakter, barevnost a měřítko musí odpovídat originálu.
+- Dodrž poměr stran a bezešvost z rozboru (který okraj musí navazovat).
+- Pohled kolmo bez perspektivy, rovnoměrné rozptýlené světlo, bez vržených stínů, odlesků a lesku, žádný text ani vodoznak.
+- Kvalita: vysoká kvalita a vysoké rozlišení – aspoň 2K (2048 px na kratší straně), ostré detaily i při zvětšení na 100 %,
+  bez šumu a bez kompresních artefaktů.
 - Drž se zásad pro povrchy (pokud jsou uvedené) – recepty, pasti a ověřené formulace mají přednost.
-- Prompt rozděl do 2–4 odstavců oddělených prázdným řádkem. Co na obrázku být nemá, popiš hlavně kladně v promptu
-  (např. „matné dřevo“ místo „bez lesku“). Negativ napiš jako jeden řádek, nejvýš 10 nejdůležitějších položek oddělených
-  čárkou – jen věci, které generátor u tohoto povrchu opravdu dělá špatně (ChatGPT nemá pole pro negativní prompt;
-  negativ se mu přiloží jako věta „Na obrázku nesmí být: …“ a dlouhý seznam spíš škodí).
+- Prompt rozděl do 4–6 odstavců oddělených prázdným řádkem (materiál a celek; rozvržení a měřítko; barvy; opotřebení
+  a detaily; světlo, bezešvost a kvalita). Co na obrázku být nemá, popiš hlavně kladně v promptu (např. „matné dřevo“
+  místo „bez lesku“). Negativ napiš jako jeden řádek, nejvýš 10 nejdůležitějších položek oddělených čárkou – jen věci,
+  které generátor u tohoto povrchu opravdu dělá špatně (ChatGPT nemá pole pro negativní prompt; negativ se mu přiloží
+  jako věta „Na obrázku nesmí být: …“ a dlouhý seznam spíš škodí). Nízké rozlišení a kompresní artefakty do negativu patří.
 - Do poznámky krátce (1–3 věty) napiš, co jsi změnil a proč.
 - Nic nezapisuj do souborů a nespouštěj příkazy – jen čti podklady a odpověz ve strukturovaném výstupu.

@@ -99,6 +99,10 @@ public sealed class AgentSettings
     [JsonPropertyName("extraArgs")]
     public List<string> ExtraArgs { get; set; } = [];
 
+    /// <summary>Refine the prompt of every new layer automatically after F7 (default off – the button in the detail).</summary>
+    [JsonPropertyName("autoRefine")]
+    public bool AutoRefine { get; set; }
+
     [JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; set; }
 }
