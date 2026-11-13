@@ -88,6 +88,14 @@ public sealed class PromptTemplate
         {
             l.Add("Textura musí být bezešvá – navazovat na všech okrajích (opakuje se).");
         }
+        else if (a.SeamlessAxis == "x")
+        {
+            l.Add("Levý a pravý okraj musí plynule navazovat (textura se opakuje vodorovně), horní a dolní okraj ne.");
+        }
+        else if (a.SeamlessAxis == "y")
+        {
+            l.Add("Horní a dolní okraj musí plynule navazovat (textura se opakuje svisle), levý a pravý okraj ne.");
+        }
 
         l.Add($"Postapokalyptický svět, 20 let bez údržby: {zvetr}.");
         l.Add("Rovnoměrné rozptýlené světlo jako pod zataženou oblohou, bez vrženého stínu, bez odlesků, bez laku a lesku. "

@@ -139,6 +139,12 @@ public sealed partial class MaterialAnalyzer(GameFileSystem game, GameFileSystem
             var ex = Edge(0, ow - 1, oh, Lum) / Math.Max(1.0, Edge(0, 1, oh, Lum));
             var ey = Edge(0, oh - 1, ow, (i, y) => Lum(y, i)) / Math.Max(1.0, Edge(0, 1, ow, (i, y) => Lum(y, i)));
             r["bezesva"] = ex < 2.5 && ey < 2.5;
+            if (ex < 2.5 != ey < 2.5 && ow == oh && !mat.StartsWith("props/", StringComparison.Ordinal))
+            {
+                // seamless in one direction only (13 Nov, cliffface001a: left/right tiles, grass on top, scree below);
+                // squares only – 4:1 bands and signs have their own recipe, blending would break the layout
+                r["bezesva_smer"] = ex < 2.5 ? "x" : "y";
+            }
         }
         else
         {

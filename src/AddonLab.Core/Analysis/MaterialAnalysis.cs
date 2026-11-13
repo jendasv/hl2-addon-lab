@@ -42,6 +42,9 @@ public sealed class MaterialAnalysis(JsonObject json)
 
     public bool Seamless => Json["bezesva"] is JsonValue v && v.GetValue<bool>();
 
+    /// <summary>"x" (left/right tiles) or "y" (top/bottom) when seamless in one direction only; otherwise null.</summary>
+    public string? SeamlessAxis => Str("bezesva_smer");
+
     public string? Structure => Str("struktura");
 
     public bool Alpha => Json["alfa"] is JsonValue v && v.GetValue<bool>();

@@ -68,3 +68,13 @@ if material.startswith(("overlays/", "decals/")) and alfa: --alfa=hl2; if zrnity
 
 ## 5. Verified by the corpus
 All 65 materials × 4 values of `normal_z` (recipe, kat, floor, planks, prompt text, negative prompt, ratio) → `analyza.json`.
+
+## Seamless in one direction (13 Nov)
+- `bezesva` stays "both directions". New key `bezesva_smer` (`"x"` = left/right tiles, `"y"` = top/bottom), inserted right
+  after `bezesva`, only when exactly one of `ex < 2.5`, `ey < 2.5` holds **and** the texture is square **and** the material
+  is not `props/` (4:1 bands and signs have their own recipe; blending would break the layout).
+- Recipe: `--prolnut<axis>=96` appended when `bezesva_smer` is set, not planks, and no `--prolnut*` is present yet.
+- Prompt: one sentence about the tiling edges instead of the "seamless on all edges" line; task info line
+  `bezešvá jen vodorovně (L/P)` / `bezešvá jen svisle (H/D)`.
+- Corpus parts `log`, `bsp`, `analyza`, `ukoly` regenerated 13 Nov (new measure logs; previous corpus in
+  `C:\addonlab\removed\app_korpus_20261113_093914\`). 12 of 68 analysed materials got `bezesva_smer`.

@@ -357,6 +357,10 @@ def analyze(mat):
         ex = edge(0, ow - 1, oh, lambda i, x: lum(i, x)) / max(1.0, edge(0, 1, oh, lambda i, x: lum(i, x)))
         ey = edge(0, oh - 1, ow, lambda i, y: lum(y, i)) / max(1.0, edge(0, 1, ow, lambda i, y: lum(y, i)))
         r["bezesva"] = bool(ex < 2.5 and ey < 2.5)
+        if (ex < 2.5) != (ey < 2.5) and ow == oh and not mat.startswith("props/"):
+            # (13. 11.) bezesva jen jednim smerem (utes cliffface001a: L/P navazuje, nahore trava, dole sut);
+            # jen ctverec – pasy 4:1 a cedule maji vlastni postup (lessons/surfaces.md), prolnuti by rozbilo rozvrzeni
+            r["bezesva_smer"] = "x" if ex < 2.5 else "y"
     else:
         r["bezesva"] = False
     # smer struktury: energie gradientu x vs y ve vyuzite oblasti
@@ -411,6 +415,10 @@ def recipe(a, normal_z):
             # (6. 11., cesta gravelpath01a) prekryv natahuje celou texturu pres ~300-430 j -> kaminky 2x vetsi;
             # bezesva dlazdice 2x2 uvnitr textury (meritko VMT u obtisku nejde)
             o += ["--prolnutx=96", "--prolnuty=96", "--opakovat=2"]
+    smer = a.get("bezesva_smer")
+    if smer and not planks and not any(x.startswith("--prolnut") for x in o):
+        # (13. 11.) generator bezesvy obraz neudela -> navazujici smer prolnout pri zpracovani
+        o.append("--prolnut%s=96" % smer)
     return o, kat, floor, planks
 
 
@@ -469,6 +477,10 @@ def prompt_text(a, kat, floor, planks, hits):
                  "povrch vyplní CELÝ obrázek od okraje k okraji, bez pozadí, bez okolí, bez vybledlých okrajů a bez děr.")
     elif a.get("bezesva"):
         L.append("Textura musí být bezešvá – navazovat na všech okrajích (opakuje se).")
+    elif a.get("bezesva_smer") == "x":
+        L.append("Levý a pravý okraj musí plynule navazovat (textura se opakuje vodorovně), horní a dolní okraj ne.")
+    elif a.get("bezesva_smer") == "y":
+        L.append("Horní a dolní okraj musí plynule navazovat (textura se opakuje svisle), levý a pravý okraj ne.")
     L.append("Postapokalyptický svět, 20 let bez údržby: %s." % zvetr)
     L.append("Rovnoměrné rozptýlené světlo jako pod zataženou oblohou, bez vrženého stínu, bez odlesků, bez laku a lesku. "
              "Ostré detaily, vysoké rozlišení.")
@@ -586,7 +598,8 @@ def make_task(ev):
                 "Ulož jako: %s (poměr %s, aspoň 1024 px)" % (os.path.join(SURF, stem + "_01.png"), pom), "",
                 "HL2 textura %dx%d, využito %d,%d–%d,%d, %s, struktura %s%s; ve hře teď %s %s" % (
                     a["hl2_rozmer"][0], a["hl2_rozmer"][1], x0, y0, x1, y1,
-                    "bezešvá" if a["bezesva"] else "není bezešvá", a["struktura"],
+                    "bezešvá" if a["bezesva"] else {"x": "bezešvá jen vodorovně (L/P)", "y": "bezešvá jen svisle (H/D)"}.get(
+                        a.get("bezesva_smer"), "není bezešvá"), a["struktura"],
                     ", normála" if a.get("bump") else "", a.get("hra"), a.get("hra_rozmer")),
                 "Zpracování (spustí se samo, když hlídač běží): %s" % cmd, ""]
         sections.append(sec)

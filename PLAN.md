@@ -385,6 +385,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     blokem → make_fixes vložil měřítko před název shaderu → útesy bez textury. Opraveno ve sdílených
     `tools\make_fixes.py`, `scale_audit.py`, `scale_fix_update.py` (komentáře `//` se přeskakují), znovu nasazeno 2×,
     „lisi se 0“. Návrh: kontrola platnosti VMT (první token = shader) v pipeline – teď ji nic nehlídá;
+  - **13. 11. dále**: druhý povrch `nature/dirtfloor006a` (tráva, přechod blendgrassgravel001a/b) nasazen přes `al install`;
+    oprava F7 parseru, kontrola platnosti VMT v nasazení (lint_vmt „nezacina nazvem shaderu“ → stav `InvalidVmt`),
+    bezešvost po směrech (`bezesva_smer`, recept `--prolnutx/y`, prompt) v legacy i aplikaci, korpus přegenerován, 242 testů;
+    staré cesty `C:\addonlab\povrchy\` v prompt.txt přepsány (2 úkoly);
   - zbývá (DoD): celý tok F7 → úkol → obrázek → `al install` → nasazeno („lisi se 0“) a test ve hře.
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště

@@ -128,6 +128,12 @@ public static partial class Recipe
             }
         }
 
+        // the generator cannot make a seamless image -> blend the tiling direction while processing (13 Nov)
+        if (a.SeamlessAxis is { } axis && !planks && !o.Any(x => x.StartsWith("--prolnut", StringComparison.Ordinal)))
+        {
+            o.Add($"--prolnut{axis}=96");
+        }
+
         return new SurfaceRecipe(o, kat, floor, planks);
     }
 }
