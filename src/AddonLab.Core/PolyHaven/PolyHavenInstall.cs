@@ -26,6 +26,9 @@ public sealed record PolyHavenPaths(string AddonlabRoot, string CustomSrc)
     public string ScaleFix => Path.Combine(AddonlabRoot, "out", "scale_fix.json");
 
     public string NearArea => Path.Combine(AddonlabRoot, "out", "near_area.json");
+
+    /// <summary><c>surfaces\profiles.txt</c> – per-profile defaults of <c>surf.py</c> (tint = reflection strength).</summary>
+    public string Profiles => Path.Combine(AddonlabRoot, "surfaces", "profiles.txt");
 }
 
 /// <summary>How big one repetition of the game texture is in the world (from <c>out\near_area.json</c>).</summary>
@@ -43,13 +46,25 @@ public sealed record PolyHavenDeployed(string Material, string Asset) : AppEvent
 /// <summary>The state before the last Poly Haven apply was restored for a layer.</summary>
 public sealed record PolyHavenReverted(string Material, string Restored) : AppEvent;
 
+/// <summary>The gloss (<c>$envmaptint</c>) of a deployed Poly Haven material was changed.</summary>
+public sealed record PolyHavenGlossChanged(string Material, double Tint) : AppEvent;
+
+/// <summary>
+/// Gloss of a layer: <see cref="Current"/> = tint of the deployed recipe (null = not deployed), <see cref="Default"/> =
+/// what a new apply uses (0 when the HL2 original has no reflections, else the profile), <see cref="OriginalGloss"/> =
+/// whether the HL2 VMT has <c>$envmap</c> (null = unknown).
+/// </summary>
+public sealed record GlossInfo(double? Current, double Default, double ProfileTint, bool? OriginalGloss);
+
 /// <summary>
 /// Deploys a Poly Haven material for a layer (ADR-20): deploy lock → check_all pred → recipe line in
 /// <c>surfaces\recipes.txt</c> (+ the asset in <c>surf.py</c>'s catalog) → competing VMTs ahead of <c>pbr_surfaces</c>
 /// moved to <c>removed\</c> and the material's old scale fix dropped from <c>scale_fix.json</c> (its 0_fixes copy would
 /// win) → <c>surf.py build &lt;mat&gt; --no-checks</c> → the standard pipeline → check that <c>pbr_surfaces</c> wins.
+/// <c>originalGloss</c> says whether the HL2 original of a material has reflections (null = unknown) – matte default without.
 /// </summary>
-public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy, Preserve preserve, IEventBus events, TimeProvider time)
+public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy, Preserve preserve, IEventBus events, TimeProvider time,
+    Func<string, bool?>? originalGloss = null)
 {
     private readonly PreservingWriter _writer = new(preserve);
 
@@ -93,7 +108,7 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         return Addons().FirstOrDefault(a => File.Exists(Path.Combine(paths.CustomSrc, a, rel)));
     }
 
-    public async Task<InstallOutcome> ApplyAsync(string taskPath, PhAsset asset, PolyHavenCatalog catalog, bool rotate, string env,
+    public async Task<InstallOutcome> ApplyAsync(string taskPath, PhAsset asset, PolyHavenCatalog catalog, bool rotate, string env, double? tint,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(asset);
@@ -125,7 +140,9 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
             ["asset"] = (string?)u.Root["polyhaven"]?["asset"],
         };
         EnsureSurfCatalog(asset, catalog);
-        WriteRecipe(mat, RecipeLine(mat, asset.Id, PolyHavenMatch.Classify(mat).Profile, env, rotate, time.GetLocalNow()));
+        var profile = PolyHavenMatch.Classify(mat).Profile;
+        var gloss = Math.Round(tint ?? Gloss(mat, profile).Default, 2, MidpointRounding.ToEven);
+        WriteRecipe(mat, RecipeLine(mat, asset.Id, profile, env, rotate, gloss, time.GetLocalNow()));
         previous["scale_fix"] = DropScaleFix(mat);
         var moved = new JsonArray();
         foreach (var c in Conflicts(mat))
@@ -167,6 +184,7 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
             ["asset"] = asset.Id,
             ["otoceni"] = rotate ? 90 : 0,
             ["prostredi"] = env,
+            ["lesk"] = gloss,
             ["datum"] = time.GetLocalNow().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
         };
         t.StateText = d.Ok ? $"NASAZENO {stamp} (Poly Haven {asset.Id}; {d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
@@ -281,6 +299,145 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
     }
 
+    /// <summary>Gloss of the layer for the dialog (see <see cref="GlossInfo"/>).</summary>
+    public GlossInfo Gloss(string material, string profile)
+    {
+        var profileTint = ProfileTint(File.Exists(paths.Profiles) ? File.ReadAllText(paths.Profiles, Encoding.UTF8) : string.Empty, profile);
+        var original = originalGloss?.Invoke(material);
+        double? current = null;
+        if (FindRecipe(ReadRecipes(), material) is { } line && Winner(material) is PolyHavenPaths.OutDir)
+        {
+            current = RecipeTint(line) ?? ProfileTint(File.Exists(paths.Profiles) ? File.ReadAllText(paths.Profiles, Encoding.UTF8) : string.Empty,
+                RecipeProfile(line) ?? profile);
+        }
+
+        return new GlossInfo(current, original == false ? 0 : profileTint, profileTint, original);
+    }
+
+    /// <summary>
+    /// Changes only the gloss of the deployed Poly Haven material: <c>tint=</c> in its recipe line → <c>surf.py build</c>
+    /// (downloads and textures are cached, the VMT is rewritten) → pipeline → winner check.
+    /// </summary>
+    public async Task<InstallOutcome> SetGlossAsync(string taskPath, double tint, CancellationToken cancellationToken)
+    {
+        var u = TaskFile.Load(taskPath);
+        var mat = u.Material ?? throw new InvalidDataException($"Task without material: {taskPath}");
+        if (FindRecipe(ReadRecipes(), mat) is not { } line)
+        {
+            return new InstallOutcome(InstallStatus.ProcessingFailed, "material nema recept Poly Haven");
+        }
+
+        using var handle = deploy.TryLock(InstallService.Holder, mat, out var by);
+        if (handle is null)
+        {
+            return new InstallOutcome(InstallStatus.Locked, by!.Message);
+        }
+
+        if (deploy.Game.IsRunning())
+        {
+            events.Publish(new WaitingForGameExit([mat]));
+            return new InstallOutcome(InstallStatus.WaitingForGame, mat);
+        }
+
+        var gloss = Math.Round(Math.Clamp(tint, 0, 1), 2, MidpointRounding.ToEven);
+        await deploy.Pipeline.RunAsync("check_all.py", ["pred"], handle.Token, cancellationToken).ConfigureAwait(false);
+        WriteRecipe(mat, WithTint(line, gloss));
+        if (await BuildAsync(handle, mat, cancellationToken).ConfigureAwait(false) is { } error)
+        {
+            Mark(taskPath, $"CHYBA lesk Poly Haven ({error})");
+            return new InstallOutcome(InstallStatus.ProcessingFailed, "surf.py: " + error);
+        }
+
+        var d = await deploy.RunLockedAsync(handle, [mat], fullScale: false, cancellationToken).ConfigureAwait(false);
+        if (d.Status == DeployStatus.GameRunning)
+        {
+            return new InstallOutcome(InstallStatus.WaitingForGame, d.Summary, null, d);
+        }
+
+        var t = TaskFile.Load(taskPath);
+        if (t.Root["polyhaven"] is JsonObject ph)
+        {
+            ph["lesk"] = gloss;
+        }
+
+        var stamp = time.GetLocalNow().ToString("dd. MM. HH:mm", CultureInfo.InvariantCulture);
+        t.StateText = d.Ok
+            ? $"NASAZENO {stamp} (Poly Haven {RecipeAsset(line)}, lesk {gloss.ToString("0.00", CultureInfo.InvariantCulture)}; {d.Summary})"
+            : $"CHYBA nasazeni ({d.Summary})";
+        t.Save(taskPath, _writer);
+        if (d.Ok)
+        {
+            events.Publish(new PolyHavenGlossChanged(mat, gloss));
+        }
+
+        return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
+    }
+
+    /// <summary><c>tint</c> of a <c>profiles.txt</c> profile (section values over <c>[default]</c>; 0.7 like surf.py without any).</summary>
+    public static double ProfileTint(string text, string profile)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        double? def = null, own = null;
+        string? section = null;
+        foreach (var raw in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
+        {
+            var l = raw.Split('#', 2)[0].Trim();
+            if (l.StartsWith('[') && l.EndsWith(']'))
+            {
+                section = l[1..^1].Trim();
+                continue;
+            }
+
+            var kv = l.Split('=', 2);
+            if (kv.Length == 2 && kv[0].Trim() == "tint" && double.TryParse(kv[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+            {
+                if (section == "default")
+                {
+                    def = v;
+                }
+                else if (section == profile)
+                {
+                    own = v;
+                }
+            }
+        }
+
+        return own ?? def ?? 0.7;
+    }
+
+    /// <summary>The <c>tint=</c> override of a recipe line or null.</summary>
+    public static double? RecipeTint(string line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        foreach (var p in line.Split('#', 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Skip(4))
+        {
+            if (p.StartsWith("tint=", StringComparison.Ordinal)
+                && double.TryParse(p[5..], NumberStyles.Float, CultureInfo.InvariantCulture, out var v))
+            {
+                return v;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The recipe line with its <c>tint=</c> set (replaced or added before the comment).</summary>
+    public static string WithTint(string line, double tint)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        var parts = line.Split('#', 2);
+        var code = parts[0].TrimEnd();
+        var value = "tint=" + tint.ToString("0.00", CultureInfo.InvariantCulture);
+        var tokens = code.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        code = tokens.Skip(4).Any(t => t.StartsWith("tint=", StringComparison.Ordinal))
+            ? System.Text.RegularExpressions.Regex.Replace(code, @"(?<=\s)tint=\S*", value)
+            : code + "  " + value;
+        return parts.Length > 1 ? code + "  #" + parts[1] : code;
+    }
+
+    private static string? RecipeProfile(string line) =>
+        line.Split('#', 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) is { Length: > 2 } p ? p[2] : null;
+
     /// <summary>The recipe line of <paramref name="material"/> or null.</summary>
     public static string? FindRecipe(string text, string material)
     {
@@ -328,9 +485,9 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         return string.Join(nl, lines).TrimEnd('\r', '\n') + nl;
     }
 
-    public static string RecipeLine(string material, string asset, string profile, string env, bool rotate, DateTimeOffset now) =>
-        string.Format(CultureInfo.InvariantCulture, "{0,-30} {1,-26} {2,-15} {3,-7}{4}  # AddonLab {5:dd. MM.}",
-            material, asset, profile, env, rotate ? "  rot=90" : string.Empty, now);
+    public static string RecipeLine(string material, string asset, string profile, string env, bool rotate, double tint, DateTimeOffset now) =>
+        string.Format(CultureInfo.InvariantCulture, "{0,-30} {1,-26} {2,-15} {3,-7}{4}  tint={5:0.00}  # AddonLab {6:dd. MM.}",
+            material, asset, profile, env, rotate ? "  rot=90" : string.Empty, tint, now);
 
     /// <summary>Removes the material from a <c>scale_fix.json</c> text (<c>json.dump(indent=1)</c>, CRLF); null = not there.</summary>
     public static string? WithoutScaleFix(string json, string material)

@@ -59,6 +59,15 @@ public sealed class GameContext
         new(TaskPaths, Game, Base, Maps, Reserve, PromptTemplate.Default, new PreservingWriter(preserve), time, events);
 
     /// <summary>Own surface in the app layout (work folder in <c>out\app_cache\own</c>, output to custom_src).</summary>
+    /// <summary>Whether the HL2 original VMT (base game, no addons) has reflections (<c>$envmap</c>); null = no such VMT.</summary>
+    public bool? HasOriginalReflections(string material)
+    {
+        var vmt = "materials/" + material + ".vmt";
+        return Base.Winner(vmt) is { } w
+            ? GamePath.DecodeText(w.Read(vmt)).Contains("$envmap", StringComparison.OrdinalIgnoreCase)
+            : null;
+    }
+
     public OwnSurface CreateOwnSurface(Preserve preserve, TimeProvider time, IUpscaler? upscaler) =>
         new(OwnSurfacePaths.App(Paths.AddonlabRoot, Paths.CustomSrc), Base, upscaler, preserve, time);
 }

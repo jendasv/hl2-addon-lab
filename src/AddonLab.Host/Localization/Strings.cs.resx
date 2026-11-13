@@ -553,4 +553,16 @@
   <data name="cli.polyhaven.revert.description" xml:space="preserve">
     <value>Vrátit poslední použití Poly Haven u vrstvy (předchozí materiál zpět, nasadit)</value>
   </data>
+  <data name="event.PolyHavenGlossChanged" xml:space="preserve">
+    <value>{0}: lesk nastaven na {1}</value>
+  </data>
+  <data name="cli.polyhaven.gloss" xml:space="preserve">
+    <value>Lesk = síla odrazů ($envmaptint), 0 = matný, např. 0.12</value>
+  </data>
+  <data name="cli.polyhaven.gloss.description" xml:space="preserve">
+    <value>Změnit lesk nasazeného materiálu z Poly Haven (jen VMT, nasadit)</value>
+  </data>
+  <data name="cli.polyhaven.glossInfo" xml:space="preserve">
+    <value>lesk: nasazený {0}, výchozí pro nové použití {1} (originál HL2 lesklý: {2})</value>
+  </data>
 </root>

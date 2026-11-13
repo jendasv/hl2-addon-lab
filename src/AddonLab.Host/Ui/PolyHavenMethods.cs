@@ -15,6 +15,13 @@ public sealed record PhAssetView(
     [property: JsonPropertyName("page")] string Page,
     [property: JsonPropertyName("tags")] IReadOnlyList<string> Tags);
 
+/// <summary>Gloss of the layer (<see cref="GlossInfo"/>): current deployed tint, default for a new apply, profile tint, HL2 original glossy.</summary>
+public sealed record PhGlossView(
+    [property: JsonPropertyName("current")] double? Current,
+    [property: JsonPropertyName("default")] double Default,
+    [property: JsonPropertyName("profile")] double Profile,
+    [property: JsonPropertyName("original")] bool? Original);
+
 public sealed record PhSearchResult(
     [property: JsonPropertyName("supported")] bool Supported,
     [property: JsonPropertyName("family")] string Family,
@@ -26,9 +33,10 @@ public sealed record PhSearchResult(
     [property: JsonPropertyName("current")] string? Current,
     [property: JsonPropertyName("catalog")] bool Catalog,
     [property: JsonPropertyName("previous")] string? Previous,
+    [property: JsonPropertyName("gloss")] PhGlossView Gloss,
     [property: JsonPropertyName("assets")] IReadOnlyList<PhAssetView> Assets);
 
-/// <summary>Poly Haven dialog (ADR-20): <c>polyhaven.search</c>, <c>polyhaven.apply</c>.</summary>
+/// <summary>Poly Haven dialog (ADR-20): <c>polyhaven.search</c>, <c>polyhaven.apply</c>, <c>polyhaven.gloss</c>, <c>polyhaven.revert</c>.</summary>
 public static class PolyHavenMethods
 {
     public static PhAssetView View(PhAsset a)
@@ -55,7 +63,8 @@ public static class PolyHavenMethods
         var tile = ph.Tile(mat);
         var assets = catalog is null ? [] : PolyHavenMatch.Search(catalog, kind, query, limit).Select(View).ToList();
         return new PhSearchResult(PolyHavenInstall.Supported(task), kind.Family, kind.Floor, kind.Profile, tile.Meters, tile.Estimated,
-            ph.Conflicts(mat).Select(c => c.Addon).ToList(), (string?)task.Root["polyhaven"]?["asset"], catalog is not null, Previous(task), assets);
+            ph.Conflicts(mat).Select(c => c.Addon).ToList(), (string?)task.Root["polyhaven"]?["asset"], catalog is not null, Previous(task),
+            ph.Gloss(mat, kind.Profile) is var g ? new PhGlossView(g.Current, g.Default, g.ProfileTint, g.OriginalGloss) : null!, assets);
     }
 
     /// <summary>What a revert would bring back (null = nothing to revert): the previous Poly Haven asset, the previous winner addon or HL2.</summary>
@@ -93,7 +102,17 @@ public static class PolyHavenMethods
             var env = UiHost.OptStr(p, "env") is "venku" ? "venku" : "uvnitr";
             return await exclusive(TaskFile.Load(task).Material ?? id, async () =>
             {
-                var r = await ph.ApplyAsync(task, asset, catalog, UiHost.Flag(p, "rotate"), env, ct).ConfigureAwait(false);
+                var r = await ph.ApplyAsync(task, asset, catalog, UiHost.Flag(p, "rotate"), env, UiHost.OptNum(p, "tint"), ct).ConfigureAwait(false);
+                return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
+            }).ConfigureAwait(false);
+        });
+        host.Register("polyhaven.gloss", async (p, ct) =>
+        {
+            var task = Task(p);
+            var tint = UiHost.OptNum(p, "tint") ?? throw new RpcException(RpcErrors.BadRequest, "tint");
+            return await exclusive(TaskFile.Load(task).Material ?? task, async () =>
+            {
+                var r = await ph.SetGlossAsync(task, tint, ct).ConfigureAwait(false);
                 return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
             }).ConfigureAwait(false);
         });

@@ -49,8 +49,16 @@ public sealed class PolyHavenTests : IDisposable
     {
         var now = new DateTimeOffset(2026, 11, 13, 21, 0, 0, TimeSpan.FromHours(1));
         var text = "# Predpis\nwood/woodfloor005a   dark_wooden_planks  wood_floor  uvnitr  rot=90  # 4C\nmetal/metalwall001a  x  metal  uvnitr\n";
-        var line = PolyHavenInstall.RecipeLine("metal/metalwall001a", "rusty_metal", "metal", "venku", false, now);
-        line.Should().Be("metal/metalwall001a            rusty_metal                metal           venku    # AddonLab 13. 11.");
+        var line = PolyHavenInstall.RecipeLine("metal/metalwall001a", "rusty_metal", "metal", "venku", false, 0.2, now);
+        line.Should().Be("metal/metalwall001a            rusty_metal                metal           venku    tint=0.20  # AddonLab 13. 11.");
+        PolyHavenInstall.RecipeTint(line).Should().Be(0.2);
+        PolyHavenInstall.WithTint(line, 0).Should().Be("metal/metalwall001a            rusty_metal                metal           venku    tint=0.00  # AddonLab 13. 11.");
+        PolyHavenInstall.WithTint("wood/a  x  wood_wall  venku  # c", 0.12).Should().Be("wood/a  x  wood_wall  venku  tint=0.12  # c");
+        PolyHavenInstall.RecipeTint("wood/a  x  wood_wall  venku  # tint=5").Should().BeNull();
+        const string Profiles = "[default]\ntint = 0.2\n\n[wood_floor]\n# x\ntint = 0.12\n[metal]\nres = 2k\n";
+        PolyHavenInstall.ProfileTint(Profiles, "wood_floor").Should().Be(0.12);
+        PolyHavenInstall.ProfileTint(Profiles, "metal").Should().Be(0.2);
+        PolyHavenInstall.ProfileTint(string.Empty, "metal").Should().Be(0.7);
 
         PolyHavenInstall.UpsertRecipe(text, "metal/metalwall001a", line).Should().Be(
             "# Predpis\nwood/woodfloor005a   dark_wooden_planks  wood_floor  uvnitr  rot=90  # 4C\n" + line + "\n");

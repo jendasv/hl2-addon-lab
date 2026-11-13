@@ -421,6 +421,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     receptu, vítěze VMT, přesunuté VMT (cesty záloh) a odebranou opravu měřítka; Vrátit je obnoví (předchozí asset
     Poly Haven znovu sestaví surf.py, jinak VMT z pbr_surfaces do removed), nasadí a ověří, že vyhrává předchozí vítěz;
     jedna úroveň zpět; test celého průběhu s podvrženou pipeline; v dialogu tlačítko s potvrzením, `al polyhaven revert`;
+  - **Lesk** (13. 11., woodwall043a „nechutně lesklá“): výchozí lesk podle originálu HL2 (bez `$envmap` → matný,
+    jinak tint profilu), recept vždy s `tint=`; v dialogu posuvník Lesk + Změnit jen lesk (`polyhaven.gloss`,
+    `al polyhaven gloss <mat> <tint>`, ~1 min, textury z cache); woodwall043a nasazena s leskem 0 (ověřeno: VMT bez
+    odrazů, lisi se 0) – čeká na test ve hře;
   - F7g plán (schváleno 13. 11.):
     1. katalog `api.polyhaven.com/assets?t=textures` + `/files/<id>` → cache `out\app_polyhaven\` (katalog 1 den, náhledy,
        1k barva pro náhled, 2k sada pro nasazení); rozměr = max(dimensions) (katalog má chyby, lessons/surfaces.md);

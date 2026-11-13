@@ -269,6 +269,14 @@
     "revert": "Vrátit předchozí",
     "revertYes": "Vrátit",
     "revertConfirm": "Zrušit poslední Použít a znovu nasadit předchozí vzhled: {previous}?",
-    "reverting": "Vracím předchozí materiál a nasazuji…"
+    "reverting": "Vracím předchozí materiál a nasazuji…",
+    "gloss": "Lesk",
+    "glossMatte": "matný",
+    "glossProfile": "profil",
+    "glossOriginalMatte": "Originál HL2 nemá odrazy – výchozí je matný.",
+    "glossOriginalGlossy": "Originál HL2 má odrazy – výchozí je lesk profilu.",
+    "glossHint": "Síla odrazů ($envmaptint). Ve hře porovnej s mat_specular 0/1.",
+    "glossApply": "Změnit jen lesk",
+    "glossing": "Měním lesk a nasazuji…"
   }
 }

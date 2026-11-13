@@ -70,8 +70,10 @@ public static class HostServices
         services.AddSingleton(sp =>
         {
             var paths = sp.GetRequiredService<SettingsStore>().Load().Paths;
+            var game = sp.GetRequiredService<GameContext>();
             return new PolyHavenInstall(new PolyHavenPaths(paths.AddonlabRoot, paths.CustomSrc), sp.GetRequiredService<DeployService>(),
-                sp.GetRequiredService<Preserve>(), sp.GetRequiredService<IEventBus>(), sp.GetRequiredService<TimeProvider>());
+                sp.GetRequiredService<Preserve>(), sp.GetRequiredService<IEventBus>(), sp.GetRequiredService<TimeProvider>(),
+                mat => game.HasOriginalReflections(mat));
         });
         return services;
     }

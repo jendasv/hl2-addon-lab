@@ -553,4 +553,16 @@
   <data name="cli.polyhaven.revert.description" xml:space="preserve">
     <value>Revert the last Poly Haven apply of the layer (previous material back, deploy)</value>
   </data>
+  <data name="event.PolyHavenGlossChanged" xml:space="preserve">
+    <value>{0}: gloss set to {1}</value>
+  </data>
+  <data name="cli.polyhaven.gloss" xml:space="preserve">
+    <value>Gloss = reflection strength ($envmaptint), 0 = matte, e.g. 0.12</value>
+  </data>
+  <data name="cli.polyhaven.gloss.description" xml:space="preserve">
+    <value>Change the gloss of the deployed Poly Haven material (VMT only, deploy)</value>
+  </data>
+  <data name="cli.polyhaven.glossInfo" xml:space="preserve">
+    <value>gloss: deployed {0}, default for a new apply {1} (HL2 original glossy: {2})</value>
+  </data>
 </root>

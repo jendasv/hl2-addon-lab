@@ -107,6 +107,9 @@ public sealed class UiHost : IDisposable
     public static string? OptStr(JsonElement? p, string name) =>
         p is { ValueKind: JsonValueKind.Object } o && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
+    public static double? OptNum(JsonElement? p, string name) =>
+        p is { ValueKind: JsonValueKind.Object } o && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+
     public static bool Flag(JsonElement? p, string name) =>
         p is { ValueKind: JsonValueKind.Object } o && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 

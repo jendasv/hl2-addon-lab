@@ -39,6 +39,8 @@ internal static class PolyHavenCommands
             var r = PolyHavenMethods.Search(services.GetRequiredService<PolyHavenInstall>(), catalog, task, parse.GetValue(query), 20);
             Console.WriteLine(T("cli.polyhaven.kind", r.Family, r.Floor, r.Profile, r.TileM.ToString("0.00", CultureInfo.InvariantCulture),
                 r.TileEstimated, r.Supported, string.Join(", ", r.Conflicts), r.Current ?? "-"));
+            Console.WriteLine(T("cli.polyhaven.glossInfo", r.Gloss.Current?.ToString("0.00", CultureInfo.InvariantCulture) ?? "-",
+                r.Gloss.Default.ToString("0.00", CultureInfo.InvariantCulture), r.Gloss.Original?.ToString() ?? "?"));
             foreach (var a in r.Assets)
             {
                 Console.WriteLine($"  {a.Id,-32} {a.SizeM.ToString("0.0", CultureInfo.InvariantCulture),5} m  {a.Page}");
@@ -50,7 +52,8 @@ internal static class PolyHavenCommands
         var asset = new Argument<string>("asset") { Description = T("cli.polyhaven.asset") };
         var rotate = new Option<bool>("--rotate") { Description = T("cli.polyhaven.rotate") };
         var outside = new Option<bool>("--outside") { Description = T("cli.polyhaven.outside") };
-        var apply = new Command("apply", T("cli.polyhaven.apply.description")) { material, asset, rotate, outside };
+        var tintOpt = new Option<double?>("--gloss") { Description = T("cli.polyhaven.gloss") };
+        var apply = new Command("apply", T("cli.polyhaven.apply.description")) { material, asset, rotate, outside, tintOpt };
         apply.SetAction(async (parse, ct) =>
         {
             var mat = parse.GetValue(material)!;
@@ -70,7 +73,30 @@ internal static class PolyHavenCommands
             var bus = services.GetRequiredService<IEventBus>();
             using var print = bus.Subscribe<AppEvent>(e => Console.WriteLine(EventText.Format(e, language)));
             var r = await services.GetRequiredService<PolyHavenInstall>().ApplyAsync(task, a, catalog, parse.GetValue(rotate),
-                parse.GetValue(outside) ? "venku" : "uvnitr", ct);
+                parse.GetValue(outside) ? "venku" : "uvnitr", parse.GetValue(tintOpt), ct);
+            Console.WriteLine(T("cli.install.status." + r.Status.ToString().ToLowerInvariant(), r.Summary));
+            return r.Status switch
+            {
+                InstallStatus.Deployed => 0,
+                InstallStatus.WaitingForGame or InstallStatus.Locked => 3,
+                _ => 1,
+            };
+        });
+
+        var tintArg = new Argument<double>("gloss") { Description = T("cli.polyhaven.gloss") };
+        var gloss = new Command("gloss", T("cli.polyhaven.gloss.description")) { material, tintArg };
+        gloss.SetAction(async (parse, ct) =>
+        {
+            var mat = parse.GetValue(material)!;
+            if (TaskOf(mat) is not { } task)
+            {
+                await Console.Error.WriteLineAsync(T("error.task.notFound", mat));
+                return 2;
+            }
+
+            var bus = services.GetRequiredService<IEventBus>();
+            using var print = bus.Subscribe<AppEvent>(e => Console.WriteLine(EventText.Format(e, language)));
+            var r = await services.GetRequiredService<PolyHavenInstall>().SetGlossAsync(task, parse.GetValue(tintArg), ct);
             Console.WriteLine(T("cli.install.status." + r.Status.ToString().ToLowerInvariant(), r.Summary));
             return r.Status switch
             {
@@ -102,6 +128,6 @@ internal static class PolyHavenCommands
             };
         });
 
-        return new Command("polyhaven", T("cli.polyhaven.description")) { search, apply, revert };
+        return new Command("polyhaven", T("cli.polyhaven.description")) { search, apply, gloss, revert };
     }
 }

@@ -35,6 +35,7 @@ function mountDialog(search: PhSearch, sent: { method: string; params?: Record<s
 const base: PhSearch = {
   supported: true, family: 'wood', floor: true, profile: 'wood_floor', tileM: 3.25, tileEstimated: false,
   conflicts: ['hd_aa_vlastni_povrchy'], current: null, catalog: true, previous: null,
+  gloss: { current: null, default: 0, profile: 0.2, original: false },
   assets: [asset('weathered_planks', 2), asset('old_planks_02', 2)],
 }
 
@@ -78,6 +79,28 @@ describe('poly haven dialog', () => {
     await w.get('#open').trigger('click')
     await flushPromises()
     expect(document.querySelector('[data-test="ph-revert"]')).not.toBeNull()
+    w.unmount()
+  })
+
+  it('starts the gloss matte for a matte original and offers a gloss-only change for the deployed material', async () => {
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    let w = mountDialog(base, sent)
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="ph-gloss-value"]')?.textContent?.trim()).toBe('matte')
+    expect(document.querySelector('[data-test="ph-gloss-apply"]')).toBeNull()
+    ;(document.querySelector('[data-test="ph-apply"]') as HTMLElement).click()
+    await flushPromises()
+    expect(sent.find((m) => m.method === 'polyhaven.apply')?.params?.tint).toBe(0)
+    w.unmount()
+    document.body.innerHTML = ''
+
+    const deployed = { ...base, current: base.assets[0]!.id, gloss: { current: 0.2, default: 0, profile: 0.2, original: false } }
+    w = mountDialog(deployed, sent)
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="ph-gloss-value"]')?.textContent?.trim()).toBe('0.20')
+    expect(document.querySelector('[data-test="ph-gloss-apply"]')).toBeNull()
     w.unmount()
   })
 

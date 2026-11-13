@@ -68,21 +68,33 @@ public sealed class PolyHavenFlowTests : IDisposable
         });
         var preserve = new Preserve(new PreserveOptions(_root, Custom), _time);
         var deploy = new DeployService(new DeployLock(Path.Combine(_root, "out", "deploy.lock"), preserve, _time), pipe, new FakeGame(), bus, _time);
-        var ph = new PolyHavenInstall(new PolyHavenPaths(_root, Custom), deploy, preserve, bus, _time);
+        var ph = new PolyHavenInstall(new PolyHavenPaths(_root, Custom), deploy, preserve, bus, _time, _ => false);
         var catalog = PolyHavenCatalog.Parse("{\"weathered_planks\": {\"name\": \"Weathered Planks\", \"dimensions\": [2000, 2000]}}");
 
-        var r = await ph.ApplyAsync(task, catalog.Find("weathered_planks")!, catalog, rotate: true, "uvnitr", TestContext.Current.CancellationToken);
+        var r = await ph.ApplyAsync(task, catalog.Find("weathered_planks")!, catalog, rotate: true, "uvnitr", null, TestContext.Current.CancellationToken);
 
         r.Status.Should().Be(InstallStatus.Deployed, r.Summary);
         calls.Should().Equal("check_all.py pred", "surf.py build wood/woodfloor007a --no-checks", "mask_audit.py", "make_fixes.py", "check_all.py po", "vpk_build.py nasad --ok");
         File.Exists(Vmt("hd_aa_vlastni_povrchy")).Should().BeFalse("the own surface would win over pbr_surfaces");
         ph.Winner(Mat).Should().Be("pbr_surfaces");
-        File.ReadAllText(Path.Combine(_root, "surfaces", "recipes.txt")).Should().Contain("wood/woodfloor007a             weathered_planks           wood_floor      uvnitr   rot=90");
+        File.ReadAllText(Path.Combine(_root, "surfaces", "recipes.txt")).Should().Contain("wood/woodfloor007a             weathered_planks           wood_floor      uvnitr   rot=90  tint=0.00",
+            "the HL2 original has no reflections -> matte by default");
+        ph.Gloss(Mat, "wood_floor").Should().Be(new GlossInfo(0, 0, 0.7, false));
+        ((double?)TaskFile.Load(task).Root["polyhaven"]!["lesk"]).Should().Be(0);
         File.ReadAllText(Path.Combine(_root, "out", "scale_fix.json")).Should().NotContain(Mat);
         var t = TaskFile.Load(task);
         ((string?)t.Root["polyhaven"]!["asset"]).Should().Be("weathered_planks");
         PolyHavenInstall.CanRevert(t).Should().BeTrue();
         events.OfType<PolyHavenDeployed>().Should().ContainSingle();
+
+        calls.Clear();
+        var g = await ph.SetGlossAsync(task, 0.123, TestContext.Current.CancellationToken);
+        g.Status.Should().Be(InstallStatus.Deployed, g.Summary);
+        calls.Should().Equal("check_all.py pred", "surf.py build wood/woodfloor007a --no-checks", "mask_audit.py", "make_fixes.py", "check_all.py po", "vpk_build.py nasad --ok");
+        PolyHavenInstall.RecipeTint(PolyHavenInstall.FindRecipe(File.ReadAllText(Path.Combine(_root, "surfaces", "recipes.txt")), Mat)!).Should().Be(0.12);
+        ph.Gloss(Mat, "wood_floor").Current.Should().Be(0.12);
+        events.OfType<PolyHavenGlossChanged>().Should().ContainSingle();
+        PolyHavenInstall.CanRevert(TaskFile.Load(task)).Should().BeTrue("a gloss change keeps the state before the apply");
 
         calls.Clear();
         var back = await ph.RevertAsync(task, TestContext.Current.CancellationToken);

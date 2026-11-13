@@ -37,6 +37,7 @@ public static class EventText
             Deployed d => T(string.Join(", ", d.Materials), d.Result),
             DeployFailed d => T(string.Join(", ", d.Materials), d.Status, d.Summary),
             AddonLab.Core.PolyHaven.PolyHavenDeployed p => T(p.Material, p.Asset),
+            AddonLab.Core.PolyHaven.PolyHavenGlossChanged p => T(p.Material, p.Tint.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)),
             AddonLab.Core.PolyHaven.PolyHavenReverted p => T(p.Material, p.Restored),
             AddonLab.Core.Prompts.PromptRefineStarted p => T(p.Material),
             AddonLab.Core.Prompts.PromptRefined p => T(p.Material, Text.Get("event.PromptRefined." + p.Outcome, language)),

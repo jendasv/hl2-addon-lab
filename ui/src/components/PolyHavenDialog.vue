@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NCheckbox, NEmpty, NInput, NModal, NPopconfirm, NRadioButton, NRadioGroup, NSpace, NSpin, NTag, NText } from 'naive-ui'
+import { NAlert, NButton, NCheckbox, NEmpty, NInput, NModal, NPopconfirm, NRadioButton, NRadioGroup, NSlider, NSpace, NSpin, NTag, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
-import { phTileSize, type PhAsset, type PhSearch } from './polyHaven'
+import { GLOSS_MAX, initialGloss, phTileSize, type PhAsset, type PhSearch } from './polyHaven'
 
 const open = defineModel<boolean>('show', { required: true })
 
@@ -20,6 +20,8 @@ const rotate = ref(false)
 const env = ref<'uvnitr' | 'venku'>('uvnitr')
 const applying = ref(false)
 const reverting = ref(false)
+const glossing = ref(false)
+const gloss = ref(0)
 const result = ref<{ ok: boolean; text: string } | null>(null)
 
 /** Preview box edge in px; both boxes show the same piece of the world: 3×3 game tiles. */
@@ -28,6 +30,14 @@ const BOX = 300
 const hl2 = computed(() => tasks.detail?.images?.hl2 ?? tasks.detail?.images?.game ?? null)
 const phTile = computed(() => (selected.value && search.value ? phTileSize(BOX, search.value.tileM, selected.value.sizeM) : 0))
 const smallPattern = computed(() => !!selected.value && !!search.value && selected.value.sizeM < search.value.tileM / 2)
+/** The deployed material is shown and only its gloss differs → offer the quick gloss change. */
+const glossChanged = computed(
+  () =>
+    !!search.value?.current &&
+    search.value.gloss.current !== null &&
+    selected.value?.id === search.value.current &&
+    Math.abs(gloss.value - search.value.gloss.current) > 0.004,
+)
 const blocked = computed(() => !!tasks.running || !!host.status?.busy || !!host.status?.gameRunning)
 
 function errorText(e: unknown): string {
@@ -43,6 +53,7 @@ async function load(): Promise<void> {
     search.value = await call<PhSearch>('polyhaven.search', { folder: s.folder, material: s.material, query: query.value.trim() || null })
     if (selected.value && !search.value.assets.some((a) => a.id === selected.value!.id)) selected.value = null
     selected.value ??= search.value.assets.find((a) => a.id === search.value!.current) ?? search.value.assets[0] ?? null
+    gloss.value = initialGloss(search.value.gloss)
   } catch (e) {
     result.value = { ok: false, text: errorText(e) }
   } finally {
@@ -79,6 +90,22 @@ async function revert(): Promise<void> {
   }
 }
 
+async function changeGloss(): Promise<void> {
+  const s = tasks.selected
+  if (!s) return
+  glossing.value = true
+  result.value = null
+  try {
+    const r = await call<OperationResult>('polyhaven.gloss', { folder: s.folder, material: s.material, tint: gloss.value })
+    result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    await Promise.all([tasks.load(), tasks.loadDetail(), load()])
+  } catch (e) {
+    result.value = { ok: false, text: errorText(e) }
+  } finally {
+    glossing.value = false
+  }
+}
+
 async function apply(): Promise<void> {
   const s = tasks.selected
   if (!s || !selected.value) return
@@ -91,6 +118,7 @@ async function apply(): Promise<void> {
       asset: selected.value.id,
       rotate: rotate.value,
       env: env.value,
+      tint: gloss.value,
     })
     result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
     await Promise.all([tasks.load(), tasks.loadDetail(), load()])
@@ -233,6 +261,39 @@ async function apply(): Promise<void> {
             </n-radio-button>
           </n-radio-group>
         </n-space>
+        <div
+          v-if="search"
+          class="gloss"
+        >
+          <n-space
+            align="center"
+            :wrap="false"
+          >
+            <n-text>{{ t('ph.gloss') }}</n-text>
+            <n-slider
+              v-model:value="gloss"
+              :min="0"
+              :max="GLOSS_MAX"
+              :step="0.01"
+              :marks="{ 0: t('ph.glossMatte'), [search.gloss.profile]: t('ph.glossProfile') }"
+              style="width: 260px"
+              data-test="ph-gloss"
+            />
+            <n-text
+              strong
+              data-test="ph-gloss-value"
+            >
+              {{ gloss === 0 ? t('ph.glossMatte') : gloss.toFixed(2) }}
+            </n-text>
+          </n-space>
+          <n-text
+            depth="3"
+            class="gloss-hint"
+          >
+            {{ search.gloss.original === false ? t('ph.glossOriginalMatte') : search.gloss.original ? t('ph.glossOriginalGlossy') : '' }}
+            {{ t('ph.glossHint') }}
+          </n-text>
+        </div>
         <n-alert
           v-if="search?.conflicts.length"
           type="info"
@@ -243,12 +304,21 @@ async function apply(): Promise<void> {
         <n-space align="center">
           <n-button
             type="primary"
-            :disabled="!selected || !search?.supported || blocked"
+            :disabled="!selected || !search?.supported || blocked || glossing || reverting"
             :loading="applying"
             data-test="ph-apply"
             @click="apply"
           >
             {{ t('ph.apply') }}
+          </n-button>
+          <n-button
+            v-if="glossChanged"
+            :disabled="blocked || applying || reverting"
+            :loading="glossing"
+            data-test="ph-gloss-apply"
+            @click="changeGloss"
+          >
+            {{ t('ph.glossApply') }}
           </n-button>
           <n-popconfirm
             v-if="search?.previous"
@@ -258,7 +328,7 @@ async function apply(): Promise<void> {
           >
             <template #trigger>
               <n-button
-                :disabled="blocked || applying"
+                :disabled="blocked || applying || glossing"
                 :loading="reverting"
                 data-test="ph-revert"
               >
@@ -271,10 +341,10 @@ async function apply(): Promise<void> {
             {{ t('ph.close') }}
           </n-button>
           <n-text
-            v-if="applying || reverting"
+            v-if="applying || reverting || glossing"
             depth="3"
           >
-            {{ applying ? t('ph.applying') : t('ph.reverting') }}
+            {{ applying ? t('ph.applying') : reverting ? t('ph.reverting') : t('ph.glossing') }}
           </n-text>
           <n-text
             v-if="host.status?.gameRunning"
@@ -320,4 +390,8 @@ figcaption { font-size: 12px; opacity: 0.7; }
 .clip { overflow: hidden; background: var(--al-border); }
 .license { font-size: 11px; }
 @media (max-width: 900px) { .ph { flex-direction: column; } .right { width: auto; } }
+.gloss-hint {
+  display: block;
+  font-size: 12px;
+}
 </style>

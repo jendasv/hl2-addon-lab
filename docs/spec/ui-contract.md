@@ -42,7 +42,8 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `settings.save` | `settings` (same shape), `secrets?: { openai: value \| "" (remove) }` | `SettingsInfo`; unknown keys and the language stay; takes effect after an app restart |
 | `image.remove` | `folder, material, image` | `{ removed, backup }` – moves the layer's own `surfaces\<stem>_NN.png` to `removed\` (Preserve; nothing is deleted); refused while an operation runs (`busy`); other names → `notFound` |
 | `polyhaven.search` | `folder, material, query?` | `PhSearchResult { supported, family, floor, profile, tileM, tileEstimated, conflicts[], current, catalog, assets[] }` – candidates by the material kind (catalog: app cache 1 day → API → `work\pbr\ph_textures.json`) |
-| `polyhaven.apply` | `folder, material, asset, rotate, env (uvnitr\|venku)` | `OperationResult` – recipe line + `surf.py build` + pipeline (`busy` while another operation runs); errors `noCatalog`, `notFound` |
+| `polyhaven.apply` | `folder, material, asset, rotate, env (uvnitr\|venku), tint?` | `OperationResult` – recipe line + `surf.py build` + pipeline (`busy` while another operation runs); errors `noCatalog`, `notFound` |
+| `polyhaven.gloss` | `folder, material, tint` | `OperationResult` – only the gloss of the deployed material: `tint=` in its recipe line → `surf.py build` (cached textures, new VMT) → pipeline (~1 min) |
 | `polyhaven.revert` | `folder, material` | `OperationResult` – undoes the last apply (task key `polyhaven_predchozi`: previous recipe line, winner, moved VMTs, scale fix); error `nothingToRevert` |
 | `console.start` | `cols, rows` | `{ started }` – starts the agent CLI in a pseudo console (once per window; a running one is only resized); error `agent` |
 | `console.input` | `data` (typed text / VT) | null |
@@ -95,3 +96,6 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   from the Poly Haven CDN), search, HL2 3×3 next to the asset at the same world scale (`phTileSize`), rotate 90°,
   reflections inside/outside, list of addons that would win (moved to `removed\` on Use), Use. Core: `PolyHaven/`
   (`PolyHavenCatalog`, `PolyHavenMatch`, `PolyHavenInstall`); CLI `al polyhaven search|apply`.
+- **Gloss** (13. 11.): `PhSearchResult.gloss { current, default, profile, original }`; default = 0 (matte, no `$envmap`) when the
+  HL2 original VMT has no `$envmap`, else the profile tint from `surfaces\profiles.txt`. The recipe line always carries
+  `tint=`. Dialog: slider 0–0.6 (marks matte / profile), "Change gloss only" when the deployed asset is shown and the value differs.
