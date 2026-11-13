@@ -1,0 +1,164 @@
+import { defineStore } from 'pinia'
+import { computed, ref, watch } from 'vue'
+import { call } from '../host/rpc'
+import { useHostStore } from './host'
+
+/** Mirrors `AddonLab.Host.Ui` read models (docs/spec/ui-contract.md §2). */
+export interface StateInfo {
+  kind: string
+  text: string
+  label: string
+}
+
+export interface LayerSummary {
+  material: string
+  stem: string | null
+  role: string | null
+  map: string | null
+  state: StateInfo
+  image: string | null
+  thumb: string | null
+  modified: string
+}
+
+export interface TaskFolder {
+  folder: string
+  layers: LayerSummary[]
+}
+
+export interface SurfaceImage {
+  name: string
+  url: string
+  ready: boolean
+  modified: string
+}
+
+export interface LayerDetail {
+  folder: string
+  summary: LayerSummary
+  blendOf: string | null
+  setpos: string | null
+  options: string[]
+  images: Partial<Record<'hl2' | 'game' | 'new' | 'screen', string>>
+  prompt: string | null
+  reserve: string | null
+  layerText: string | null
+  surfaces: SurfaceImage[]
+  nextImage: string
+  saveAs: string
+  log: string | null
+}
+
+export interface OperationResult {
+  status: string
+  summary: string
+  preview: string | null
+}
+
+export interface TaskFilters {
+  state: string | null
+  map: string | null
+  search: string
+}
+
+/** Folders with only the layers matching the filters (folders without a match are dropped). */
+export function filterFolders(folders: TaskFolder[], f: TaskFilters): TaskFolder[] {
+  const q = f.search.trim().toLowerCase()
+  return folders
+    .map((folder) => ({
+      ...folder,
+      layers: folder.layers.filter(
+        (l) =>
+          (!f.state || l.state.kind === f.state) &&
+          (!f.map || l.map === f.map) &&
+          (!q || l.material.toLowerCase().includes(q) || folder.folder.toLowerCase().includes(q)),
+      ),
+    }))
+    .filter((folder) => folder.layers.length > 0)
+}
+
+/**
+ * Text for the image generator: the PROMPT sub-block without its heading line (`PROMPT (…)`), negative line kept.
+ * Line breaks are normalized to `\n`.
+ */
+export function promptForClipboard(prompt: string): string {
+  const lines = prompt.replace(/\r\n?/g, '\n').split('\n')
+  if (lines[0]?.startsWith('PROMPT')) lines.shift()
+  return lines.join('\n').trim()
+}
+
+export const useTasksStore = defineStore('tasks', () => {
+  const folders = ref<TaskFolder[]>([])
+  const loading = ref(false)
+  const error = ref<unknown>(null)
+  const filters = ref<TaskFilters>({ state: null, map: null, search: '' })
+  const selected = ref<{ folder: string; material: string } | null>(null)
+  const detail = ref<LayerDetail | null>(null)
+  const running = ref<string | null>(null)
+
+  const filtered = computed(() => filterFolders(folders.value, filters.value))
+  const maps = computed(() =>
+    [...new Set(folders.value.flatMap((f) => f.layers.map((l) => l.map)).filter((m): m is string => !!m))].sort(),
+  )
+  const kinds = computed(() =>
+    [...new Set(folders.value.flatMap((f) => f.layers.map((l) => l.state.kind)))].map((kind) => ({ kind })),
+  )
+
+  async function load(): Promise<void> {
+    loading.value = true
+    try {
+      folders.value = await call<TaskFolder[]>('tasks.list')
+      error.value = null
+    } catch (e) {
+      error.value = e
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function select(folder: string, material: string): Promise<void> {
+    selected.value = { folder, material }
+    await loadDetail()
+  }
+
+  async function loadDetail(): Promise<void> {
+    const s = selected.value
+    if (!s) return
+    try {
+      const d = await call<LayerDetail>('task.detail', { folder: s.folder, material: s.material })
+      // a newer selection may have won meanwhile
+      if (selected.value === s) detail.value = d
+    } catch (e) {
+      if (selected.value === s) {
+        detail.value = null
+        error.value = e
+      }
+    }
+  }
+
+  /** Installs one image of the selected layer (processing + deploy); answers when everything ends. */
+  async function install(image: string, processOnly: boolean): Promise<OperationResult> {
+    const s = selected.value
+    if (!s) throw new Error('no layer selected')
+    running.value = s.material
+    try {
+      return await call<OperationResult>('install.run', { material: s.material, folder: s.folder, image, processOnly })
+    } finally {
+      running.value = null
+      await Promise.all([load(), loadDetail()])
+    }
+  }
+
+  // the core reports new tasks, processing and deploys as events -> refresh (debounced)
+  const host = useHostStore()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  watch(
+    () => host.events.length,
+    () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => void Promise.all([load(), loadDetail()]), 700)
+    },
+  )
+
+  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install }
+})

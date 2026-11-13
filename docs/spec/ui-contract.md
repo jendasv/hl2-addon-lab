@@ -43,3 +43,10 @@ WebView2 virtual hosts (read-only folder mappings set by the window):
 - `https://surfaces.addonlab.local/<file>` → `C:\addonlab\surfaces` (`<stem>_NN.png`).
 
 Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder names with `..`, `/` or `\` are refused.
+
+## 4. Screens
+
+- **Tasks (F7b)**: `TaskList.vue` (folders → layers, filters state / map / search in `stores/tasks.ts filterFolders`,
+  reload debounced 700 ms after any `event`) and `LayerDetail.vue` (`task.detail`; copy setpos, prompt without the
+  `PROMPT …` heading (`promptForClipboard`) and the save-as path; install / process-only per generated image via
+  `install.run`). The tag shows the short UI label `state.<kind>`; the full localized label (with detail) is the tooltip.

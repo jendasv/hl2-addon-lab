@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NConfigProvider, NEmpty, NH2, NLayout, NLayoutContent, NLayoutHeader, NSpace, NTag, NText, darkTheme } from 'naive-ui'
+import { NButton, NConfigProvider, NLayout, NLayoutContent, NLayoutHeader, NLayoutSider, NSpace, NTag, NText, darkTheme } from 'naive-ui'
 import { useOsTheme } from 'naive-ui'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import LayerDetail from './components/LayerDetail.vue'
+import TaskList from './components/TaskList.vue'
 import { naiveLocaleFor } from './i18n'
 import { isHosted } from './host/bridge'
 import { useSettingsStore } from './stores/settings'
+import { useTasksStore } from './stores/tasks'
 
 const { t, locale } = useI18n()
 const settings = useSettingsStore()
@@ -25,6 +28,12 @@ watch(
 const naive = computed(() => naiveLocaleFor(settings.language))
 const theme = computed(() => (osTheme.value === 'dark' ? darkTheme : null))
 const hosted = isHosted()
+const tasks = useTasksStore()
+const dark = computed(() => osTheme.value === 'dark')
+
+onMounted(() => {
+  if (hosted) void tasks.load()
+})
 </script>
 
 <template>
@@ -67,13 +76,47 @@ const hosted = isHosted()
           </n-space>
         </n-space>
       </n-layout-header>
-      <n-layout-content content-style="padding: 16px">
-        <n-h2>{{ t('tasks.title') }}</n-h2>
-        <n-empty
-          :description="t('tasks.empty')"
-          style="margin-top: 15vh"
-        />
-      </n-layout-content>
+      <n-layout
+        has-sider
+        style="height: calc(100vh - 62px)"
+        :class="dark ? 'al-dark' : 'al-light'"
+      >
+        <n-layout-sider
+          bordered
+          :width="380"
+          content-style="padding: 12px"
+          :native-scrollbar="false"
+        >
+          <n-space
+            justify="space-between"
+            align="center"
+            style="margin-bottom: 8px"
+          >
+            <n-text strong>
+              {{ t('tasks.title') }}
+            </n-text>
+            <n-button
+              size="tiny"
+              :disabled="!hosted"
+              @click="tasks.load()"
+            >
+              {{ t('tasks.refresh') }}
+            </n-button>
+          </n-space>
+          <task-list />
+        </n-layout-sider>
+        <n-layout-content
+          content-style="padding: 16px"
+          :native-scrollbar="false"
+        >
+          <layer-detail />
+        </n-layout-content>
+      </n-layout>
     </n-layout>
   </n-config-provider>
 </template>
+
+<style>
+.al-light { --al-border: #e0e0e6; --al-accent: #18a058; --al-selected: rgba(24, 160, 88, 0.08); }
+.al-dark { --al-border: #3a3a40; --al-accent: #63e2b7; --al-selected: rgba(99, 226, 183, 0.1); }
+</style>

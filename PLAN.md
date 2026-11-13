@@ -365,6 +365,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     deploy.pending; jedna instalace naráz v okně), `TaskQueries` (seznam, detail vrstvy, obrázky přes virtuální hosty
     `tasks.addonlab.local` / `surfaces.addonlab.local` s `?v=mtime`), okno: rpc mimo UI vlákno, stav každé 2 s, hlídač
     se zastaví při zavření; UI: `host/rpc.ts` (párování podle id, RpcError s kódem), store `host` (stav, proud událostí);
+  - **F7b hotovo**: obrazovka Úkoly – vlevo seznam složek a vrstev (náhled, krátký štítek stavu, filtr stav/mapa/hledání,
+    obnova po událostech jádra), vpravo detail vrstvy (setpos ke zkopírování, náhledy hl2/hra/nový/screen, prompt bez
+    nadpisu do schránky, „ulož jako“ s další volnou cestou, vygenerované obrázky s tlačítky Nasadit / Jen zpracovat,
+    rezerva, celý blok, log zpracování); ověřeno nad skutečnými úkoly (3 složky, 6 vrstev, detail trávy);
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =

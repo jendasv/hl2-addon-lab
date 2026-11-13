@@ -121,9 +121,9 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             return null;
         }
 
-        var dir = Path.Combine(tasksRoot, folder);
+        var dir = Path.GetFullPath(Path.Combine(tasksRoot, folder));
         return Directory.Exists(dir)
-            ? TaskFile.Discover(tasksRoot).Where(p => string.Equals(Path.GetDirectoryName(p), dir, StringComparison.OrdinalIgnoreCase))
+            ? TaskFile.Discover(tasksRoot).Where(p => string.Equals(Path.GetFullPath(Path.GetDirectoryName(p)!), dir, StringComparison.OrdinalIgnoreCase))
                 .LastOrDefault(p => string.Equals(TaskFile.Load(p).Material, material, StringComparison.Ordinal))
             : null;
     }

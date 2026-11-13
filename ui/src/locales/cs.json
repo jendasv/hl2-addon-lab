@@ -13,6 +13,68 @@
   },
   "tasks": {
     "title": "Úkoly",
-    "empty": "Zatím žádné úkoly. Ve hře zmáčkni F7 a vzorkuj povrch."
+    "empty": "Zatím žádné úkoly. Ve hře zmáčkni F7 a vzorkuj povrch.",
+    "noMatch": "Filtrům neodpovídá žádná vrstva.",
+    "search": "Hledat materiál nebo složku",
+    "filterState": "Stav",
+    "filterMap": "Mapa",
+    "refresh": "Obnovit"
+  },
+  "detail": {
+    "none": "Vyber vrstvu vlevo.",
+    "blendOf": "vrstva {of}",
+    "copySetpos": "Kopírovat setpos",
+    "copyPrompt": "Kopírovat prompt",
+    "copyPath": "Kopírovat cestu",
+    "copied": "Zkopírováno",
+    "prompt": "Prompt pro generátor obrázků",
+    "noPrompt": "Vrstva zatím nemá prompt.",
+    "saveAs": "Obrázek ulož jako:",
+    "options": "Volby receptu: {list}",
+    "images": "Vygenerované obrázky",
+    "noImages": "Zatím žádný obrázek. Vygeneruj ho podle promptu a ulož jako {name}.",
+    "install": "Nasadit",
+    "processOnly": "Jen zpracovat",
+    "gameRunning": "Hra běží – nasazení počká, až se zavře.",
+    "reserve": "Kandidáti z rezervy addonů",
+    "layerText": "Celý blok vrstvy z prompt.txt",
+    "log": "Log zpracování",
+    "image": {
+      "hl2": "Originál HL2",
+      "game": "Teď ve hře",
+      "new": "Nová textura",
+      "screen": "Snímek obrazovky"
+    }
+  },
+  "install": {
+    "status": {
+      "Deployed": "Nasazeno",
+      "Processed": "Zpracováno, čeká na nasazení",
+      "WaitingForGame": "Čeká na zavření hry",
+      "Locked": "Běží jiné nasazení",
+      "ProcessingFailed": "Zpracování selhalo",
+      "DeployFailed": "Nasazení selhalo"
+    }
+  },
+  "rpc": {
+    "error": {
+      "badRequest": "Neplatný požadavek.",
+      "unknownMethod": "Neznámá metoda hostitele.",
+      "notFound": "Nenalezeno:",
+      "failed": "Chyba:",
+      "busy": "Běží jiná operace:",
+      "noImage": "Žádný obrázek připravený pro",
+      "notHosted": "Mimo aplikaci není k dispozici."
+    }
+  },
+  "state": {
+    "Unknown": "jiný",
+    "WaitingForImage": "čeká na obrázek",
+    "ProcessingError": "chyba zpracování",
+    "SourceReady": "zdroj hotový",
+    "WaitingForConfirmation": "čeká na potvrzení",
+    "WaitingForGameExit": "čeká na zavření hry",
+    "Deployed": "nasazeno",
+    "DeployError": "chyba nasazení"
   }
 }

@@ -19,7 +19,11 @@ export default tseslint.config(
       // ADR-14: no hard-coded UI text in components.
       '@intlify/vue-i18n/no-raw-text': 'error',
       '@intlify/vue-i18n/no-missing-keys': 'error',
-      '@intlify/vue-i18n/no-unused-keys': ['error', { extensions: ['.ts', '.vue'] }],
+      // keys built at runtime: t(`detail.image.${k}`), t(`install.status.${s}`), t(`rpc.error.${code}`), t(`state.${kind}`)
+      '@intlify/vue-i18n/no-unused-keys': [
+        'error',
+        { extensions: ['.ts', '.vue'], ignores: ['/^detail\.image\./', '/^install\.status\./', '/^rpc\.error\./', '/^state\./'] },
+      ],
       'vue/multi-word-component-names': 'off',
     },
   },

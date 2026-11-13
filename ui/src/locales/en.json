@@ -13,6 +13,68 @@
   },
   "tasks": {
     "title": "Tasks",
-    "empty": "No tasks yet. Press F7 in the game to sample a surface."
+    "empty": "No tasks yet. Press F7 in the game to sample a surface.",
+    "noMatch": "No layer matches the filters.",
+    "search": "Search material or folder",
+    "filterState": "State",
+    "filterMap": "Map",
+    "refresh": "Refresh"
+  },
+  "detail": {
+    "none": "Select a layer on the left.",
+    "blendOf": "layer of {of}",
+    "copySetpos": "Copy setpos",
+    "copyPrompt": "Copy prompt",
+    "copyPath": "Copy path",
+    "copied": "Copied",
+    "prompt": "Prompt for the image generator",
+    "noPrompt": "The layer has no prompt yet.",
+    "saveAs": "Save the image as:",
+    "options": "Recipe options: {list}",
+    "images": "Generated images",
+    "noImages": "No image yet. Generate one from the prompt and save it as {name}.",
+    "install": "Install",
+    "processOnly": "Process only",
+    "gameRunning": "The game is running – the deploy will wait until it closes.",
+    "reserve": "Candidates from the addon reserve",
+    "layerText": "Whole layer block of prompt.txt",
+    "log": "Processing log",
+    "image": {
+      "hl2": "HL2 original",
+      "game": "In game now",
+      "new": "New texture",
+      "screen": "Screenshot"
+    }
+  },
+  "install": {
+    "status": {
+      "Deployed": "Deployed",
+      "Processed": "Processed, waiting for deploy",
+      "WaitingForGame": "Waiting for the game to close",
+      "Locked": "Another deploy is running",
+      "ProcessingFailed": "Processing failed",
+      "DeployFailed": "Deploy failed"
+    }
+  },
+  "rpc": {
+    "error": {
+      "badRequest": "Invalid request.",
+      "unknownMethod": "Unknown host method.",
+      "notFound": "Not found:",
+      "failed": "Error:",
+      "busy": "Another operation is running:",
+      "noImage": "No image ready for",
+      "notHosted": "Not available outside the app."
+    }
+  },
+  "state": {
+    "Unknown": "other",
+    "WaitingForImage": "waiting for image",
+    "ProcessingError": "processing error",
+    "SourceReady": "source ready",
+    "WaitingForConfirmation": "waiting for confirmation",
+    "WaitingForGameExit": "waiting for game exit",
+    "Deployed": "deployed",
+    "DeployError": "deploy error"
   }
 }
