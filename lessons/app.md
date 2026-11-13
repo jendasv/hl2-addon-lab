@@ -112,3 +112,9 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   (zámek existuje), jinak skončit.
 - **Pomalé testy mimo build (13. 11.)**: paritní testy upscalerů mají trait `Category=Slow`; `build.cmd` je vynechá
   (`--filter-not-trait`), `build.cmd fast slow` je pustí (V2 ~1 h, Upscayl ~10–17 min).
+- **`vpk_build nasad` „beze zmeny“ není chyba (13. 11.) [ověřeno: woodfloor007a, 11:41 falešná CHYBA, 11:53 NASAZENO]**: když
+  opakované zpracování vyrobí bajtově stejné soubory, `nasad --ok` nic nezapíše, skončí řádkem `beze zmeny` a **vlastní
+  kontrolu přeskočí** → aplikace čekala „lisi se 0“ a zapsala `CHYBA nasazeni (beze zmeny)`, přestože hra byla v pořádku.
+  → DeployService pak spustí `vpk_build.py kontrola` (jen čte) a rozhoduje podle jejího řádku.
+- **Build při otevřeném okně (13. 11.)**: běžící `AddonLab.exe` zamyká DLL v `bin\Release` → `build.cmd` skončí BUILD FAILED
+  (MSB3026), i když testy prošly. Před buildem okno zavřít; commit nespouštět řetězeně za buildem bez kontroly výsledku.

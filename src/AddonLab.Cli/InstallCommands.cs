@@ -33,7 +33,9 @@ internal static class InstallCommands
                 return 2;
             }
 
-            var png = parse.GetValue(image) is { } i ? Path.GetFullPath(i)
+            // a bare file name means surfaces\<name> (as the prompt's "Ulož jako" line names it)
+            var png = parse.GetValue(image) is { } i
+                ? (Path.GetFileName(i) == i && !File.Exists(i) ? Path.Combine(svc.Paths.Surfaces, i) : Path.GetFullPath(i))
                 : svc.Scan().Where(c => c.TaskPath == task).Select(c => c.Image).Order(StringComparer.Ordinal).LastOrDefault();
             if (png is null || !File.Exists(png))
             {

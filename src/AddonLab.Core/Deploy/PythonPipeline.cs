@@ -153,6 +153,9 @@ public sealed partial class PythonPipeline(PipelineOptions options, StepRunner? 
             .ToList();
     }
 
+    /// <summary>Last line of <c>vpk_build.py nasad --ok</c> when nothing changed (it then skips its own kontrola).</summary>
+    public const string NothingToPack = "beze zmeny";
+
     public static bool DeployMatches(string vpkLast) => DeployOk().IsMatch(vpkLast ?? "");
 
     /// <summary>VMT path of a material as check_all lists it.</summary>

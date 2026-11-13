@@ -161,6 +161,17 @@ public sealed class DeployTests : IDisposable
         (svc, _, _, _) = Service((s, a) => Ok(s, a, s == "vpk_build.py" ? "kontrola: hra vidi 1 souboru, custom_src+zaklad 2, lisi se 1\n" : ""));
         (await svc.DeployAsync("app", [], false, CancellationToken.None)).Status.Should().Be(DeployStatus.Mismatch);
 
+        // nothing new to pack (re-processing gave identical files, 13 Nov woodfloor007a): verify with the read-only kontrola
+        (svc, calls, _, _) = Service((s, a) => Ok(s, a, (s, a.Count > 0 ? a[0] : null) switch
+        {
+            ("vpk_build.py", "nasad") => "pak: souboru 1, beze zmeny 1 (crc kontrola 0), zapsat 0 (0 MB), odebrat 0; mrtva data 0 MB\nbeze zmeny\n",
+            ("vpk_build.py", "kontrola") => Lisi0,
+            _ => "",
+        }));
+        r = await svc.DeployAsync("app", ["wood/x"], false, CancellationToken.None);
+        (r.Status, r.Summary).Should().Be((DeployStatus.Deployed, Lisi0.TrimEnd()));
+        calls.Should().EndWith(["vpk_build.py nasad --ok", "vpk_build.py kontrola"]);
+
         (svc, calls, var ev, game) = Service((s, a) => Ok(s, a, ""));
         game.Running = true;
         (await svc.DeployAsync("app", ["a/b"], false, CancellationToken.None)).Status.Should().Be(DeployStatus.GameRunning);

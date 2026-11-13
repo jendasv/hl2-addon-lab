@@ -163,6 +163,17 @@ public sealed class DeployService(DeployLock deployLock, PythonPipeline pipeline
             return Fail(DeployStatus.StepFailed, $"CHYBA tools/vpk_build.py: {steps[^1].Last}");
         }
 
+        // "beze zmeny": nothing to pack (e.g. re-processing produced identical files) -> nasad skips its check, run it alone
+        if (vpk.Last == PythonPipeline.NothingToPack)
+        {
+            if (await Step("vpk_build.py", "kontrola").ConfigureAwait(false) is not { } check)
+            {
+                return Fail(DeployStatus.Mismatch, steps[^1].Last);
+            }
+
+            vpk = check;
+        }
+
         if (!PythonPipeline.DeployMatches(vpk.Last))
         {
             return Fail(DeployStatus.Mismatch, vpk.Last);

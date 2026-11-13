@@ -372,6 +372,9 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
   - **vložení obrázku v detailu** (přání uživatele 13. 11.): Ctrl+V, přetažení souboru / obrázku, tlačítko „Vložit ze
     schránky“ → `image.save` uloží PNG jako další volné `surfaces\<stem>_NN.png` (jiný formát UI převede na PNG, nic
     nepřepíše, zápis přes `.part` + přejmenování); čtení schránky povoleno jen vlastnímu UI;
+  - oprava 13. 11.: v detailu se točí jen kliknuté tlačítko kliknutého obrázku, obrázek úkolu má štítek stavu;
+    nasazení „beze zmeny“ se ověří `vpk_build.py kontrola` (dřív falešná CHYBA – woodfloor007a opraven živým nasazením 11:53);
+    `al install --image <jméno>` hledá holé jméno v `surfaces\`;
 - **13. 11. 2026 – F6 (nasazení, hlídač, instalace) – hotovo** (DoD: tok F7 → úkol → obrázek → `al install` → nasazeno 2× naostro – cliffface001a, dirtfloor006a; „lisi se 0“; souběh odmítnut; skála ověřena ve hře na screenshotu d2_coast_110003):
   - **zámek nasazení** (ADR-13): sdílený `C:\addonlab\tools\deploy_lock.py` + C# `Core.Deploy.DeployLock` nad stejným
     `out\deploy.lock`; `vpk_build.py nasad|zabal|vrat --ok` a `legacy\povrch.py deploy` pod zámkem (odmítnutí =
