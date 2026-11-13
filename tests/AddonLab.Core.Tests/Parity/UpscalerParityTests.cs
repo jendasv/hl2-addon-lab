@@ -58,7 +58,14 @@ public sealed class UpscalerParityTests
         var theirs = PngCodec.Decode(File.ReadAllBytes(up2)).Rgb;
         var ssim = Ssim.Compute(mine, theirs);
         TestContext.Current.SendDiagnosticMessage($"{material}: SSIM {ssim:0.0000} on {up.Device}");
-        await Task.CompletedTask;
+
+        // samples for a visual comparison: parity\upscale_vzorek\<case>_onnx.png / _upscayl.png + ssim.txt
+        var sample = Path.Combine(Corpus.AppRoot, "parity", "upscale_vzorek");
+        Directory.CreateDirectory(sample);
+        await File.WriteAllBytesAsync(Path.Combine(sample, caseName + "_onnx.png"), PngCodec.EncodeRgb(mine), TestContext.Current.CancellationToken);
+        File.Copy(up2, Path.Combine(sample, caseName + "_upscayl.png"), overwrite: true);
+        await File.AppendAllTextAsync(Path.Combine(sample, "ssim.txt"),
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{material}\t{ssim:0.0000}\t{up.Device}\r\n"), TestContext.Current.CancellationToken);
 
         (mine.Width, mine.Height).Should().Be((theirs.Width, theirs.Height));
         ssim.Should().BeGreaterThanOrEqualTo(Threshold, $"SSIM vs Upscayl ({up.Device})");

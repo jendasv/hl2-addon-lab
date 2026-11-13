@@ -100,7 +100,8 @@ internal static class ModelCommands
 
         var input = new Argument<string>("input") { Description = T("cli.upscale.input") };
         var output = new Argument<string>("output") { Description = T("cli.upscale.output") };
-        var upscale = new Command("upscale", T("cli.upscale.description")) { input, output };
+        var compare = new Option<string?>("--compare") { Description = T("cli.upscale.compare") };
+        var upscale = new Command("upscale", T("cli.upscale.description")) { input, output, compare };
         upscale.SetAction(async (parse, ct) =>
         {
             var ai = services.GetRequiredService<AiContext>();
@@ -117,6 +118,12 @@ internal static class ModelCommands
                 };
                 await up.UpscaleAsync(Path.GetFullPath(parse.GetValue(input)!), Path.GetFullPath(parse.GetValue(output)!), ct);
                 Console.WriteLine(T("cli.upscale.done", sw.Elapsed.TotalSeconds.ToString("0", CultureInfo.InvariantCulture), up.Device, parse.GetValue(output)));
+                if (parse.GetValue(compare) is { } reference)
+                {
+                    var mine = AddonLab.Imaging.Png.PngCodec.Decode(File.ReadAllBytes(Path.GetFullPath(parse.GetValue(output)!))).Rgb;
+                    var other = AddonLab.Imaging.Png.PngCodec.Decode(File.ReadAllBytes(Path.GetFullPath(reference))).Rgb;
+                    Console.WriteLine(T("cli.upscale.ssim", AddonLab.Imaging.Ssim.Compute(mine, other).ToString("0.0000", CultureInfo.InvariantCulture), reference));
+                }
                 return 0;
             }
             catch (InvalidOperationException ex)

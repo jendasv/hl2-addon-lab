@@ -286,4 +286,10 @@
   <data name="error.agent" xml:space="preserve">
     <value>Agent CLI: {0}</value>
   </data>
+  <data name="cli.upscale.compare" xml:space="preserve">
+    <value>Reference image (e.g. the Upscayl result) – print SSIM against it</value>
+  </data>
+  <data name="cli.upscale.ssim" xml:space="preserve">
+    <value>SSIM {0} against {1}</value>
+  </data>
 </root>

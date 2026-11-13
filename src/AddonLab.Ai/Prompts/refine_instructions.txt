@@ -15,6 +15,9 @@ Současný negativní prompt: {negative}
 - Napiš lepší prompt v češtině. Zachovej rozvržení a měřítko originálu z hl2_*.png (počet, směr a velikost prvků, spáry, okraje) a vzhled podle screenshotu ze hry; dodrž poměr stran a bezešvost z rozboru.
 - Pohled kolmo shora bez perspektivy, rovnoměrné rozptýlené světlo, bez vržených stínů, odlesků a lesku, žádný text ani vodoznak.
 - Drž se zásad pro povrchy (pokud jsou uvedené) – recepty, pasti a ověřené formulace mají přednost.
-- Prompt rozděl do 2–4 odstavců oddělených prázdným řádkem. Negativ napiš jako jeden řádek, položky oddělené čárkou.
+- Prompt rozděl do 2–4 odstavců oddělených prázdným řádkem. Co na obrázku být nemá, popiš hlavně kladně v promptu
+  (např. „matné dřevo“ místo „bez lesku“). Negativ napiš jako jeden řádek, nejvýš 10 nejdůležitějších položek oddělených
+  čárkou – jen věci, které generátor u tohoto povrchu opravdu dělá špatně (ChatGPT nemá pole pro negativní prompt;
+  negativ se mu přiloží jako věta „Na obrázku nesmí být: …“ a dlouhý seznam spíš škodí).
 - Do poznámky krátce (1–3 věty) napiš, co jsi změnil a proč.
 - Nic nezapisuj do souborů a nespouštěj příkazy – jen čti podklady a odpověz ve strukturovaném výstupu.

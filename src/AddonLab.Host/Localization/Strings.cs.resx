@@ -286,4 +286,10 @@
   <data name="error.agent" xml:space="preserve">
     <value>AI CLI: {0}</value>
   </data>
+  <data name="cli.upscale.compare" xml:space="preserve">
+    <value>Referenční obrázek (např. výsledek Upscaylu) – vypíše SSIM proti němu</value>
+  </data>
+  <data name="cli.upscale.ssim" xml:space="preserve">
+    <value>SSIM {0} proti {1}</value>
+  </data>
 </root>
