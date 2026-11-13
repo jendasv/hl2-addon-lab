@@ -102,9 +102,10 @@ watch(() => `${tasks.selected?.folder}|${tasks.selected?.material}`, () => loadP
         {{ t('refine.running') }}
       </n-text>
     </n-space>
-    <template v-if="proposal?.block">
+    <!-- an applied proposal is already the prompt above – shown again only after a new Refine with Claude -->
+    <template v-if="proposal?.block && !proposal.applied">
       <n-text strong>
-        {{ proposal.applied ? t('refine.appliedProposal') : t('refine.proposal') }}
+        {{ t('refine.proposal') }}
       </n-text>
       <pre class="proposal">{{ proposal.block }}</pre>
       <n-text
@@ -114,7 +115,6 @@ watch(() => `${tasks.selected?.folder}|${tasks.selected?.material}`, () => loadP
         {{ t('refine.note', { note: proposal.note }) }}
       </n-text>
       <n-button
-        v-if="!proposal.applied"
         size="small"
         type="primary"
         :loading="applying"

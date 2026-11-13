@@ -165,8 +165,7 @@
       "Conflict": "Blok PROMPT se po vzniku návrhu změnil – nic jsem nezměnil. Upřesni znovu.",
       "NoProposal": "Zatím není žádný návrh.",
       "NoLayer": "Vrstva v prompt.txt není."
-    },
-    "appliedProposal": "Návrh Clauda (už použitý):"
+    }
   },
   "settings": {
     "title": "Nastavení",

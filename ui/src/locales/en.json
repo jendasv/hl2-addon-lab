@@ -165,8 +165,7 @@
       "Conflict": "The PROMPT block changed after the proposal was made – nothing changed. Refine again.",
       "NoProposal": "There is no proposal yet.",
       "NoLayer": "The layer is not in prompt.txt."
-    },
-    "appliedProposal": "Claude proposal (already applied):"
+    }
   },
   "settings": {
     "title": "Settings",
