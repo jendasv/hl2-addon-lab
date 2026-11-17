@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>AddonLab.App</RootNamespace>
     <AssemblyName>AddonLab</AssemblyName>
+    <ApplicationIcon>Assets/addonlab.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AddonLab.Host\AddonLab.Host.csproj" />
@@ -12,6 +13,10 @@
   <!-- Built Vue app (npm run build) is copied next to the exe and served via a WebView2 virtual host. -->
   <ItemGroup>
     <Content Include="..\..\ui\dist\**\*" LinkBase="ui" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Window/taskbar icon; regenerate with Assets/make_icon.ps1 -->
+  <ItemGroup>
+    <Resource Include="Assets/addonlab.ico" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />

@@ -38,6 +38,15 @@ const theme = computed(() => (osTheme.value === 'dark' ? darkTheme : null))
 const hosted = isHosted()
 const tasks = useTasksStore()
 const dark = computed(() => osTheme.value === 'dark')
+// Native scrollbars (overflow: auto, also in teleported modals) and form controls follow the theme.
+watch(
+  dark,
+  (isDark) => {
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+    document.documentElement.classList.toggle('al-dark-root', isDark)
+  },
+  { immediate: true },
+)
 
 const host = useHostStore()
 const showEvents = ref(false)
@@ -163,4 +172,12 @@ onMounted(() => {
 <style>
 .al-light { --al-border: #e0e0e6; --al-accent: #18a058; --al-selected: rgba(24, 160, 88, 0.08); }
 .al-dark { --al-border: #3a3a40; --al-accent: #63e2b7; --al-selected: rgba(99, 226, 183, 0.1); }
+/* native scrollbars styled like the Naive UI ones (thin, rounded) */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.25); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.4); }
+.al-dark-root body { background: #101014; }
+.al-dark-root ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+.al-dark-root ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
 </style>

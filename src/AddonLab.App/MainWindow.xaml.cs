@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         _services = services;
         _store = services.GetRequiredService<SettingsStore>();
         InitializeComponent();
+        DarkTitleBar.Attach(this);
         Loaded += async (_, _) => await InitializeWebAsync();
         Closed += async (_, _) => await ShutdownAsync();
     }
