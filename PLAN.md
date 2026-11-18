@@ -358,6 +358,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – zpracování textur s pevným rozvržením (hlášení uživatele, plasterwall029e)**: dveře po zpracování
+  větší, posunuté a oříznuté. Příčina: `--prolnutx=96` (z receptu pro textury bezešvé jen v jedné ose) uřízne 96 px
+  a ořez na čtverec obrázek zvětší o 10 %. U `rozbor.bezesva = false` teď instalace volá OwnSurface s `keepLayout`
+  → `Imaging.EdgeMatch` srovná okraje na místě (rozměr i rozvržení zůstanou); orákulum/parita beze změny
+  (`keepLayout` false), CLI `al surface build --keep-layout`. Čeká: znovu nainstalovat `plasterwall029e_02.png`
+  (zavřená hra) + test ve hře.
 - **18. 11. 2026 – pevné rozvržení (přání uživatele, plasterwall029e)**: dveře ve zdi vyšly s nebem nahoře, schodem
   dole a jinak členěné. Textury, které nejsou bezešvé ve všech směrech (řádek vrstvy `bezešvá jen …`/`není bezešvá`),
   teď místo věty o měřítku dostanou `PromptTemplate.KeepLayoutNote` (úprava přiloženého originálu, přesně stejné tvary,

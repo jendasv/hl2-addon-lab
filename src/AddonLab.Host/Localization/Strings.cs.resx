@@ -310,6 +310,9 @@
   <data name="cli.surface.build.upscaler" xml:space="preserve">
     <value>Upscaler pro tento povrch (ultrasharp-v1 = Upscayl, ultrasharp-v2 = ONNX); výchozí z nastavení</value>
   </data>
+  <data name="cli.surface.build.keepLayout" xml:space="preserve">
+    <value>Pevné rozvržení (dveře, okno, lem): --prolnutx/y srovná okraje na místě, bez ořezu a bez změny měřítka</value>
+  </data>
   <data name="cli.deploy.description" xml:space="preserve">
     <value>Nasadit custom_src do hry (Python pipeline pod zámkem nasazení, jen se zavřenou hrou)</value>
   </data>

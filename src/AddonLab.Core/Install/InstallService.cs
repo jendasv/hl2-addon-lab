@@ -62,6 +62,16 @@ public sealed partial class InstallService(
     /// Images matching a layer (<c>re.match(re.escape(soubor) + r"_\d+\.png$", f, re.I)</c>, older than 3 s) that were not
     /// processed yet (key <c>"&lt;file&gt;|&lt;int mtime&gt;"</c> not in <c>obrazky</c>).
     /// </summary>
+    /// <summary>
+    /// The texture has a fixed layout mapped onto the geometry (analysis <c>bezesva</c> false – door, window, trim): the
+    /// edge blend must not crop and rescale it (user 18 Nov, plasterwall029e).
+    /// </summary>
+    public static bool KeepsLayout(TaskFile task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        return task.Root["rozbor"]?["bezesva"] is JsonValue v && v.TryGetValue(out bool seamless) && !seamless;
+    }
+
     public IReadOnlyList<ImageCandidate> Scan()
     {
         var result = new List<ImageCandidate>();
@@ -147,7 +157,7 @@ public sealed partial class InstallService(
         OwnSurfaceResult r;
         try
         {
-            r = await ownSurface(upscaler).RunAsync(image, mat, u.Options, cancellationToken).ConfigureAwait(false);
+            r = await ownSurface(upscaler).RunAsync(image, mat, u.Options, cancellationToken, KeepsLayout(u)).ConfigureAwait(false);
             writer.Write(logPath, PyText.Encode(r.Log, PyText.Utf8)); // text mode -> CRLF like the oracle
         }
         catch (OwnSurfaceException ex)

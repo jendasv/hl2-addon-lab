@@ -19,7 +19,8 @@ internal static class SurfaceCommands
         var opt = new Option<string[]>("--opt") { Description = T("cli.surface.build.option"), AllowMultipleArgumentsPerToken = false };
         var up2 = new Option<string?>("--up2") { Description = T("cli.surface.build.up2") };
         var upModel = new Option<string?>("--upscaler") { Description = T("cli.surface.build.upscaler") };
-        var build = new Command("build", T("cli.surface.build.description")) { image, material, opt, up2, upModel };
+        var keepLayout = new Option<bool>("--keep-layout") { Description = T("cli.surface.build.keepLayout") };
+        var build = new Command("build", T("cli.surface.build.description")) { image, material, opt, up2, upModel, keepLayout };
         build.SetAction(async (parse, ct) =>
         {
             var args = new List<string>();
@@ -40,7 +41,7 @@ internal static class SurfaceCommands
                 up2Path is null ? services.GetRequiredService<AiContext>().CreateUpscaler(language, parse.GetValue(upModel)) : new FileUpscaler(Path.GetFullPath(up2Path)));
             try
             {
-                var r = await own.RunAsync(parse.GetValue(image)!, parse.GetValue(material)!, args, ct);
+                var r = await own.RunAsync(parse.GetValue(image)!, parse.GetValue(material)!, args, ct, parse.GetValue(keepLayout));
                 Console.Write(r.Log);
                 Console.WriteLine(T("cli.surface.build.done", r.Color, r.FullScale ? "scale_fix_update" : "make_fixes"));
                 return 0;

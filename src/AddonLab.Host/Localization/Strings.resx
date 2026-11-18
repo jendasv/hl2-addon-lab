@@ -310,6 +310,9 @@
   <data name="cli.surface.build.upscaler" xml:space="preserve">
     <value>Upscaler for this surface (ultrasharp-v1 = Upscayl, ultrasharp-v2 = ONNX); default from the settings</value>
   </data>
+  <data name="cli.surface.build.keepLayout" xml:space="preserve">
+    <value>Fixed layout (door, window, trim): --prolnutx/y matches the edges in place, no crop and no rescale</value>
+  </data>
   <data name="cli.deploy.description" xml:space="preserve">
     <value>Deploy custom_src into the game (Python pipeline under the deploy lock, game closed only)</value>
   </data>

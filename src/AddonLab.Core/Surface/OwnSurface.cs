@@ -58,13 +58,18 @@ public sealed class OwnSurface(OwnSurfacePaths paths, GameFileSystem baseFs, IUp
 {
     private const string Relief = "0.25";
 
-    public async Task<OwnSurfaceResult> RunAsync(string source, string texture, IReadOnlyList<string> args, CancellationToken cancellationToken)
+    /// <summary>
+    /// Processes a generator image. <c>keepLayout</c> = the texture has a fixed layout (not seamless in both directions –
+    /// <c>rozbor.bezesva</c> false): the edge blend <c>--prolnut*</c> matches the edges in place (<see cref="EdgeMatch"/>)
+    /// instead of cropping and rescaling (app addition 18 Nov; false = exactly the oracle).
+    /// </summary>
+    public async Task<OwnSurfaceResult> RunAsync(string source, string texture, IReadOnlyList<string> args, CancellationToken cancellationToken, bool keepLayout = false)
     {
         ArgumentNullException.ThrowIfNull(texture);
         var log = new StringBuilder();
         try
         {
-            return await RunCoreAsync(Path.GetFullPath(source), texture, args, log, cancellationToken).ConfigureAwait(false);
+            return await RunCoreAsync(Path.GetFullPath(source), texture, args, keepLayout, log, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OwnSurfaceException and not OperationCanceledException)
         {
@@ -72,7 +77,7 @@ public sealed class OwnSurface(OwnSurfacePaths paths, GameFileSystem baseFs, IUp
         }
     }
 
-    private async Task<OwnSurfaceResult> RunCoreAsync(string src, string texture, IReadOnlyList<string> args, StringBuilder log, CancellationToken ct)
+    private async Task<OwnSurfaceResult> RunCoreAsync(string src, string texture, IReadOnlyList<string> args, bool keepLayout, StringBuilder log, CancellationToken ct)
     {
         var t0 = time.GetTimestamp();
         void Print(string s) => log.Append(s).Append('\n');
@@ -147,7 +152,16 @@ public sealed class OwnSurface(OwnSurfacePaths paths, GameFileSystem baseFs, IUp
         }
 
         string srcImg;
-        if (opts.Has("prolnutx") || opts.Has("prolnuty"))
+        if (keepLayout && (opts.Has("prolnutx") || opts.Has("prolnuty")) && !opts.Has("crop"))
+        {
+            // fixed layout (door, window, trim): match the edges in place – no crop, no rescale, the layout stays (18 Nov)
+            var prep = Path.Combine(wd, "tile.png");
+            (iw, ih) = EdgeMatch.Match(src, prep, int.Parse(opts.Get("prolnutx", "0"), CultureInfo.InvariantCulture),
+                int.Parse(opts.Get("prolnuty", "0"), CultureInfo.InvariantCulture));
+            Print($"dlazdice: pevne rozvrzeni – okraje srovnany bez orezu {opts.Get("prolnutx", "0")}/{opts.Get("prolnuty", "0")} px -> {iw}x{ih}");
+            srcImg = prep;
+        }
+        else if (opts.Has("prolnutx") || opts.Has("prolnuty"))
         {
             var crop = opts.Has("crop") && opts["crop"] != "auto" ? Ints(opts["crop"]!) : null;
             var prep = Path.Combine(wd, "tile.png");
