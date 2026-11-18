@@ -147,3 +147,6 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **Kontextové menu WebView2 (18. 11.) [odhad – ověřit v GUI]**: vlastní položka přes `ContextMenuRequested` +
   `Environment.CreateContextMenuItem`; podnabídka „Další nástroje“ se hledá jako `Kind == Submenu` se jménem obsahujícím
   `tools`, jinak se položka přidá na konec menu.
+- **Bash heredoc s Pythonem a `\n` (18. 11.) [ověřeno]**: `\\n` / `\n` uvnitř heredocu skončí v souboru jako
+  skutečný konec řádku (`out\near_area.json` → `out` + nový řádek + `ear_area.json` ve spec, rozbitý C# řetězec
+  v testu). Úpravy textu se zpětnými lomítky jen přes Edit/Write nebo skript uložený nástrojem Write.

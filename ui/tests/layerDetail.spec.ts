@@ -106,6 +106,7 @@ describe('layer detail', () => {
 
     expect(w.get('pre.text').text()).toBe('Obrázek ve formátu 1:1.\n\nbrick wall')
     expect(w.find('[data-test="generator-note"]').exists()).toBe(true)
+    expect(w.find('[data-test="scale-note"]').exists()).toBe(true)
     expect(w.find('[data-test="region-paste-hint"]').exists()).toBe(true)
     const source = w.get('[data-test="source-image"]')
     expect(source.find('[data-test="edit-region"]').exists()).toBe(true)

@@ -31,6 +31,7 @@
     "blendOf": "layer of {of}",
     "copySetpos": "Copy setpos",
     "copyPrompt": "Copy prompt",
+    "scaleNote": "The prompt starts with a scale and tiling note: the real area of one tile in the game, a zoomed-out view with a lot of material and no prominent motifs.",
     "copyPath": "Copy path",
     "copied": "Copied",
     "prompt": "Prompt for the image generator",

@@ -358,6 +358,14 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – prompty: oddálený záběr a jednolitá plocha (přání uživatele)**: Gemini i s upřesněným promptem
+  (3,25 m) kreslilo kamínky asi 2× větší a výrazné motivy (díra, prasklina, velké skvrny), které se při opakování
+  poznají. Každý kopírovaný prompt teď začíná větou „Měřítko a opakování“ (`PromptScale.Note`, vždy, i u starých
+  promptů; plocha z map, jinak odhad 3,25 m): oddálený záběr z 4–5 m, hodně materiálu, drobné prvky velmi malé
+  a početné, střídání partií v mnoha malých ostrůvcích s nízkým kontrastem, žádný poznatelný motiv; pravidelné prvky
+  (spáry, cihly) podle popisu. Totéž pravidlo dostává Claude při upřesnění. Nový návrh concretefloor027a (25–40 ostrůvků,
+  zrna 0,1–0,2 %, bez velkých polí) čeká na Použít návrh + test v Gemini. Kdyby Gemini měřítko dál ignorovalo:
+  oddálení hotového obrázku úpravou v Gemini, záloha `own_surface --opakovat=2`.
 - **18. 11. 2026 – měřítko v promptu (přání uživatele, concretefloor027a)**: generátor kreslil výřez zblízka a hra ho roztáhla
   na celou dlaždici. Upřesnění Claudem teď dostane skutečnou plochu jednoho opakování textury z map (`out\near_area.json`,
   jednotky na šířku textury × 2,54 cm, jako u Poly Haven; concretefloor027a 3,25 m – Claude dřív odhadl 2,4 m) a pravidlo

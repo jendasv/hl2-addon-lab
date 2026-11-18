@@ -58,15 +58,27 @@ public static partial class PromptScale
     /// <summary>Whether a prompt already states an area in metres (e.g. „asi 2,4 × 2,4 m“).</summary>
     public static bool MentionsArea(string? prompt) => prompt is not null && AreaRe().IsMatch(prompt);
 
-    /// <summary>Generator note on the scale (Czech prompt data); <paramref name="perHalf"/> = the 2:1 note asks for two variants.</summary>
+    /// <summary>
+    /// Generator note on the scale and tiling (Czech prompt data; user 18 Nov): the image is one tile repeated in a grid →
+    /// a zoomed-out view with a lot of material, tiny numerous details, a monolithic look without a recognizable motif.
+    /// Goes in front of every prompt and wins over an older area stated in the text. <paramref name="perHalf"/> = the
+    /// 2:1 note asks for two variants.
+    /// </summary>
     public static string Note(TileSize tile, bool perHalf)
     {
         ArgumentNullException.ThrowIfNull(tile);
         var size = SizeText(tile);
-        return (perHalf ? $"Měřítko: každá polovina zachycuje celou plochu asi {size}" : $"Měřítko: obrázek zachycuje celou plochu asi {size}")
-            + " – jako fotografie pořízená kolmo k povrchu z odstupu několika metrů, ne detailní záběr zblízka. "
-            + "Drobné prvky (zrnka, kamínky, póry, vlákna) jsou proto v obrázku malé a je jich hodně; větší prvky "
-            + "(spáry, cihly, prkna, desky, skvrny) mají skutečnou velikost vzhledem k této ploše.";
+        return (perHalf
+                ? $"Měřítko a opakování: každá polovina je jedna dlaždice, kterou hra opakuje v mřížce a roztáhne na plochu asi {size}."
+                : $"Měřítko a opakování: obrázek je jedna dlaždice, kterou hra opakuje v mřížce a roztáhne na plochu asi {size}.")
+            + " Zachyť celou tuto plochu – oddálený záběr kolmo na povrch jako z výšky 4–5 metrů, ne detailní záběr zblízka;"
+            + " v obrázku je hodně materiálu. Drobné prvky (zrnka, kamínky, póry, vlákna, škrábance, drobné skvrnky) jsou velmi"
+            + " malé a je jich velké množství, rozptýlené rovnoměrně po celé ploše. Plocha působí jako jednolitý celek: střídání"
+            + " odlišných partií (např. hladší a hrubší místa) je jemné – v mnoha menších nepravidelných ostrůvcích s měkkými"
+            + " přechody a nízkým kontrastem, ne v několika velkých útvarech. Žádný výrazný jednotlivý motiv, který by šel při"
+            + " opakování poznat – žádná velká díra, výrazná dlouhá prasklina, velká tmavá skvrna, louže ani nápadný osamělý"
+            + " kámen. Pravidelné prvky (spáry, cihly, prkna, desky, nýty), pokud je popis uvádí, zůstávají podle popisu."
+            + " Pokud text níže uvádí jinou velikost plochy nebo větší prvky, platí tato věta.";
     }
 
     /// <summary>Text for the refine instructions: size, whether it is measured, and the rule.</summary>

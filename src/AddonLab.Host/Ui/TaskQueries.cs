@@ -113,17 +113,19 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
 
         var log = Path.Combine(dir, $"zpracovani_{stem}.log");
         var next = NextImage(stem);
-        var ratio = LayerRatio(layerText, Path.Combine(dir, $"hl2_{stem}.png"));
+        var hl2 = Path.Combine(dir, $"hl2_{stem}.png");
+        var ratio = LayerRatio(layerText, hl2);
         return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, reserve, layerText,
             Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"],
-            ratio, Sources(stem), GeneratorNote(u.Material, layerText, prompt, ratio));
+            ratio, Sources(stem), prompt is null ? null : GeneratorNote(u.Material, layerText, hl2, ratio));
     }
 
     /// <summary>
-    /// Notes put in front of the prompt for the generator: 2:1 → a 1:1 image with two variants; scale → the real area of one
-    /// tile from the maps, only when the prompt does not state an area itself (a refined prompt does, 18 Nov).
+    /// Notes put in front of every prompt for the generator (user 18 Nov): 2:1 → a 1:1 image with two variants; always the
+    /// scale and tiling note – the real area of one tile from the maps (estimate when unknown), a zoomed-out view with
+    /// a lot of material, no recognizable motif. It wins over an older area stated in the prompt text.
     /// </summary>
-    private string? GeneratorNote(string? material, string? layerText, string? prompt, string? ratio)
+    private string? GeneratorNote(string? material, string? layerText, string hl2Png, string? ratio)
     {
         var notes = new List<string>();
         var twoToOne = ratio == RegionRatio;
@@ -132,13 +134,34 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             notes.Add(Core.Prompts.PromptTemplate.TwoToOneSquareNote);
         }
 
-        if (material is not null && nearArea is not null && !Core.Prompts.PromptScale.MentionsArea(prompt)
-            && Core.Prompts.PromptScale.LayerTexture(layerText) is { } t)
+        if (material is not null && TextureSize(layerText, hl2Png) is { } size)
         {
-            notes.Add(Core.Prompts.PromptScale.Note(Core.Prompts.PromptScale.Tile(nearArea, material, t.W, t.H), twoToOne));
+            notes.Add(Core.Prompts.PromptScale.Note(Core.Prompts.PromptScale.Tile(nearArea, material, size.W, size.H), twoToOne));
         }
 
         return notes.Count > 0 ? string.Join("\n\n", notes) : null;
+    }
+
+    /// <summary>Full HL2 texture size: the layer line, else <c>hl2_&lt;stem&gt;.png</c>.</summary>
+    private static (int W, int H)? TextureSize(string? layerText, string hl2Png)
+    {
+        if (Core.Prompts.PromptScale.LayerTexture(layerText) is { } t)
+        {
+            return (t.W, t.H);
+        }
+
+        if (!File.Exists(hl2Png))
+        {
+            return null;
+        }
+
+        var head = new byte[24];
+        using (var f = File.OpenRead(hl2Png))
+        {
+            f.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        }
+
+        return ImageSaver.PngSize(head) is { } s ? (s.Width, s.Height) : null;
     }
 
     /// <summary>The only ratio with a source image + region editor for now (user 18 Nov).</summary>
@@ -172,18 +195,7 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             return Core.Analysis.Recipe.Ratio(t.X1 - t.X0, t.Y1 - t.Y0);
         }
 
-        if (!File.Exists(hl2Png))
-        {
-            return null;
-        }
-
-        var head = new byte[24];
-        using (var f = File.OpenRead(hl2Png))
-        {
-            f.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
-        }
-
-        return ImageSaver.PngSize(head) is { } size ? Core.Analysis.Recipe.Ratio(size.Width, size.Height) : null;
+        return TextureSize(null, hl2Png) is { } size ? Core.Analysis.Recipe.Ratio(size.W, size.H) : null;
     }
 
     /// <summary>Task file of a layer: the folder's <c>ukol_*.json</c> with this material.</summary>

@@ -276,12 +276,20 @@ async function removeImage(image: string): Promise<void> {
         </n-button>
       </template>
       <n-text
-        v-if="d.prompt && d.generatorNote"
+        v-if="d.prompt && d.generatorNote && d.ratio === REGION_RATIO"
         depth="3"
         style="display: block; margin-bottom: 6px"
         data-test="generator-note"
       >
         {{ t('region.promptNote', { ratio: d.ratio }) }}
+      </n-text>
+      <n-text
+        v-if="d.prompt && d.generatorNote"
+        depth="3"
+        style="display: block; margin-bottom: 6px"
+        data-test="scale-note"
+      >
+        {{ t('detail.scaleNote') }}
       </n-text>
       <pre
         v-if="d.prompt"

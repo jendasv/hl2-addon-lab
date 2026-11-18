@@ -31,6 +31,7 @@
     "blendOf": "vrstva {of}",
     "copySetpos": "Kopírovat setpos",
     "copyPrompt": "Kopírovat prompt",
+    "scaleNote": "Na začátku promptu je věta o měřítku a opakování: skutečná plocha jedné dlaždice ve hře, oddálený záběr s hodně materiálem a bez výrazných motivů.",
     "copyPath": "Kopírovat cestu",
     "copied": "Zkopírováno",
     "prompt": "Prompt pro generátor obrázků",

@@ -148,8 +148,9 @@ public sealed class PromptRefinementTests : IDisposable
         var wall = PromptScale.Tile(near, "concrete/wall", 512, 256);
         PromptScale.SizeText(wall).Should().Be("3,25 × 1,63 m");
         PromptScale.Tile(near, "other/x", 512, 512).Estimated.Should().BeTrue();
-        PromptScale.Note(wall, perHalf: true).Should().StartWith("Měřítko: každá polovina zachycuje celou plochu asi 3,25 × 1,63 m")
-            .And.Contain("ne detailní záběr zblízka");
+        PromptScale.Note(wall, perHalf: true).Should().StartWith("Měřítko a opakování: každá polovina je jedna dlaždice")
+            .And.Contain("plochu asi 3,25 × 1,63 m").And.Contain("ne detailní záběr zblízka");
+        PromptScale.Note(floor, perHalf: false).Should().StartWith("Měřítko a opakování: obrázek je jedna dlaždice");
 
         PromptScale.LayerTexture("x\r\nHL2 textura 512x256, využito 0,0–512,256, není bezešvá").Should().Be((512, 256, 0, 0, 512, 256));
         PromptScale.LayerTexture("bez řádku").Should().BeNull();
