@@ -50,6 +50,9 @@ function openRegion(name: string): boolean {
   return true
 }
 
+/** Thumbnails fit the fixed tile box whole (contain), centred – a 1:1 source and 2:1 crops look aligned. */
+const thumbImg = { style: 'max-width: 210px; max-height: 156px; display: block;' }
+
 const promptText = computed(() => (d.value?.prompt ? promptForClipboard(d.value.prompt, d.value.generatorNote) : ''))
 
 const previews = computed(() => {
@@ -375,8 +378,8 @@ async function removeImage(image: string): Promise<void> {
             <n-image
               :src="s.url"
               :alt="s.name"
-              width="160"
-              object-fit="cover"
+              object-fit="contain"
+              :img-props="thumbImg"
             />
             <n-popconfirm
               :positive-text="t('detail.removeYes')"
@@ -400,26 +403,30 @@ async function removeImage(image: string): Promise<void> {
               {{ t('detail.removeConfirm', { name: s.name }) }}
             </n-popconfirm>
           </div>
-          <n-space
-            :size="4"
-            align="center"
+          <n-text
+            class="name"
+            :title="s.name"
           >
-            <n-text>{{ s.name }}</n-text>
+            {{ s.name }}
+          </n-text>
+          <div class="tags">
             <n-tag
               size="small"
               type="warning"
             >
               {{ t('region.sourceTag') }}
             </n-tag>
-          </n-space>
-          <n-button
-            size="small"
-            type="primary"
-            data-test="edit-region"
-            @click="openRegion(s.name)"
-          >
-            {{ t('region.open') }}
-          </n-button>
+          </div>
+          <div class="actions">
+            <n-button
+              size="small"
+              type="primary"
+              data-test="edit-region"
+              @click="openRegion(s.name)"
+            >
+              {{ t('region.open') }}
+            </n-button>
+          </div>
         </div>
         <div
           v-for="s in d.surfaces"
@@ -430,8 +437,8 @@ async function removeImage(image: string): Promise<void> {
             <n-image
               :src="s.url"
               :alt="s.name"
-              width="160"
-              object-fit="cover"
+              object-fit="contain"
+              :img-props="thumbImg"
             />
             <n-popconfirm
               :positive-text="t('detail.removeYes')"
@@ -455,13 +462,14 @@ async function removeImage(image: string): Promise<void> {
               {{ s.name === d.summary.image ? t('detail.removeCurrent', { name: s.name }) : t('detail.removeConfirm', { name: s.name }) }}
             </n-popconfirm>
           </div>
-          <n-space
-            :size="4"
-            align="center"
+          <n-text
+            class="name"
+            :strong="s.name === d.summary.image"
+            :title="s.name"
           >
-            <n-text :strong="s.name === d.summary.image">
-              {{ s.name }}
-            </n-text>
+            {{ s.name }}
+          </n-text>
+          <div class="tags">
             <n-tag
               v-if="isRunning(s.name, false) || isRunning(s.name, true)"
               size="small"
@@ -479,8 +487,8 @@ async function removeImage(image: string): Promise<void> {
             >
               {{ t(stateKey(d.summary.state.kind)) }}
             </n-tag>
-          </n-space>
-          <n-space :size="4">
+          </div>
+          <div class="actions">
             <n-button
               size="small"
               type="primary"
@@ -500,7 +508,7 @@ async function removeImage(image: string): Promise<void> {
             >
               {{ t('detail.processOnly') }}
             </n-button>
-          </n-space>
+          </div>
         </div>
       </div>
       <n-alert
@@ -559,9 +567,20 @@ async function removeImage(image: string): Promise<void> {
 .previews { display: flex; flex-wrap: wrap; gap: 12px; }
 .previews figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .previews figcaption { font-size: 12px; opacity: 0.7; }
-.surfaces { display: flex; flex-wrap: wrap; gap: 12px; }
-.surface { display: flex; flex-direction: column; gap: 4px; }
-.thumb { position: relative; width: 160px; }
+/* equal tiles: fixed thumbnail box (whole image centred both ways), one-line name, tag row, buttons at the bottom */
+.surfaces { display: grid; grid-template-columns: repeat(auto-fill, 236px); gap: 12px; }
+.surface {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box;
+  padding: 8px; border: 1px solid var(--al-border); border-radius: 6px;
+}
+.thumb {
+  position: relative; width: 218px; height: 164px; display: flex; align-items: center; justify-content: center;
+  background: rgba(127, 127, 127, 0.08); border-radius: 4px;
+}
+.thumb :deep(.n-image) { display: flex; align-items: center; justify-content: center; max-width: 100%; max-height: 100%; }
+.name { width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tags { min-height: 22px; display: flex; align-items: center; justify-content: center; }
+.actions { margin-top: auto; display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
 .thumb .remove { position: absolute; top: 4px; right: 4px; opacity: 0; transition: opacity 0.15s; }
 .thumb:hover .remove, .thumb .remove:focus-visible { opacity: 1; }
 .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font-family: Consolas, monospace; font-size: 12px; max-height: 360px; overflow: auto; }
