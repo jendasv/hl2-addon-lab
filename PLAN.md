@@ -358,6 +358,19 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – textury 2:1: prompt s variantou A a editor oblasti (přání uživatele) – implementováno, čeká na test v GUI**:
+  - Gemini neumí poměr 2:1 → u vrstvy 2:1 začíná zobrazený i kopírovaný prompt odstavcem „obrázek 1:1, dvě varianty 2:1 nad
+    sebou“ (`PromptTemplate.TwoToOneSquareNote`, `LayerDetail.generatorNote`). **Rozhodnutí: přídavek jen v UI** – prompt.txt,
+    šablona a `legacy\povrch.py` beze změny (parita zůstává), platí i pro existující a Claudem upřesněné prompty;
+  - vložený obrázek, který u vrstvy 2:1 není 2:1, se uloží jako zdroj `surfaces\<stem>_zdroj_NN.png` (hlídač ani instalace
+    ho nezpracují) a otevře se **editor oblasti**: rám 2:1, tažením posun, rohy mění velikost s pevným poměrem, Horní / Dolní
+    polovina (dělicí čáru najde z profilu řádků), Největší, Potvrdit oblast (ořez na hostiteli `image.crop` → další
+    `<stem>_NN.png`, editor zůstane otevřený), Zavřít; výřez se chová jako dosavadní obrázky. Editor i pravým tlačítkem na
+    zdroji → Další nástroje → „Vybrat oblast 2:1…“;
+  - předpoklad (věta uživatele byla useknutá): roh drží poměr 2:1; ověřeno testy (UI 46, .NET 315, build OK); položka
+    v kontextovém menu WebView2 a celý tok v GUI čeká na test uživatele.
+- **17. 11. 2026 – vzhled okna**: tmavý titulek okna (DWM podle tématu Windows), tmavé posuvníky, ikona lambda + baňka
+  (`src\AddonLab.App\Assets\make_icon.ps1`).
 - **13. 11. 2026 – F7 (UI) – rozpracováno**:
   - plán částí: F7a most hostitele (rpc, události, stav, obrázky) → F7b Úkoly + detail vrstvy → F7c Hlídač a instalace →
     F7d Porovnání → F7e Nastavení → F7f spodní panel konzole agenta (ConPTY + xterm.js);
@@ -393,7 +406,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     uložení zachová neznámé klíče a jazyk; změny kromě jazyka platí po restartu (služby čtou nastavení při startu);
     ověřeno `settings.get` nad skutečným nastavením (525 ms, cesty existují, oba modely připravené);
   - **F7f hotovo**: spodní panel **Konzole agenta** – sbalená lišta, rozbalení kliknutím spustí agenta (Claude Code CLI
-    v `outpp_agent`, stejně jako `al agent`) v pseudokonzoli Windows (ConPTY přes Win32 API, bez knihovny), výška
+    v `out\app_agent`, stejně jako `al agent`) v pseudokonzoli Windows (ConPTY přes Win32 API, bez knihovny), výška
     tažením za horní okraj (pamatuje si ji), Spustit / Zastavit, po skončení Enter = znovu; zavření okna agenta ukončí;
     npm `@xterm/xterm` 5.5.0 + `@xterm/addon-fit` 0.10.0 (schváleno uživatelem 13. 11.); ověřeno: testy ConPTY (výstup
     s diakritikou, vstup, kód konce, 3× stabilní) a živý start Claude Code v2.1.323 / Opus 5.5 v pseudokonzoli → zastaven;
@@ -409,11 +422,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     přiloženého obrázku; ověřeno živě na metalwall026a (57 s, návrh s rozvržením plechu, barvami a detaily);
     volba Nastavení → Agent → „Upřesnit prompty po F7“ (výchozí vypnuto, rozhodnutí uživatele): po založení úkolu
     oknem Claude upřesní každou novou vrstvu a návrh zapíše (kontrola hashe), průběh v Událostech; jen okno, ne `al watch`;
-    existující prompty doplněny o 2K (záloha `removedpp_prompty_2k_20261113_201052`);
+    existující prompty doplněny o 2K (záloha `removed\app_prompty_2k_20261113_201052`);
   - **smazání vygenerovaného obrázku** (přání uživatele 13. 11.): ✕ při najetí myší na náhled, potvrzení, obrázek se
     přesune do `removed\` (pravidlo nic nemazat), ne během zpracování/nasazení; nasazená textura ve hře zůstává;
   - **F7g Poly Haven – implementováno 13. 11., čeká na test uživatele (nasazení z dialogu + hra)**: dialog z detailu
-    (Vybrat z Poly Haven…), `al polyhaven search|apply`; ověřeno: katalog 869 textur (430 ms, cache `outpp_polyhaven`),
+    (Vybrat z Poly Haven…), `al polyhaven search|apply`; ověřeno: katalog 869 textur (430 ms, cache `out\app_polyhaven`),
     kandidáti pro 7 vrstev odpovídají druhu (prkna/rezavý kov/skála/omítka/střecha/beton), prolínací vrstva odmítnuta,
     `surf.py prebuild` weathered_planks pro woodfloor007a 15 s (2K sada + VTF, bez nasazení); zjištěno: konflikty
     `hd_aa_vlastni_povrchy` u woodfloor007a a plasterwallpaper005a, cliffface001a dlaždice 19,5 m;
@@ -477,7 +490,7 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
     oprava F7 parseru, kontrola platnosti VMT v nasazení (lint_vmt „nezacina nazvem shaderu“ → stav `InvalidVmt`),
     bezešvost po směrech (`bezesva_smer`, recept `--prolnutx/y`, prompt) v legacy i aplikaci, korpus přegenerován, 242 testů;
     staré cesty `C:\addonlab\povrchy\` v prompt.txt přepsány (2 úkoly);
-  - po instalaci se v prompt.txt vrstvy doplní „Poslední obrázek“ a „Ulož jako“ ukáže další volné číslo; sdílené nástroje commitnuty v gitu C:ddonlab (a86f001).
+  - po instalaci se v prompt.txt vrstvy doplní „Poslední obrázek“ a „Ulož jako“ ukáže další volné číslo; sdílené nástroje commitnuty v gitu C:\addonlab (a86f001).
 - **12.–13. 11. 2026 – F5 (AI) – hotovo**:
   - **správce modelů**: katalog (`models.json`: zdroj, licence, velikost, SHA-256 z OpenModelDB), úložiště
     `C:\addonlab\out\app_models\`, stažení až po potvrzení (`al model download --yes`), zrcadla, kontrola SHA-256, import

@@ -64,6 +64,7 @@ public sealed class InstallServiceTests : IDisposable
         Image("gravelpath01a_03.png", TimeSpan.FromSeconds(1)); // still being written
         Image("gravelpath01ab_01.png", TimeSpan.FromMinutes(5)); // other stem
         Image("gravelpath01a_x.png", TimeSpan.FromMinutes(5));
+        Image("gravelpath01a_zdroj_01.png", TimeSpan.FromMinutes(5)); // pasted source of the region editor (2:1) – never processed
         var mtime = _time.GetUtcNow().ToUnixTimeSeconds() - 300;
         Directory.CreateDirectory(Path.GetDirectoryName(svc.Paths.StateFile)!);
         File.WriteAllText(svc.Paths.StateFile, $$$"""{"radek": 1, "obrazky": {"gravelpath01a_01.png|{{{mtime}}}": "overlays/gravelpath01a"}}""");

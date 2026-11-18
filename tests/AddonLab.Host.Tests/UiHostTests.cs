@@ -135,4 +135,96 @@ public sealed class UiHostTests : IDisposable
         File.ReadAllBytes(backup!).Should().Equal([1]);
         backup.Should().StartWith(Path.Combine(_root, "removed"));
     }
+
+    private static byte[] Png(int w, int h, Func<int, int, byte> value)
+    {
+        var rgb = new byte[w * h * 3];
+        for (var y = 0; y < h; y++)
+        {
+            for (var x = 0; x < w; x++)
+            {
+                rgb[(((y * w) + x) * 3) + 0] = value(x, y);
+                rgb[(((y * w) + x) * 3) + 1] = (byte)y;
+                rgb[(((y * w) + x) * 3) + 2] = (byte)x;
+            }
+        }
+
+        return AddonLab.Imaging.Png.PngCodec.EncodeRgb(new AddonLab.Imaging.RgbImage(w, h, rgb));
+    }
+
+    [Fact]
+    public void Two_to_one_layer_gets_the_ratio_the_generator_note_and_its_pasted_sources_separately()
+    {
+        var tasks = Path.Combine(_root, "povrchy");
+        var surfaces = Path.Combine(_root, "surfaces");
+        var dir = Path.Combine(tasks, "concrete_wall");
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(surfaces);
+        File.WriteAllText(Path.Combine(dir, "ukol_wall.json"), """{"material": "concrete/wall", "soubor": "wall", "stav": "ceka na obrazek"}""");
+        var rule = new string('=', 70);
+        File.WriteAllText(Path.Combine(dir, "prompt.txt"), string.Join("\r\n",
+            "Vzorek", "", rule, "VRSTVA 1: concrete/wall – povrch", rule, "", "PROMPT", "", "zed", "", "Ulož jako: x", "",
+            "HL2 textura 512x512, využito 0,0–512,256, není bezešvá, struktura vodorovna", ""), new UTF8Encoding(true));
+        File.WriteAllBytes(Path.Combine(surfaces, "wall_01.png"), [1]);
+        File.WriteAllBytes(Path.Combine(surfaces, "wall_zdroj_01.png"), [1]);
+        var q = new TaskQueries(tasks, surfaces, () => []);
+
+        var d = q.Detail("concrete_wall", "concrete/wall", "cs")!;
+        // the used part (512x256) decides, not the whole texture
+        d.Ratio.Should().Be("2:1");
+        d.GeneratorNote.Should().Be(AddonLab.Core.Prompts.PromptTemplate.TwoToOneSquareNote);
+        d.Surfaces.Select(s => s.Name).Should().Equal("wall_01.png");
+        d.Sources!.Select(s => s.Name).Should().Equal("wall_zdroj_01.png");
+        (d.NextImage, q.NextSource("wall")).Should().Be(("wall_02.png", "wall_zdroj_02.png"));
+        q.SurfacePath("wall", "wall_zdroj_01.png").Should().NotBeNull();
+        q.SourcePath("wall", "wall_01.png").Should().BeNull();
+        TaskQueries.Ratio(Path.Combine(dir, "ukol_wall.json")).Should().Be("2:1");
+
+        // without the layer line: the size of hl2_<stem>.png
+        TaskQueries.LayerRatio(null, Path.Combine(dir, "missing.png")).Should().BeNull();
+        File.WriteAllBytes(Path.Combine(dir, "hl2_x.png"), Png(64, 64, (_, _) => 0));
+        TaskQueries.LayerRatio("no line", Path.Combine(dir, "hl2_x.png")).Should().Be("1:1");
+    }
+
+    [Fact]
+    public void Pasted_image_of_a_two_to_one_layer_is_a_source_unless_it_is_already_two_to_one()
+    {
+        var surfaces = Path.Combine(_root, "surfaces");
+        var q = new TaskQueries(Path.Combine(_root, "povrchy"), surfaces, () => []);
+
+        var square = ImageSaver.Save(q, "wall", Png(64, 64, (_, _) => 0), "2:1");
+        var wide = ImageSaver.Save(q, "wall", Png(64, 32, (_, _) => 0), "2:1");
+        var other = ImageSaver.Save(q, "wall", Png(64, 64, (_, _) => 0), "1:1");
+        (square.Name, square.Source).Should().Be(("wall_zdroj_01.png", true));
+        (wide.Name, wide.Source).Should().Be(("wall_01.png", false));
+        (other.Name, other.Source).Should().Be(("wall_02.png", false));
+        ImageSaver.IsRegionSource("2:1", 2000, 1010).Should().BeFalse();
+        ImageSaver.IsRegionSource("2:1", 1024, 1024).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Region_crop_cuts_exact_pixels_into_the_next_image_and_refuses_frames_that_are_not_two_to_one()
+    {
+        var surfaces = Path.Combine(_root, "surfaces");
+        Directory.CreateDirectory(surfaces);
+        var q = new TaskQueries(Path.Combine(_root, "povrchy"), surfaces, () => []);
+        var src = Path.Combine(surfaces, "wall_zdroj_01.png");
+        // a bright line in rows 30–31 between two variants
+        File.WriteAllBytes(src, Png(64, 64, (_, y) => y is 30 or 31 ? (byte)250 : (byte)100));
+
+        var rows = RegionCrop.Rows(src);
+        (rows.Width, rows.Height).Should().Be((64, 64));
+        rows.Rows[0].Should().BeLessThan(rows.Rows[30]);
+
+        var saved = RegionCrop.Crop(q, "wall", src, 4, 33, 60, 30);
+        (saved.Name, saved.Width, saved.Height, saved.Source).Should().Be(("wall_01.png", 60, 30, false));
+        var crop = AddonLab.Imaging.Png.PngCodec.Decode(File.ReadAllBytes(saved.Path)).Rgb;
+        // pixel (0,0) of the crop = source (4,33): G = y, B = x
+        (crop.Rgb[1], crop.Rgb[2]).Should().Be(((byte)33, (byte)4));
+
+        var notRatio = () => RegionCrop.Crop(q, "wall", src, 0, 0, 40, 30);
+        notRatio.Should().Throw<RpcException>().Which.Code.Should().Be(RpcErrors.BadRequest);
+        var outside = () => RegionCrop.Crop(q, "wall", src, 10, 40, 60, 30);
+        outside.Should().Throw<RpcException>();
+    }
 }

@@ -101,6 +101,7 @@
     "button": "Paste from clipboard",
     "hint": "Ctrl+V or drop an image here – it is saved as {name}.",
     "saved": "Saved {path} ({w} × {h}).",
+    "savedSource": "Saved as a source {path} ({w} × {h}) – pick the part to install in the region editor.",
     "error": {
       "noImage": "The clipboard / dropped content holds no image.",
       "notImage": "This is not an image the app can read.",
@@ -277,5 +278,20 @@
     "glossHint": "Reflection strength ($envmaptint). In game compare with mat_specular 0/1.",
     "glossApply": "Change gloss only",
     "glossing": "Changing the gloss and deploying…"
+  },
+  "region": {
+    "title": "Select a 2:1 region – {name}",
+    "hint": "Drag the frame to move it, drag a corner to resize it (the 2:1 ratio is kept). Confirm saves the region as the next image; the editor stays open for another one.",
+    "top": "Top half",
+    "bottom": "Bottom half",
+    "all": "Largest",
+    "confirm": "Confirm region",
+    "close": "Close",
+    "info": "Region {x},{y} – {w} × {h} px",
+    "saved": "Saved {name} ({w} × {h}) – it is among the images, ready to install.",
+    "open": "Select region",
+    "sourceTag": "pasted source",
+    "pasteHint": "2:1 texture: an image that is not 2:1 (e.g. 1:1 with two variants) is saved as a source; the part to install is picked in the region editor (also right click → More tools).",
+    "promptNote": "{ratio} texture: the generator is asked for a 1:1 image with two variants (first paragraph); pick one in the region editor."
   }
 }

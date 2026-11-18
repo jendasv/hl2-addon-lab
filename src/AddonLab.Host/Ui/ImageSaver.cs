@@ -8,7 +8,8 @@ public sealed record SavedImage(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("path")] string Path,
     [property: JsonPropertyName("width")] int Width,
-    [property: JsonPropertyName("height")] int Height);
+    [property: JsonPropertyName("height")] int Height,
+    [property: JsonPropertyName("source")] bool Source = false);
 
 /// <summary>
 /// Saves an image pasted / dropped in the layer detail as <c>surfaces\&lt;stem&gt;_NN.png</c> under the next free number.
@@ -32,7 +33,16 @@ public static class ImageSaver
         return w > 0 && h > 0 ? (w, h) : null;
     }
 
-    public static SavedImage Save(TaskQueries queries, string stem, byte[] png)
+    /// <summary>
+    /// Whether a pasted image of <paramref name="width"/>×<paramref name="height"/> for a layer of <paramref name="layerRatio"/>
+    /// is a source for the region editor: the layer is 2:1 and the image is not (within 2 %), e.g. the 1:1 image with two
+    /// variants a generator returns because it cannot make 2:1.
+    /// </summary>
+    public static bool IsRegionSource(string? layerRatio, int width, int height) =>
+        layerRatio == TaskQueries.RegionRatio && height > 0 && Math.Abs((width / (double)height) - 2.0) > 0.04;
+
+    /// <summary>Saves the PNG as the next <c>&lt;stem&gt;_NN.png</c>, or as the next source <c>&lt;stem&gt;_zdroj_NN.png</c> (see <see cref="IsRegionSource"/>).</summary>
+    public static SavedImage Save(TaskQueries queries, string stem, byte[] png, string? layerRatio = null)
     {
         ArgumentNullException.ThrowIfNull(queries);
         ArgumentNullException.ThrowIfNull(png);
@@ -42,17 +52,18 @@ public static class ImageSaver
         }
 
         var size = PngSize(png) ?? throw new RpcException("notImage", $"{png.Length} B");
+        var source = IsRegionSource(layerRatio, size.Width, size.Height);
         Directory.CreateDirectory(queries.SurfacesRoot);
         var tmp = Path.Combine(queries.SurfacesRoot, $".{stem}_{Guid.NewGuid():N}.part");
         File.WriteAllBytes(tmp, png);
         for (var attempt = 0; ; attempt++)
         {
-            var name = queries.NextImage(stem);
+            var name = source ? queries.NextSource(stem) : queries.NextImage(stem);
             var target = Path.Combine(queries.SurfacesRoot, name);
             try
             {
                 File.Move(tmp, target, overwrite: false);
-                return new SavedImage(name, target, size.Width, size.Height);
+                return new SavedImage(name, target, size.Width, size.Height, source);
             }
             catch (IOException) when (File.Exists(target) && attempt < 20)
             {

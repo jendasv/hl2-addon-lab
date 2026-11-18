@@ -244,7 +244,26 @@ public static class UiMethods
                 throw new RpcException(RpcErrors.BadRequest, "data");
             }
 
-            return Task.FromResult<object?>(ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data));
+            // "region": the crop from the region editor is always an ordinary image, never a new source
+            var ratio = UiHost.Flag(p, "region") ? null : TaskQueries.Ratio(task);
+            return Task.FromResult<object?>(ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data, ratio));
+        });
+        // region editor (2:1 layers): row profile of a source for the half presets, crop of the chosen 2:1 frame
+        string Source(System.Text.Json.JsonElement? p, out string stem)
+        {
+            var task = queries.FindTask(UiHost.Str(p, "folder"), UiHost.Str(p, "material"))
+                ?? throw new RpcException(RpcErrors.NotFound, UiHost.Str(p, "material"));
+            stem = Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty;
+            var image = UiHost.Str(p, "image");
+            return queries.SourcePath(stem, image) ?? throw new RpcException(RpcErrors.NotFound, image);
+        }
+
+        host.Register("image.rows", (p, _) => Task.FromResult<object?>(RegionCrop.Rows(Source(p, out var unusedStem))));
+        host.Register("image.crop", (p, _) =>
+        {
+            var path = Source(p, out var stem);
+            int N(string name) => (int)(UiHost.OptNum(p, name) ?? throw new RpcException(RpcErrors.BadRequest, name));
+            return Task.FromResult<object?>(RegionCrop.Crop(queries, stem, path, N("x"), N("y"), N("w"), N("h")));
         });
         // "delete" of a generated image = move to removed\ (rule: nothing is deleted); not while an operation runs
         host.Register("image.remove", async (p, _) =>

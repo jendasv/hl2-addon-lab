@@ -28,13 +28,15 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 |---|---|---|
 | `status.get` | – | `StatusInfo { gameRunning, lock: { holder, since, material, alive } \| null, watcher, watcherHere, busy }`; `watcher` = `Running` (this window) or the `WatchBlock` name (`None` = free, `AlreadyRunning` = another app / `al watch`, `LegacyRunning` = `povrch.py`) |
 | `tasks.list` | – | `TaskFolder[] { folder, layers: LayerSummary[] }`, newest folder first; `LayerSummary { material, stem, role, map, state: { kind, text, label }, image, thumb, modified }` |
-| `task.detail` | `folder, material` | `LayerDetail { folder, summary, blendOf, setpos, options, images: { hl2?, game?, new?, screen? }, prompt, reserve, layerText, surfaces: [{ name, url, ready, modified }], nextImage, saveAs, log }` |
+| `task.detail` | `folder, material` | `LayerDetail { folder, summary, blendOf, setpos, options, images: { hl2?, game?, new?, screen? }, prompt, reserve, layerText, surfaces: [{ name, url, ready, modified }], nextImage, saveAs, log, polyHaven?, ratio?, sources?: [same as surfaces], generatorNote? }` – `ratio` = `a:b` of the used HL2 part (layer line `HL2 textura WxH, využito …`, else `hl2_<stem>.png`); `sources` = pasted `<stem>_zdroj_NN.png`; `generatorNote` = `PromptTemplate.TwoToOneSquareNote` for 2:1 (§4 Region editor) |
 | `watch.start` | – | `{ started, block }` (`block` = why not: `AlreadyRunning`, `LegacyRunning`) |
 | `watch.stop` | – | null |
 | `install.list` | – | `{ ready: [{ material, image, folder }], pending: [material] }` |
 | `install.run` | `material, folder?, image?, processOnly?, upscaler?` | `{ status (InstallStatus), summary, preview }` – answers when processing + deploy end; when the image is the task's processed source still waiting (`SourceReady` + same `obrazek`) and `processOnly` is false, it only deploys (no second processing) |
 | `deploy.pending` | – | `{ status (DeployStatus), summary, preview: null }` |
-| `image.save` | `folder, material, data` (base64 PNG) | `{ name, path, width, height }` (§4) |
+| `image.save` | `folder, material, data` (base64 PNG), `region?` | `{ name, path, width, height, source }` (§4); a 2:1 layer + an image not 2:1 (±2 %) → saved as the source `<stem>_zdroj_NN.png` (`source: true`); `region: true` never makes a source |
+| `image.rows` | `folder, material, image` (a source) | `{ width, height, rows[] }` – mean brightness 0–255 of each row (region editor presets find the line between the variants) |
+| `image.crop` | `folder, material, image` (a source), `x, y, w, h` | `{ name, path, width, height, source: false }` – the 2:1 frame (±1 px, inside the image, else `badRequest`) cut on the host into the next `<stem>_NN.png` |
 | `prompt.proposal` | `folder, material` | `{ block, note, applied }` or null; `applied` = `pouzito` stamp, `yes` when the PROMPT block already equals the proposal, null |
 | `prompt.refine` | `folder, material` | same as `prompt.proposal` after the agent ran (error `agent` when the CLI fails); minutes |
 | `prompt.apply` | `folder, material` | `{ outcome }` = `ApplyOutcome` (`Applied`, `AlreadyApplied`, `Conflict`, `NoProposal`, `NoLayer`) |
@@ -104,3 +106,13 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   surface it is rewritten from `hd_aa_vlastni_povrchy`, otherwise moved to `removed\`. `LayerDetail.polyHaven` = deployed asset;
   the detail shows the previews in the order HL2 original, deployed ("Deployed – Poly Haven <asset>"), at sample time, screenshot.
   CLI `al polyhaven preview <mat>`.
+- **Region editor (2:1 textures, 18. 11.)**: generators (Gemini) do not offer 2:1. For a layer with `ratio` 2:1 the shown and
+  copied prompt starts with `generatorNote` (a 1:1 image with two 2:1 variants stacked; prompt.txt, the template and
+  `povrch.py` stay unchanged). A pasted image that is not 2:1 is saved as a source `surfaces\<stem>_zdroj_NN.png` – it does not
+  match `<stem>_\d+\.png`, so neither the install scan nor the legacy watcher processes it. Sources have only "Select region"
+  (and ✕) in the images card; `RegionEditor.vue` (n-modal) shows the source with a 2:1 frame: drag = move, corner = resize with
+  the ratio kept (`regionFrame.ts`), presets Top / Bottom half (dividing line from `image.rows`: rows in 45–55 % height differing
+  from the band median by > 40, else a 1 % margin) and Largest; Confirm = `image.crop` → next `<stem>_NN.png`, which behaves like
+  any generated image (install, process only, compare, delete); the editor stays open, Close ends it.
+  Right click on a source: the window adds "Select 2:1 region…" to the WebView2 menu "More tools" (`ContextMenuRequested`,
+  submenu whose name contains `tools`, else at the end) → host message `image.editRegion { name }` → the detail opens the editor.

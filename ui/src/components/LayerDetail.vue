@@ -12,11 +12,20 @@ import {
   mayHoldImage,
   pngBase64,
 } from '../host/imageInput'
-import { promptForClipboard, useTasksStore, type OperationResult } from '../stores/tasks'
+import {
+  MSG_IMAGE_EDIT_REGION,
+  REGION_RATIO,
+  promptForClipboard,
+  useTasksStore,
+  type OperationResult,
+  type SurfaceImage,
+} from '../stores/tasks'
 import { useHostStore } from '../stores/host'
+import { on } from '../host/bridge'
 import ComparePanel from './ComparePanel.vue'
 import PromptRefine from './PromptRefine.vue'
 import PolyHavenDialog from './PolyHavenDialog.vue'
+import RegionEditor from './RegionEditor.vue'
 import { stateKey, stateTagType } from './stateTag'
 
 const { t } = useI18n()
@@ -27,6 +36,21 @@ const d = computed(() => tasks.detail)
 const copied = ref<string | null>(null)
 const result = ref<{ ok: boolean; text: string } | null>(null)
 const showPolyHaven = ref(false)
+
+/** Region editor (2:1 layers): only for pasted sources `<stem>_zdroj_NN.png`. */
+const sources = computed(() => d.value?.sources ?? [])
+const regionImage = ref<SurfaceImage | null>(null)
+const showRegion = ref(false)
+
+function openRegion(name: string): boolean {
+  const s = sources.value.find((x) => x.name.toLowerCase() === name.toLowerCase())
+  if (!s) return false
+  regionImage.value = s
+  showRegion.value = true
+  return true
+}
+
+const promptText = computed(() => (d.value?.prompt ? promptForClipboard(d.value.prompt, d.value.generatorNote) : ''))
 
 const previews = computed(() => {
   const imgs = d.value?.images ?? {}
@@ -82,7 +106,9 @@ async function saveBlob(blob: Blob | null): Promise<void> {
   try {
     if (!blob) throw new ImageInputError('noImage')
     const r = await tasks.saveImage(await pngBase64(blob))
-    result.value = { ok: true, text: t('paste.saved', { path: r.path, w: r.width, h: r.height }) }
+    const args = { path: r.path, w: r.width, h: r.height }
+    result.value = { ok: true, text: r.source ? t('paste.savedSource', args) : t('paste.saved', args) }
+    if (r.source) openRegion(r.name)
   } catch (e) {
     result.value = { ok: false, text: errorText(e) }
   } finally {
@@ -124,8 +150,19 @@ async function onDrop(e: DragEvent): Promise<void> {
   await saveBlob(file ?? (await blobFromDataUrl(url!)))
 }
 
-onMounted(() => window.addEventListener('paste', onPaste))
-onBeforeUnmount(() => window.removeEventListener('paste', onPaste))
+// right click on a source → More tools → "Select 2:1 region…" (host context menu)
+let offEditRegion: (() => void) | null = null
+onMounted(() => {
+  window.addEventListener('paste', onPaste)
+  offEditRegion = on(MSG_IMAGE_EDIT_REGION, (p) => {
+    const name = (p as { name?: string } | undefined)?.name
+    if (name) openRegion(name)
+  })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('paste', onPaste)
+  offEditRegion?.()
+})
 
 async function install(image: string, processOnly: boolean): Promise<void> {
   result.value = null
@@ -230,15 +267,23 @@ async function removeImage(image: string): Promise<void> {
           size="small"
           type="primary"
           data-test="copy-prompt"
-          @click="copy('prompt', promptForClipboard(d.prompt))"
+          @click="copy('prompt', promptText)"
         >
           {{ copied === 'prompt' ? t('detail.copied') : t('detail.copyPrompt') }}
         </n-button>
       </template>
+      <n-text
+        v-if="d.prompt && d.generatorNote"
+        depth="3"
+        style="display: block; margin-bottom: 6px"
+        data-test="generator-note"
+      >
+        {{ t('region.promptNote', { ratio: d.ratio }) }}
+      </n-text>
       <pre
         v-if="d.prompt"
         class="text"
-      >{{ promptForClipboard(d.prompt) }}</pre>
+      >{{ promptText }}</pre>
       <n-text
         v-else
         depth="3"
@@ -299,6 +344,14 @@ async function removeImage(image: string): Promise<void> {
         {{ t('paste.hint', { name: d.nextImage }) }}
       </n-text>
       <n-text
+        v-if="d.ratio === REGION_RATIO"
+        depth="3"
+        style="display: block; margin-bottom: 8px"
+        data-test="region-paste-hint"
+      >
+        {{ t('region.pasteHint') }}
+      </n-text>
+      <n-text
         v-if="d.surfaces.length > 1"
         depth="3"
         style="display: block; margin-bottom: 8px"
@@ -312,6 +365,62 @@ async function removeImage(image: string): Promise<void> {
         {{ t('detail.noImages', { name: d.nextImage }) }}
       </n-text>
       <div class="surfaces">
+        <div
+          v-for="s in sources"
+          :key="s.name"
+          class="surface source"
+          data-test="source-image"
+        >
+          <div class="thumb">
+            <n-image
+              :src="s.url"
+              :alt="s.name"
+              width="160"
+              object-fit="cover"
+            />
+            <n-popconfirm
+              :positive-text="t('detail.removeYes')"
+              :negative-text="t('detail.removeNo')"
+              @positive-click="removeImage(s.name)"
+            >
+              <template #trigger>
+                <n-button
+                  class="remove"
+                  size="tiny"
+                  type="error"
+                  circle
+                  :disabled="blocked"
+                  :title="t('detail.remove')"
+                  :aria-label="t('detail.remove')"
+                  data-test="remove-image"
+                >
+                  {{ t('detail.removeIcon') }}
+                </n-button>
+              </template>
+              {{ t('detail.removeConfirm', { name: s.name }) }}
+            </n-popconfirm>
+          </div>
+          <n-space
+            :size="4"
+            align="center"
+          >
+            <n-text>{{ s.name }}</n-text>
+            <n-tag
+              size="small"
+              type="warning"
+            >
+              {{ t('region.sourceTag') }}
+            </n-tag>
+          </n-space>
+          <n-button
+            size="small"
+            type="primary"
+            data-test="edit-region"
+            @click="openRegion(s.name)"
+          >
+            {{ t('region.open') }}
+          </n-button>
+        </div>
         <div
           v-for="s in d.surfaces"
           :key="s.name"
@@ -414,6 +523,10 @@ async function removeImage(image: string): Promise<void> {
 
     <compare-panel />
     <poly-haven-dialog v-model:show="showPolyHaven" />
+    <region-editor
+      v-model:show="showRegion"
+      :image="regionImage"
+    />
 
     <n-collapse>
       <n-collapse-item

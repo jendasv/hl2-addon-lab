@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import LayerDetail from '../src/components/LayerDetail.vue'
 import { createAppI18n } from '../src/i18n'
-import { useTasksStore, type LayerDetail as Detail } from '../src/stores/tasks'
+import { MSG_IMAGE_EDIT_REGION, useTasksStore, type LayerDetail as Detail } from '../src/stores/tasks'
 
 const detail: Detail = {
   folder: 'wood_woodfloor007a',
@@ -81,5 +81,44 @@ describe('layer detail', () => {
     expect(backup).toBe('C:/addonlab/removed/x.png')
     expect(sent.find((r) => r.method === 'image.remove')).toMatchObject({ method: 'image.remove', params: { folder: detail.folder, material: detail.summary.material, image: 'woodfloor007a_01.png' } })
     expect(sent.at(-1)!.method).toBe('task.detail')
+  })
+
+  it('2:1 layer: note first in the prompt, the pasted source has only the region editor, crops install as before', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const tasks = useTasksStore()
+    const wall: Detail = {
+      ...detail,
+      prompt: 'PROMPT\r\n\r\nbrick wall\r\n',
+      ratio: '2:1',
+      generatorNote: 'Obrázek ve formátu 1:1.',
+      sources: [{ name: 'woodfloor007a_zdroj_01.png', url: 'src.png', ready: false, modified: '' }],
+    }
+    tasks.selected = { folder: wall.folder, material: wall.summary.material }
+    tasks.detail = wall
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    setTestHook((r) => {
+      sent.push(r)
+      const result = r.method === 'image.rows' ? { width: 1024, height: 1024, rows: Array.from({ length: 1024 }, () => 150) } : wall
+      queueMicrotask(() => dispatch({ type: MSG_RPC_RESULT, payload: { id: r.id, ok: true, result } }))
+    })
+    const w = mount(LayerDetail, { attachTo: document.body, global: { plugins: [pinia, createAppI18n()] } })
+
+    expect(w.get('pre.text').text()).toBe('Obrázek ve formátu 1:1.\n\nbrick wall')
+    expect(w.find('[data-test="generator-note"]').exists()).toBe(true)
+    expect(w.find('[data-test="region-paste-hint"]').exists()).toBe(true)
+    const source = w.get('[data-test="source-image"]')
+    expect(source.find('[data-test="edit-region"]').exists()).toBe(true)
+    expect(source.find('[data-test="install"]').exists()).toBe(false)
+    expect(source.find('[data-test="process-only"]').exists()).toBe(false)
+    expect(w.findAll('[data-test="install"]')).toHaveLength(2)
+
+    // right click → More tools on the host opens the editor too
+    dispatch({ type: MSG_IMAGE_EDIT_REGION, payload: { name: 'woodfloor007a_zdroj_01.png' } })
+    await flushPromises()
+    expect(sent.find((r) => r.method === 'image.rows')).toMatchObject({ params: { image: 'woodfloor007a_zdroj_01.png' } })
+    expect(document.querySelector('[data-test="region-editor"]')).not.toBeNull()
+    w.unmount()
+    document.body.innerHTML = ''
   })
 })

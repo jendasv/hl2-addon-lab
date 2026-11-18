@@ -57,7 +57,16 @@ public static class MessageTypes
 
     /// <summary>Host → UI: game / deploy lock / watcher state (<c>Ui.StatusInfo</c>), every 2 s and after changes.</summary>
     public const string Status = "status";
+
+    /// <summary>
+    /// Host → UI: open the region editor for the source image <c>{ name }</c> (<c>&lt;stem&gt;_zdroj_NN.png</c>), picked via
+    /// right click → More tools → "Select 2:1 region…".
+    /// </summary>
+    public const string ImageEditRegion = "image.editRegion";
 }
+
+/// <summary>Payload of <see cref="MessageTypes.ImageEditRegion"/>.</summary>
+public sealed record EditRegionPayload([property: JsonPropertyName("name")] string Name);
 
 /// <summary>Payload of the language messages.</summary>
 public sealed record LanguagePayload([property: JsonPropertyName("language")] string Language);

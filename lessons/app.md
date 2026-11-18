@@ -125,7 +125,7 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **`dotnet run soubor.cs` (13. 11.)**: souborové aplikace mají výchozí `PublishAot` → JSON přes reflexi je vypnutý
   (`InvalidOperationException … Reflection-based serialization has been disabled`); do skriptu `#:property PublishAot=false`,
   u projektu Host navíc `#:property TargetFramework=net10.0-windows`. Hodí se na rychlé ověření metod hostitele nad daty.
-- **sed a ` ` (13. 11.)**: `sed 's/…/… …/'` vloží celý nalezený text (` ` = shoda) – přepsalo řádek kódu. Pravidlo platí:
+- **sed a `\0` (13. 11.)**: `sed 's/…/…\0…/'` vloží celý nalezený text (`\0` = shoda) – přepsalo řádek kódu. Pravidlo platí:
   řetězce se zpětnými lomítky jen přes Edit / Python skript; po úpravě zkontrolovat obsah, ne jen build.
 - **Poly Haven přes surf.py (13. 11.) [ověřeno: kód scale_fix_update.py, prebuild]**: (1) `pbr_surfaces` prohrává s
   `0_*`, `hd_*` aj. (abecední pořadí custom) – před nasazením přesunout jejich VMT materiálu do removed; (2) materiál se
@@ -133,3 +133,17 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   pak vyhraje → záznam odebrat a spustit `make_fixes` (ne scale_fix_update); (3) prolínací materiály čtou textury přímo
   (`$basetexture2`), VMT z pbr_surfaces se jich netýká → Poly Haven jen pro roli povrch; (4) `near_area.json` nemá všechny
   materiály → surf.py bere 128 jednotek (náhled to označí jako odhad); (5) po nasazení ověřit vítěze VMT v custom_src.
+- **Řídicí znaky v dokumentech (18. 11.) [ověřeno]**: v PLAN.md byly 4× bajt 0x07 (`out\app_agent` → `out` BEL `pp_agent`)
+  a v tomto souboru 3× 0x00 (`\0` ze sed). `grep` pak hlásí „Binary file matches“. Kontrola: hledat bajty < 0x20 kromě
+  TAB/CR/LF; oprava 0x07 → `\a`, 0x00 → `\0`. Platí: text se zpětnými lomítky jen přes Edit/Write, ne shell.
+- **`out _` uvnitř lambdy `(p, _) =>` (18. 11.) [ověřeno: CS1503]**: `_` je tu jméno parametru (CancellationToken), ne
+  discard → `Source(p, out _)` hlásí „nejde převést z out CancellationToken“. V takové lambdě `out var unused`.
+- **`export` v `<script setup>` nejde (18. 11.)**: sdílené konstanty (např. typ zprávy hostitele) dát do store/modulu.
+- **vue-i18n lint `no-unused-keys` (18. 11.) [ověřeno]**: klíč vybraný výrazem `t(cond ? 'a' : 'b')` lint nevidí → psát
+  `cond ? t('a') : t('b')`.
+- **Ořez obrázku na hostiteli, ne v canvasu (18. 11.) [odhad]**: UI běží na `app.addonlab.local`, obrázky na
+  `surfaces.addonlab.local` – canvas z cizího původu by mohl být „tainted“ (toBlob/getImageData selže). Editor oblasti proto
+  posílá jen souřadnice a ořez dělá `RegionCrop` přes `PngCodec` (přesné pixely). `PngCodec.Decode` nečte paletové PNG.
+- **Kontextové menu WebView2 (18. 11.) [odhad – ověřit v GUI]**: vlastní položka přes `ContextMenuRequested` +
+  `Environment.CreateContextMenuItem`; podnabídka „Další nástroje“ se hledá jako `Kind == Submenu` se jménem obsahujícím
+  `tools`, jinak se položka přidá na konec menu.

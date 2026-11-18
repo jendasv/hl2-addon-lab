@@ -36,6 +36,12 @@ describe('prompt for clipboard', () => {
     )
     expect(promptForClipboard('just text')).toBe('just text')
   })
+
+  it('puts the generator note first, once', () => {
+    expect(promptForClipboard('PROMPT (x)\r\n\r\nwall\r\n', 'Note 1:1.')).toBe('Note 1:1.\n\nwall')
+    expect(promptForClipboard('Note 1:1.\n\nwall', 'Note 1:1.')).toBe('Note 1:1.\n\nwall')
+    expect(promptForClipboard('wall', null)).toBe('wall')
+  })
 })
 
 describe('state tag', () => {

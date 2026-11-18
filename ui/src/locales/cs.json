@@ -101,6 +101,7 @@
     "button": "Vložit ze schránky",
     "hint": "Ctrl+V nebo sem přetáhni obrázek – uloží se jako {name}.",
     "saved": "Uloženo {path} ({w} × {h}).",
+    "savedSource": "Uloženo jako zdroj {path} ({w} × {h}) – část k instalaci vyber v editoru oblasti.",
     "error": {
       "noImage": "Ve schránce / přetaženém obsahu není obrázek.",
       "notImage": "Tohle není obrázek, který aplikace umí načíst.",
@@ -277,5 +278,20 @@
     "glossHint": "Síla odrazů ($envmaptint). Ve hře porovnej s mat_specular 0/1.",
     "glossApply": "Změnit jen lesk",
     "glossing": "Měním lesk a nasazuji…"
+  },
+  "region": {
+    "title": "Výběr oblasti 2:1 – {name}",
+    "hint": "Rám posuneš tažením, velikost změníš tažením za roh (poměr 2:1 zůstává). Potvrdit uloží oblast jako další obrázek; editor zůstane otevřený pro další výběr.",
+    "top": "Horní polovina",
+    "bottom": "Dolní polovina",
+    "all": "Největší",
+    "confirm": "Potvrdit oblast",
+    "close": "Zavřít",
+    "info": "Oblast {x},{y} – {w} × {h} px",
+    "saved": "Uloženo {name} ({w} × {h}) – je mezi obrázky, připravené k instalaci.",
+    "open": "Vybrat oblast",
+    "sourceTag": "vložený zdroj",
+    "pasteHint": "Textura 2:1: obrázek, který není 2:1 (např. 1:1 se dvěma variantami), se uloží jako zdroj a část k instalaci vybereš v editoru oblasti (i pravým tlačítkem → Další nástroje).",
+    "promptNote": "Textura {ratio}: generátor dostane zadání na obrázek 1:1 se dvěma variantami (první odstavec); jednu pak vybereš v editoru oblasti."
   }
 }

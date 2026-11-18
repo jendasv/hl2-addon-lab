@@ -52,7 +52,10 @@ public sealed record LayerDetail(
     [property: JsonPropertyName("nextImage")] string NextImage,
     [property: JsonPropertyName("saveAs")] string SaveAs,
     [property: JsonPropertyName("log")] string? Log,
-    [property: JsonPropertyName("polyHaven")] string? PolyHaven = null);
+    [property: JsonPropertyName("polyHaven")] string? PolyHaven = null,
+    [property: JsonPropertyName("ratio")] string? Ratio = null,
+    [property: JsonPropertyName("sources")] IReadOnlyList<SurfaceImage>? Sources = null,
+    [property: JsonPropertyName("generatorNote")] string? GeneratorNote = null);
 
 /// <summary>
 /// Read-only views of the task folders for the UI. Files are served by WebView2 virtual hosts
@@ -110,9 +113,63 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
 
         var log = Path.Combine(dir, $"zpracovani_{stem}.log");
         var next = NextImage(stem);
+        var ratio = LayerRatio(layerText, Path.Combine(dir, $"hl2_{stem}.png"));
         return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, reserve, layerText,
-            Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"]);
+            Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"],
+            ratio, Sources(stem), ratio == RegionRatio ? Core.Prompts.PromptTemplate.TwoToOneSquareNote : null);
     }
+
+    /// <summary>The only ratio with a source image + region editor for now (user 18 Nov).</summary>
+    public const string RegionRatio = "2:1";
+
+    /// <summary>
+    /// Source images are named <c>&lt;stem&gt;_zdroj_NN.png</c>: they do not match <c>&lt;stem&gt;_\d+\.png</c>, so neither the
+    /// install scan nor the legacy watcher ever processes them.
+    /// </summary>
+    public const string SourceInfix = "_zdroj_";
+
+    /// <summary>Aspect ratio (<c>a:b</c>) of the layer of the task file <paramref name="taskPath"/>; null = unknown.</summary>
+    public static string? Ratio(string taskPath)
+    {
+        ArgumentNullException.ThrowIfNull(taskPath);
+        var dir = Path.GetDirectoryName(taskPath)!;
+        var u = TaskFile.Load(taskPath);
+        var pt = Path.Combine(dir, "prompt.txt");
+        var text = u.Material is { } m && File.Exists(pt) ? PromptFile.Load(pt).FindLayer(m)?.Text : null;
+        return LayerRatio(text, Path.Combine(dir, $"hl2_{u.Stem}.png"));
+    }
+
+    /// <summary>
+    /// Ratio of the used part of the HL2 texture: the layer line <c>HL2 textura WxH, využito x0,y0–x1,y1</c>, else the size
+    /// of <c>hl2_&lt;stem&gt;.png</c>; rounded like the prompt (<c>Recipe.Ratio</c>).
+    /// </summary>
+    public static string? LayerRatio(string? layerText, string hl2Png)
+    {
+        if (layerText is not null && UsedRe().Match(layerText) is { Success: true } m)
+        {
+            int G(int i) => int.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
+            if (G(3) > G(1) && G(4) > G(2))
+            {
+                return Core.Analysis.Recipe.Ratio(G(3) - G(1), G(4) - G(2));
+            }
+        }
+
+        if (!File.Exists(hl2Png))
+        {
+            return null;
+        }
+
+        var head = new byte[24];
+        using (var f = File.OpenRead(hl2Png))
+        {
+            f.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        }
+
+        return ImageSaver.PngSize(head) is { } size ? Core.Analysis.Recipe.Ratio(size.Width, size.Height) : null;
+    }
+
+    [GeneratedRegex(@"HL2 textura \d+x\d+, využito (\d+),(\d+)–(\d+),(\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex UsedRe();
 
     /// <summary>Task file of a layer: the folder's <c>ukol_*.json</c> with this material.</summary>
     public string? FindTask(string folder, string material)
@@ -138,6 +195,13 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
     {
         var max = SurfaceFiles(stem).Select(f => int.Parse(f.Number, CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max();
         return $"{stem}_{(max + 1).ToString("D2", CultureInfo.InvariantCulture)}.png";
+    }
+
+    /// <summary>Next free source name <c>&lt;stem&gt;_zdroj_NN.png</c> (a pasted image the region editor cuts from).</summary>
+    public string NextSource(string stem)
+    {
+        var max = SourceFiles(stem).Select(f => int.Parse(f.Number, CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max();
+        return $"{stem}{SourceInfix}{(max + 1).ToString("D2", CultureInfo.InvariantCulture)}.png";
     }
 
     /// <summary><c>setpos x y z; setang p y r</c> of the first sample, rounded like the prompt header.</summary>
@@ -167,6 +231,13 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
     }
 
+    private List<SurfaceImage> Sources(string stem) =>
+        SourceFiles(stem)
+            .Select(f => new SurfaceImage(f.Name, Url(SurfacesHost, f.Name, f.Path), false,
+                File.GetLastWriteTime(f.Path).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)))
+            .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
     private List<SurfaceImage> Surfaces(string stem)
     {
         var ready = readyImages().Select(c => Path.GetFileName(c.Image)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -177,18 +248,30 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             .ToList();
     }
 
-    /// <summary>Full path of the layer's generated image <paramref name="name"/> (<c>&lt;stem&gt;_NN.png</c>); null = not this layer's.</summary>
+    /// <summary>
+    /// Full path of the layer's generated image <paramref name="name"/> (<c>&lt;stem&gt;_NN.png</c>) or source
+    /// (<c>&lt;stem&gt;_zdroj_NN.png</c>); null = not this layer's.
+    /// </summary>
     public string? SurfacePath(string stem, string name) =>
-        SurfaceFiles(stem).Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).Select(f => f.Path).FirstOrDefault();
+        SurfaceFiles(stem).Concat(SourceFiles(stem)).Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.Path).FirstOrDefault();
 
-    private IEnumerable<(string Name, string Path, string Number)> SurfaceFiles(string stem)
+    /// <summary>Full path of the layer's source image <paramref name="name"/> (<c>&lt;stem&gt;_zdroj_NN.png</c>); null = not one.</summary>
+    public string? SourcePath(string stem, string name) =>
+        SourceFiles(stem).Where(f => string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase)).Select(f => f.Path).FirstOrDefault();
+
+    private IEnumerable<(string Name, string Path, string Number)> SourceFiles(string stem) => Files(stem, Regex.Escape(SourceInfix));
+
+    private IEnumerable<(string Name, string Path, string Number)> SurfaceFiles(string stem) => Files(stem, "_");
+
+    private IEnumerable<(string Name, string Path, string Number)> Files(string stem, string infix)
     {
         if (stem.Length == 0 || !Directory.Exists(surfacesRoot))
         {
             yield break;
         }
 
-        var re = new Regex("^" + Regex.Escape(stem) + @"_(\d+)\.png\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var re = new Regex("^" + Regex.Escape(stem) + infix + @"(\d+)\.png\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         foreach (var f in Directory.EnumerateFiles(surfacesRoot))
         {
             var name = Path.GetFileName(f);

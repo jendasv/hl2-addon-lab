@@ -48,6 +48,9 @@
   <data name="app.uiMissing" xml:space="preserve">
     <value>Nenalezeny soubory UI ({0}). Sestav UI pomocí build.cmd.</value>
   </data>
+  <data name="app.menu.editRegion" xml:space="preserve">
+    <value>Vybrat oblast 2:1…</value>
+  </data>
   <data name="event.OverlayFound" xml:space="preserve">
     <value>Překryv nad {0}: {1}</value>
   </data>

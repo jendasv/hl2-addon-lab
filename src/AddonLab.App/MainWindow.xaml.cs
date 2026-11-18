@@ -57,6 +57,7 @@ public partial class MainWindow : Window
                 e.State = CoreWebView2PermissionState.Allow;
             }
         };
+        core.ContextMenuRequested += (_, e) => AddEditRegionItem(environment, e);
         _store.Saved += (_, s) => Dispatcher.Invoke(() => PostLanguage(s.Language));
 
         _ui = new UiHost(json => Dispatcher.InvokeAsync(() => Web.CoreWebView2?.PostWebMessageAsJson(json)),
@@ -118,6 +119,37 @@ public partial class MainWindow : Window
                 break;
         }
     }
+
+    /// <summary>
+    /// Right click on a source image (<c>&lt;stem&gt;_zdroj_NN.png</c>) → "More tools" → "Select 2:1 region…": tells the UI to
+    /// open the region editor. The submenu is found by its name (contains "tools"); without it the item goes to the end.
+    /// </summary>
+    private void AddEditRegionItem(CoreWebView2Environment environment, CoreWebView2ContextMenuRequestedEventArgs e)
+    {
+        var target = e.ContextMenuTarget;
+        if (!target.HasSourceUri || !Uri.TryCreate(target.SourceUri, UriKind.Absolute, out var uri)
+            || !string.Equals(uri.Host, TaskQueries.SurfacesHost, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var name = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
+        if (!SourceName().IsMatch(name))
+        {
+            return;
+        }
+
+        var item = environment.CreateContextMenuItem(
+            Text.Get("app.menu.editRegion", _store.Load().Language), null, CoreWebView2ContextMenuItemKind.Command);
+        item.CustomItemSelected += (_, _) => Web.CoreWebView2?.PostWebMessageAsJson(
+            HostMessage.Create(MessageTypes.ImageEditRegion, new EditRegionPayload(name)).ToJson());
+        var tools = e.MenuItems.FirstOrDefault(i => i.Kind == CoreWebView2ContextMenuItemKind.Submenu
+            && i.Name.Contains("tools", StringComparison.OrdinalIgnoreCase));
+        (tools?.Children ?? e.MenuItems).Insert(0, item);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"_zdroj_\d+\.png\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex SourceName();
 
     private static bool IsOwnUi(string uri) =>
         uri.StartsWith($"https://{VirtualHost}/", StringComparison.OrdinalIgnoreCase)

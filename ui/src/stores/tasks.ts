@@ -49,7 +49,19 @@ export interface LayerDetail {
   log: string | null
   /** Deployed Poly Haven asset; the 'new' preview then shows it over one game tile. */
   polyHaven?: string | null
+  /** Aspect ratio of the HL2 texture (`2:1`), null = unknown. */
+  ratio?: string | null
+  /** Pasted source images `<stem>_zdroj_NN.png` (2:1 layers): only the region editor, no install. */
+  sources?: SurfaceImage[]
+  /** Note put in front of the prompt for the generator (2:1: a 1:1 image with two variants). */
+  generatorNote?: string | null
 }
+
+/** The only ratio with source images and the region editor for now. */
+export const REGION_RATIO = '2:1'
+
+/** Host → UI: open the region editor for a source `{ name }` (right click → More tools). Keep in sync with `HostMessage.cs`. */
+export const MSG_IMAGE_EDIT_REGION = 'image.editRegion'
 
 export interface OperationResult {
   status: string
@@ -62,6 +74,8 @@ export interface SavedImage {
   path: string
   width: number
   height: number
+  /** Saved as a source `<stem>_zdroj_NN.png` (2:1 layer, image not 2:1) → open the region editor. */
+  source?: boolean
 }
 
 export interface RunningInstall {
@@ -97,10 +111,12 @@ export function filterFolders(folders: TaskFolder[], f: TaskFilters): TaskFolder
  * Text for the image generator: the PROMPT sub-block without its heading line (`PROMPT (…)`), negative line kept.
  * Line breaks are normalized to `\n`.
  */
-export function promptForClipboard(prompt: string): string {
+export function promptForClipboard(prompt: string, note?: string | null): string {
   const lines = prompt.replace(/\r\n?/g, '\n').split('\n')
   if (lines[0]?.startsWith('PROMPT')) lines.shift()
-  return lines.join('\n').trim()
+  const text = lines.join('\n').trim()
+  // the generator note goes first (e.g. 2:1 → 1:1 with two variants), once
+  return note && !text.includes(note) ? `${note}\n\n${text}` : text
 }
 
 export const useTasksStore = defineStore('tasks', () => {
@@ -167,10 +183,11 @@ export const useTasksStore = defineStore('tasks', () => {
   }
 
   /** Saves a pasted / dropped image (base64 PNG) as the layer's next `surfaces\<stem>_NN.png`. */
-  async function saveImage(data: string): Promise<SavedImage> {
+  /** Saves a PNG (base64) for the selected layer; `region` = a crop from the region editor (never a new source). */
+  async function saveImage(data: string, region = false): Promise<SavedImage> {
     const s = selected.value
     if (!s) throw new Error('no layer selected')
-    const r = await call<SavedImage>('image.save', { folder: s.folder, material: s.material, data })
+    const r = await call<SavedImage>('image.save', { folder: s.folder, material: s.material, data, ...(region ? { region } : {}) })
     await loadDetail()
     return r
   }

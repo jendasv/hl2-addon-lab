@@ -27,6 +27,16 @@ public sealed class PromptTemplate
         _default = Triple(json["vychozi"]!.AsArray());
     }
 
+    /// <summary>
+    /// Generator note for 2:1 textures (variant A, verified 17 Nov on concretewall013f): generators (Gemini) do not
+    /// offer 2:1, so ask for a 1:1 image with two 2:1 variants stacked; the user then picks one half in the region
+    /// editor. Added by the UI in front of the shown / copied prompt – prompt.txt and the template stay unchanged.
+    /// </summary>
+    public const string TwoToOneSquareNote =
+        "Obrázek ve formátu 1:1 (čtverec), rozdělený vodorovně na dvě stejně vysoké poloviny. Horní i dolní polovina je "
+        + "každá samostatná, celá textura popsaná níže v poměru 2:1 na šířku – dvě varianty téže textury nad sebou. Mezi "
+        + "polovinami není mezera, rámeček ani dělicí čára. Všechna procenta výšky v popisu platí pro jednu polovinu.";
+
     /// <summary>The built-in template.</summary>
     public static PromptTemplate Default { get; } = Load();
 
