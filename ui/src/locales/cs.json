@@ -31,7 +31,7 @@
     "blendOf": "vrstva {of}",
     "copySetpos": "Kopírovat setpos",
     "copyPrompt": "Kopírovat prompt",
-    "scaleNote": "Na začátku promptu jsou věty o měřítku (skutečná plocha jedné dlaždice ve hře, oddálený záběr, bez výrazných motivů) a o rázu (HL2 dvacet let po invazi, zanedbané a tmavší, styl a barvy originálu).",
+    "scaleNote": "Na začátku promptu jsou věty o měřítku (opakující se plocha: skutečná plocha ve hře, oddálený záběr) nebo o rozvržení (dveře, okna, lemy: přesně tvary originálu – do generátoru přilož hl2 obrázek) a o rázu (HL2 dvacet let po invazi, tmavší, styl originálu).",
     "copyPath": "Kopírovat cestu",
     "copied": "Zkopírováno",
     "prompt": "Prompt pro generátor obrázků",

@@ -134,7 +134,14 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             notes.Add(Core.Prompts.PromptTemplate.TwoToOneSquareNote);
         }
 
-        if (material is not null && TextureSize(layerText, hl2Png) is { } size)
+        if (layerText is not null && !Core.Prompts.PromptScale.FullySeamless(layerText))
+        {
+            // fixed layout (door, window, trim): keep the original's shapes, no zoomed-out view (user 18 Nov)
+            notes.Add(twoToOne
+                ? Core.Prompts.PromptTemplate.KeepLayoutNote + " Platí pro každou polovinu zvlášť – obě mají rozvržení přiloženého originálu."
+                : Core.Prompts.PromptTemplate.KeepLayoutNote);
+        }
+        else if (material is not null && TextureSize(layerText, hl2Png) is { } size)
         {
             notes.Add(Core.Prompts.PromptScale.Note(Core.Prompts.PromptScale.Tile(nearArea, material, size.W, size.H), twoToOne));
         }

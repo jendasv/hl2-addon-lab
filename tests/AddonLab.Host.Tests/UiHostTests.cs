@@ -178,8 +178,9 @@ public sealed class UiHostTests : IDisposable
         var d = q.Detail("concrete_wall", "concrete/wall", "cs")!;
         // the used part (512x256) decides, not the whole texture
         d.Ratio.Should().Be("2:1");
-        // 2:1 note, then always the scale note (no statistics → estimated 128 units = 3,25 m)
-        d.GeneratorNote.Should().StartWith(AddonLab.Core.Prompts.PromptTemplate.TwoToOneSquareNote + "\n\nMěřítko: každá polovina zachycuje plochu povrchu asi 3,25 × 3,25 m");
+        // 2:1 note; "není bezešvá" = fixed layout → keep the original's shapes (no zoomed-out view); the mood note last
+        d.GeneratorNote.Should().StartWith(AddonLab.Core.Prompts.PromptTemplate.TwoToOneSquareNote + "\n\n" + AddonLab.Core.Prompts.PromptTemplate.KeepLayoutNote)
+            .And.Contain("Platí pro každou polovinu zvlášť").And.NotContain("oddálený záběr").And.EndWith(AddonLab.Core.Prompts.PromptTemplate.MoodNote);
         d.Surfaces.Select(s => s.Name).Should().Equal("wall_01.png");
         d.Sources!.Select(s => s.Name).Should().Equal("wall_zdroj_01.png");
         (d.NextImage, q.NextSource("wall")).Should().Be(("wall_02.png", "wall_zdroj_02.png"));
@@ -187,7 +188,9 @@ public sealed class UiHostTests : IDisposable
         q.SourcePath("wall", "wall_01.png").Should().BeNull();
         TaskQueries.Ratio(Path.Combine(dir, "ukol_wall.json")).Should().Be("2:1");
 
-        // with the maps' statistics the measured size
+        // a texture seamless in both directions gets the scale note, with the maps' statistics the measured size
+        var promptPath = Path.Combine(dir, "prompt.txt");
+        File.WriteAllText(promptPath, File.ReadAllText(promptPath).Replace("není bezešvá", "bezešvá", StringComparison.Ordinal), new UTF8Encoding(true));
         File.WriteAllText(Path.Combine(_root, "near_area.json"), """{"concrete/wall": [1.0, 1, 128.0, 512]}""");
         var scaled = new TaskQueries(tasks, surfaces, () => [], Path.Combine(_root, "near_area.json")).Detail("concrete_wall", "concrete/wall", "cs")!;
         scaled.GeneratorNote.Should().Contain("plochu povrchu asi 3,25 × 3,25 m").And.EndWith(AddonLab.Core.Prompts.PromptTemplate.MoodNote).And.Contain("oddálený záběr").And.Contain("Žádný výrazný jednotlivý motiv");

@@ -55,6 +55,13 @@ public static partial class PromptScale
         return $"{F(tile.WidthM)} × {F(tile.HeightM)} m";
     }
 
+    /// <summary>
+    /// Whether the layer line says the texture tiles in both directions (<c>…, bezešvá, …</c>). Otherwise (only L/R, only
+    /// T/B, not at all) the texture has a fixed layout mapped onto the geometry – door, window, cornice, trim – and its
+    /// shapes must stay exactly as in the original (user 18 Nov, plasterwall029e); the zoomed-out view does not apply.
+    /// </summary>
+    public static bool FullySeamless(string? layerText) => layerText is not null && SeamlessRe().IsMatch(layerText);
+
     /// <summary>Whether a prompt already states an area in metres (e.g. „asi 2,4 × 2,4 m“).</summary>
     public static bool MentionsArea(string? prompt) => prompt is not null && AreaRe().IsMatch(prompt);
 
@@ -90,8 +97,17 @@ public static partial class PromptScale
         return $"{SizeText(tile)}{(tile.Estimated ? " (odhad – materiál není ve statistice map)" : " (změřeno z map)")}";
     }
 
+    /// <summary>Scale text for the refiner: a fixed-layout texture keeps the original's layout instead of a zoomed-out view.</summary>
+    public static string ForRefiner(TileSize tile, bool fullySeamless) => fullySeamless
+        ? ForRefiner(tile)
+        : ForRefiner(tile) + " – POZOR: textura není bezešvá ve všech směrech, má PEVNÉ ROZVRŽENÍ (dveře, okno, římsa, lem…);"
+            + " pravidlo o oddáleném záběru NEPLATÍ, drž přesně tvary, polohy a proporce originálu";
+
     [GeneratedRegex(@"HL2 textura (\d+)x(\d+), využito (\d+),(\d+)–(\d+),(\d+)", RegexOptions.CultureInvariant)]
     private static partial Regex TextureRe();
+
+    [GeneratedRegex(@"HL2 textura \d+x\d+, využito [^\r\n]*?, bezešvá,", RegexOptions.CultureInvariant)]
+    private static partial Regex SeamlessRe();
 
     [GeneratedRegex(@"\d+(?:[,.]\d+)?\s*[×x]\s*\d+(?:[,.]\d+)?\s*m\b", RegexOptions.CultureInvariant)]
     private static partial Regex AreaRe();

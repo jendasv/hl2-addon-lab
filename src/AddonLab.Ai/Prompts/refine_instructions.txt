@@ -38,6 +38,14 @@ Současný negativní prompt: {negative}
   jako oddálenou fotografii kolmo k povrchu z výšky / odstupu 4–5 metrů, „hodně materiálu v jednom obrázku“,
   a velikosti prvků počítej z TÉTO plochy (v % šířky obrázku i v cm): drobné prvky (zrnka, kamínky, póry) jsou velmi
   malé a je jich velké množství. Do negativu dej „detailní záběr zblízka, makro“.
+- PEVNÉ ROZVRŽENÍ (když měřítko výše říká „POZOR … pevné rozvržení“, tj. textura není bezešvá ve všech směrech –
+  dveře, okno, římsa, sokl, lem): hra texturu mapuje přesně na tvar stavby, takže pravidlo o oddáleném záběru NEPLATÍ.
+  Prompt piš jako zadání úpravy přiloženého originálu (hl2_*.png): „Přiložený obrázek je původní textura – vytvoř
+  její fotorealistickou verzi s přesně stejným rozvržením“. Polohy a velikosti prvků popiš v % přesně podle originálu,
+  stejné okraje obrázku; nic nepřidávej (nebe, zem, práh, schod, další prvky), nic neubírej ani neposouvej. Popis
+  materiálů a opotřebení ať se drží toho, co originál ukazuje. Do negativu dej „změna rozvržení, nebe, zem, schod“.
+  (Ověřeno 18. 11., plasterwall029e: popis podle procent bez přiloženého originálu dal nebe nahoře, schod dole
+  a jinak členěné dveře.)
 - Opakování: textura se ve hře opakuje v mřížce, takže nesmí mít výrazný jedinečný motiv, který by šel poznat –
   žádná velká díra, výrazná dlouhá prasklina, velká tmavá skvrna, louže, nápadný osamělý kámen. Plocha má působit
   jednolitě: střídání odlišných partií (hladší × hrubší, světlejší × tmavší) popiš jako přirozené opotřebení, které

@@ -38,6 +38,18 @@ public sealed class PromptTemplate
         + "polovinami není mezera, rámeček ani dělicí čára. Všechna procenta výšky v popisu platí pro jednu polovinu.";
 
     /// <summary>
+    /// Generator note for textures with a fixed layout (not seamless in both directions: door, window, cornice, trim –
+    /// user 18 Nov, plasterwall029e): the game maps the texture onto the geometry, so the image is an edit of the attached
+    /// HL2 original with exactly the same shapes – no zoomed-out view, nothing added (a sky, a step) or moved.
+    /// </summary>
+    public const string KeepLayoutNote =
+        "Rozvržení: přiložený obrázek je původní textura ze hry, kterou hra mapuje přesně na tvar stavby. Vytvoř její novou, "
+        + "fotorealistickou verzi ve vysokém rozlišení s PŘESNĚ stejným rozvržením – stejný výřez a okraje obrázku, stejné "
+        + "tvary, polohy, velikosti a proporce všech prvků (např. dveře, okna, zárubně, římsy, lišty, sokly, odlupy a velké "
+        + "skvrny) na stejných místech. Nic nepřidávej (nebe, zem, práh, schod, další prvky), nic neubírej, nic neposouvej, "
+        + "nezmenšuj ani nezvětšuj. Mění se jen kvalita: ostřejší, detailnější a věrohodnější materiály a struktura.";
+
+    /// <summary>
     /// Generator note on the look of every texture (user 18 Nov, woodwall043a): the world of HL2 twenty years after the
     /// invasion – neglected, dirty, muted and darker; style, colours and contrast of the HL2 original win over
     /// "improving" it (a refined prompt listing several plank colours gave a colourful designer wall). Added by the UI

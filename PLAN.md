@@ -358,6 +358,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – pevné rozvržení (přání uživatele, plasterwall029e)**: dveře ve zdi vyšly s nebem nahoře, schodem
+  dole a jinak členěné. Textury, které nejsou bezešvé ve všech směrech (řádek vrstvy `bezešvá jen …`/`není bezešvá`),
+  teď místo věty o měřítku dostanou `PromptTemplate.KeepLayoutNote` (úprava přiloženého originálu, přesně stejné tvary,
+  nic nepřidávat); Claude dostane „POZOR – pevné rozvržení“ a píše prompt jako úpravu originálu. Nový návrh 029e čeká
+  na Použít návrh + test v Gemini s přiloženým `hl2_plasterwall029e.png`.
 - **18. 11. 2026 – ráz všech textur (rozhodnutí uživatele, woodwall043a)**: upřesněný prompt vyjmenoval barevné varianty
   prken a Gemini nakreslil pestrou designovou stěnu. Každý kopírovaný prompt teď končí úvodní větou „Ráz“
   (`PromptTemplate.MoodNote`): HL2 dvacet let po invazi, zanedbané, tlumené, spíš tmavší, styl a barvy originálu, nic

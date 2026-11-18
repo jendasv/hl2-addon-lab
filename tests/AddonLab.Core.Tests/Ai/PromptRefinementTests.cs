@@ -157,6 +157,10 @@ public sealed class PromptRefinementTests : IDisposable
 
         PromptScale.LayerTexture("x\r\nHL2 textura 512x256, využito 0,0–512,256, není bezešvá").Should().Be((512, 256, 0, 0, 512, 256));
         PromptScale.LayerTexture("bez řádku").Should().BeNull();
+        PromptScale.FullySeamless("HL2 textura 512x512, využito 0,0–512,512, bezešvá, struktura svisla").Should().BeTrue();
+        PromptScale.FullySeamless("HL2 textura 512x512, využito 0,0–512,512, bezešvá jen vodorovně (L/P), struktura bez smeru").Should().BeFalse();
+        PromptScale.FullySeamless("HL2 textura 512x256, využito 0,0–512,256, není bezešvá, struktura vodorovna").Should().BeFalse();
+        PromptScale.ForRefiner(floor, fullySeamless: false).Should().Contain("PEVNÉ ROZVRŽENÍ");
         PromptScale.MentionsArea("Obrázek zachycuje výřez asi 2,4 × 2,4 m, takže").Should().BeTrue();
         PromptScale.MentionsArea("cihla 25 cm, poměr 2:1").Should().BeFalse();
 
