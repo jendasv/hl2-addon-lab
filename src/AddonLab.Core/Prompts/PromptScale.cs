@@ -1,0 +1,84 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace AddonLab.Core.Prompts;
+
+/// <summary>World size of one repetition of the texture in the game (<see cref="Estimated"/> = not found in the maps).</summary>
+public sealed record TileSize(double WidthM, double HeightM, bool Estimated);
+
+/// <summary>
+/// Scale of a generated image (user 18 Nov, concretefloor027a): generators draw a close-up of a "texture", the game then
+/// spreads it over the whole tile and the detail looks blown up. The prompt therefore states the real area of one tile
+/// (from <c>out\near_area.json</c>: units per texture width, 1 unit = 2.54 cm, same as Poly Haven) and asks for a view
+/// from a distance.
+/// </summary>
+public static partial class PromptScale
+{
+    /// <summary>surf.py's default when the material is not in the maps' statistics.</summary>
+    public const double DefaultUnits = 128;
+
+    /// <summary>Texture size and used part from the layer line <c>HL2 textura WxH, využito x0,y0–x1,y1</c>.</summary>
+    public static (int W, int H, int X0, int Y0, int X1, int Y1)? LayerTexture(string? layerText)
+    {
+        if (layerText is null || TextureRe().Match(layerText) is not { Success: true } m)
+        {
+            return null;
+        }
+
+        int G(int i) => int.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
+        return (G(1), G(2), G(3), G(4), G(5), G(6));
+    }
+
+    /// <summary>Tile of <paramref name="material"/> with a texture of <paramref name="texW"/>×<paramref name="texH"/>.</summary>
+    public static TileSize Tile(string? nearAreaPath, string material, int texW, int texH)
+    {
+        var units = DefaultUnits;
+        var estimated = true;
+        if (nearAreaPath is not null && File.Exists(nearAreaPath)
+            && JsonNode.Parse(File.ReadAllText(nearAreaPath))?[material] is JsonArray a
+            && a.Count > 2 && a[2] is JsonValue v && v.TryGetValue(out double u) && u > 0)
+        {
+            units = u;
+            estimated = false;
+        }
+
+        var w = units * 0.0254;
+        return new TileSize(w, texW > 0 ? w * texH / texW : w, estimated);
+    }
+
+    /// <summary><c>3,25 × 1,63 m</c> (Czech decimal comma – the prompt is Czech data).</summary>
+    public static string SizeText(TileSize tile)
+    {
+        ArgumentNullException.ThrowIfNull(tile);
+        static string F(double v) => v.ToString("0.##", CultureInfo.GetCultureInfo("cs-CZ"));
+        return $"{F(tile.WidthM)} × {F(tile.HeightM)} m";
+    }
+
+    /// <summary>Whether a prompt already states an area in metres (e.g. „asi 2,4 × 2,4 m“).</summary>
+    public static bool MentionsArea(string? prompt) => prompt is not null && AreaRe().IsMatch(prompt);
+
+    /// <summary>Generator note on the scale (Czech prompt data); <paramref name="perHalf"/> = the 2:1 note asks for two variants.</summary>
+    public static string Note(TileSize tile, bool perHalf)
+    {
+        ArgumentNullException.ThrowIfNull(tile);
+        var size = SizeText(tile);
+        return (perHalf ? $"Měřítko: každá polovina zachycuje celou plochu asi {size}" : $"Měřítko: obrázek zachycuje celou plochu asi {size}")
+            + " – jako fotografie pořízená kolmo k povrchu z odstupu několika metrů, ne detailní záběr zblízka. "
+            + "Drobné prvky (zrnka, kamínky, póry, vlákna) jsou proto v obrázku malé a je jich hodně; větší prvky "
+            + "(spáry, cihly, prkna, desky, skvrny) mají skutečnou velikost vzhledem k této ploše.";
+    }
+
+    /// <summary>Text for the refine instructions: size, whether it is measured, and the rule.</summary>
+    public static string ForRefiner(TileSize tile)
+    {
+        ArgumentNullException.ThrowIfNull(tile);
+        return $"{SizeText(tile)}{(tile.Estimated ? " (odhad – materiál není ve statistice map)" : " (změřeno z map)")}";
+    }
+
+    [GeneratedRegex(@"HL2 textura (\d+)x(\d+), využito (\d+),(\d+)–(\d+),(\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex TextureRe();
+
+    [GeneratedRegex(@"\d+(?:[,.]\d+)?\s*[×x]\s*\d+(?:[,.]\d+)?\s*m\b", RegexOptions.CultureInvariant)]
+    private static partial Regex AreaRe();
+}

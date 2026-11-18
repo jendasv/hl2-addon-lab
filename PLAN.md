@@ -358,6 +358,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – měřítko v promptu (přání uživatele, concretefloor027a)**: generátor kreslil výřez zblízka a hra ho roztáhla
+  na celou dlaždici. Upřesnění Claudem teď dostane skutečnou plochu jednoho opakování textury z map (`out\near_area.json`,
+  jednotky na šířku textury × 2,54 cm, jako u Poly Haven; concretefloor027a 3,25 m – Claude dřív odhadl 2,4 m) a pravidlo
+  „celá plocha, záběr z odstupu, velikosti prvků z této plochy, negativ detailní záběr zblízka/makro“. Prompty bez uvedené
+  plochy dostanou v UI na začátek větu o měřítku (`PromptScale.Note`). Nový návrh pro concretefloor027a (3,25 m, „z výšky
+  asi 4 m“) čeká na Použít návrh + test v Gemini.
 - **18. 11. 2026 – hlavička a menu (přání uživatele)**: název a podtitul jen v titulku okna vedle ikony; vlevo hamburger menu
   (animace tři čáry ↔ křížek) s položkami Nastavení / Zavřít nastavení a Ukončit AddonLab (zašedlé, když běží operace);
   jazyk jen v Nastavení; vpravo stavový tag hry (Hra zavřená/běží) před výběrem hry a Spustit. Testy UI 48, .NET 315.

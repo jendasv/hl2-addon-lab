@@ -26,7 +26,10 @@ public sealed class AiContext(AppSettings settings, Preserve preserve, HttpClien
 
     /// <summary>Prompt refinement through the agent CLI (decision 12 Nov).</summary>
     public PromptRefinement CreateRefinement(PreservingWriter writer, TimeProvider time) =>
-        new(new AgentPromptRefiner(Agent), writer, time);
+        new(new AgentPromptRefiner(Agent), writer, time, NearArea);
+
+    /// <summary><c>out\near_area.json</c> – size of one texture repetition per material in the maps (prompt scale).</summary>
+    public string NearArea => Path.Combine(settings.Paths.AddonlabRoot, "out", "near_area.json");
 
     /// <summary>Console workspace <c>out\app_agent</c> (ADR-17).</summary>
     public AgentWorkspaceInfo Workspace(string alPath, string language) => new(

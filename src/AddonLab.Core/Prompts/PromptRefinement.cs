@@ -17,7 +17,8 @@ public sealed record RefineRequest(
     string CurrentNegative,
     string Analysis,
     IReadOnlyList<string> Images,
-    string? Guidelines);
+    string? Guidelines,
+    string? Scale = null);
 
 /// <summary>Structured answer of the refiner: prompt paragraphs, negative, note for the user.</summary>
 public sealed record RefineAnswer(string Prompt, string Negative, string Note);
@@ -48,14 +49,15 @@ public enum ApplyOutcome
 /// replaces the layer's PROMPT…Negativně block only when it still has the hash the refiner saw (manual edits made in
 /// the meantime are never overwritten) and updates <c>prompt_hash</c> in the task.
 /// </summary>
-public sealed class PromptRefinement(IPromptRefiner refiner, PreservingWriter writer, TimeProvider time)
+/// <remarks><c>nearArea</c> = <c>out\near_area.json</c>: real size of one texture repetition for the prompt's scale (null = estimate).</remarks>
+public sealed class PromptRefinement(IPromptRefiner refiner, PreservingWriter writer, TimeProvider time, string? nearArea = null)
 {
     public static string ProposalPath(string taskFolder, string stem) => Path.Combine(taskFolder, $"navrh_{stem}.json");
 
     public static string TaskPath(string taskFolder, string stem) => Path.Combine(taskFolder, $"ukol_{stem}.json");
 
     /// <summary>Builds the request from a task folder and layer stem (images that exist, analysis JSON, current block).</summary>
-    public static RefineRequest Request(string taskFolder, string stem, string? guidelines)
+    public static RefineRequest Request(string taskFolder, string stem, string? guidelines, string? nearArea = null)
     {
         var task = TaskFile.Load(TaskPath(taskFolder, stem));
         var prompt = PromptFile.Load(Path.Combine(taskFolder, "prompt.txt"));
@@ -65,13 +67,15 @@ public sealed class PromptRefinement(IPromptRefiner refiner, PreservingWriter wr
         var images = new[] { "screen.jpg", $"hl2_{stem}.png", $"hra_{stem}.png" }
             .Select(f => Path.Combine(taskFolder, f)).Where(File.Exists).ToList();
         var analysis = task.Root["rozbor"] is { } r ? PyJson.Dumps(r, ensureAscii: false) : "{}";
+        var tex = PromptScale.LayerTexture(layer.Text);
+        var scale = tex is { } t ? PromptScale.ForRefiner(PromptScale.Tile(nearArea, material, t.W, t.H)) : null;
         return new RefineRequest(taskFolder, material, stem, task.Role, text, negative, analysis, images,
-            guidelines is not null && File.Exists(guidelines) ? guidelines : null);
+            guidelines is not null && File.Exists(guidelines) ? guidelines : null, scale);
     }
 
     public async Task<JsonObject> RefineAsync(string taskFolder, string stem, string? guidelines, string model, CancellationToken cancellationToken)
     {
-        var request = Request(taskFolder, stem, guidelines);
+        var request = Request(taskFolder, stem, guidelines, nearArea);
         var prompt = PromptFile.Load(Path.Combine(taskFolder, "prompt.txt"));
         var baseHash = prompt.FindLayer(request.Material)!.PromptHash;
         var answer = await refiner.RefineAsync(request, cancellationToken).ConfigureAwait(false);

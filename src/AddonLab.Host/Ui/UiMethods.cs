@@ -133,7 +133,7 @@ public static class UiMethods
         var deploy = services.GetRequiredService<DeployService>();
         var watch = services.GetRequiredService<WatchContext>();
         var runner = new WatchRunner(watch);
-        var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan);
+        var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan, services.GetRequiredService<AiContext>().NearArea);
         string? busy = null;
         var gate = new SemaphoreSlim(1, 1);
         string Lang() => store.Load().Language;

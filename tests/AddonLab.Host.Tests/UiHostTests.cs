@@ -180,6 +180,11 @@ public sealed class UiHostTests : IDisposable
         q.SourcePath("wall", "wall_01.png").Should().BeNull();
         TaskQueries.Ratio(Path.Combine(dir, "ukol_wall.json")).Should().Be("2:1");
 
+        // with the maps' statistics the scale note follows (the prompt "zed" states no area); a stated area → no scale note
+        File.WriteAllText(Path.Combine(_root, "near_area.json"), """{"concrete/wall": [1.0, 1, 128.0, 512]}""");
+        var scaled = new TaskQueries(tasks, surfaces, () => [], Path.Combine(_root, "near_area.json")).Detail("concrete_wall", "concrete/wall", "cs")!;
+        scaled.GeneratorNote.Should().StartWith(AddonLab.Core.Prompts.PromptTemplate.TwoToOneSquareNote + "\n\nMěřítko: každá polovina zachycuje celou plochu asi 3,25 × 3,25 m");
+
         // without the layer line: the size of hl2_<stem>.png
         TaskQueries.LayerRatio(null, Path.Combine(dir, "missing.png")).Should().BeNull();
         File.WriteAllBytes(Path.Combine(dir, "hl2_x.png"), Png(64, 64, (_, _) => 0));

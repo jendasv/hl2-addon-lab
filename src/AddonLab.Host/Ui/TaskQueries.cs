@@ -62,7 +62,7 @@ public sealed record LayerDetail(
 /// (<see cref="TasksHost"/> → tasks root, <see cref="SurfacesHost"/> → <c>surfaces\</c>); URLs carry <c>?v=&lt;mtime&gt;</c>
 /// so a rewritten preview is reloaded.
 /// </summary>
-public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, Func<IReadOnlyList<ImageCandidate>> readyImages)
+public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, Func<IReadOnlyList<ImageCandidate>> readyImages, string? nearArea = null)
 {
     public const string TasksHost = "tasks.addonlab.local";
     public const string SurfacesHost = "surfaces.addonlab.local";
@@ -116,7 +116,29 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
         var ratio = LayerRatio(layerText, Path.Combine(dir, $"hl2_{stem}.png"));
         return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, reserve, layerText,
             Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"],
-            ratio, Sources(stem), ratio == RegionRatio ? Core.Prompts.PromptTemplate.TwoToOneSquareNote : null);
+            ratio, Sources(stem), GeneratorNote(u.Material, layerText, prompt, ratio));
+    }
+
+    /// <summary>
+    /// Notes put in front of the prompt for the generator: 2:1 → a 1:1 image with two variants; scale → the real area of one
+    /// tile from the maps, only when the prompt does not state an area itself (a refined prompt does, 18 Nov).
+    /// </summary>
+    private string? GeneratorNote(string? material, string? layerText, string? prompt, string? ratio)
+    {
+        var notes = new List<string>();
+        var twoToOne = ratio == RegionRatio;
+        if (twoToOne)
+        {
+            notes.Add(Core.Prompts.PromptTemplate.TwoToOneSquareNote);
+        }
+
+        if (material is not null && nearArea is not null && !Core.Prompts.PromptScale.MentionsArea(prompt)
+            && Core.Prompts.PromptScale.LayerTexture(layerText) is { } t)
+        {
+            notes.Add(Core.Prompts.PromptScale.Note(Core.Prompts.PromptScale.Tile(nearArea, material, t.W, t.H), twoToOne));
+        }
+
+        return notes.Count > 0 ? string.Join("\n\n", notes) : null;
     }
 
     /// <summary>The only ratio with a source image + region editor for now (user 18 Nov).</summary>
@@ -145,13 +167,9 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
     /// </summary>
     public static string? LayerRatio(string? layerText, string hl2Png)
     {
-        if (layerText is not null && UsedRe().Match(layerText) is { Success: true } m)
+        if (Core.Prompts.PromptScale.LayerTexture(layerText) is { } t && t.X1 > t.X0 && t.Y1 > t.Y0)
         {
-            int G(int i) => int.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
-            if (G(3) > G(1) && G(4) > G(2))
-            {
-                return Core.Analysis.Recipe.Ratio(G(3) - G(1), G(4) - G(2));
-            }
+            return Core.Analysis.Recipe.Ratio(t.X1 - t.X0, t.Y1 - t.Y0);
         }
 
         if (!File.Exists(hl2Png))
@@ -167,9 +185,6 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
 
         return ImageSaver.PngSize(head) is { } size ? Core.Analysis.Recipe.Ratio(size.Width, size.Height) : null;
     }
-
-    [GeneratedRegex(@"HL2 textura \d+x\d+, využito (\d+),(\d+)–(\d+),(\d+)", RegexOptions.CultureInvariant)]
-    private static partial Regex UsedRe();
 
     /// <summary>Task file of a layer: the folder's <c>ukol_*.json</c> with this material.</summary>
     public string? FindTask(string folder, string material)

@@ -45,7 +45,8 @@ public sealed class AgentPromptRefiner(IAgentProvider provider, ProcessRunner? r
             .Replace("{guidelines}", guidelines, StringComparison.Ordinal)
             .Replace("{analysis}", request.Analysis, StringComparison.Ordinal)
             .Replace("{prompt}", request.CurrentPrompt, StringComparison.Ordinal)
-            .Replace("{negative}", request.CurrentNegative, StringComparison.Ordinal);
+            .Replace("{negative}", request.CurrentNegative, StringComparison.Ordinal)
+            .Replace("{scale}", request.Scale ?? "neznámá – odhadni ji podle hl2 obrázku a screenshotu", StringComparison.Ordinal);
     }
 
     public static AgentCall Call(RefineRequest request)

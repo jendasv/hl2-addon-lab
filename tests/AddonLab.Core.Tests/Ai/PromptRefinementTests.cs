@@ -131,7 +131,32 @@ public sealed class PromptRefinementTests : IDisposable
         seen.ArgumentList.Should().ContainInOrder("--allowedTools", "Read", "--add-dir", _folder);
         seen.WorkingDirectory.Should().NotStartWith(@"C:\addonlab", "no project CLAUDE.md");
         stdin.Should().Contain(Material).And.Contain("hl2_woodfloor007a.png").And.Contain("Fotorealistická").And.Contain("surfaces.md")
-            .And.NotContain("{prompt}");
+            .And.NotContain("{prompt}").And.NotContain("{scale}");
+        // no near_area → estimated 128 units = 3,25 m per texture width
+        req.Scale.Should().StartWith("3,25 × ").And.Contain("odhad");
+        stdin.Should().Contain("Měřítko ve hře – jedno opakování textury pokrývá plochu: 3,25 × ");
+    }
+
+    [Fact]
+    public void Scale_comes_from_the_maps_statistics_and_the_note_states_the_area()
+    {
+        var near = Path.Combine(_root, "near_area.json");
+        File.WriteAllText(near, """{"wood/woodfloor007a": [100.0, 3, 256.0, 512], "concrete/wall": [1.0, 1, 128.0, 512]}""");
+
+        var floor = PromptScale.Tile(near, Material, 512, 512);
+        (floor.Estimated, PromptScale.SizeText(floor)).Should().Be((false, "6,5 × 6,5 m"));
+        var wall = PromptScale.Tile(near, "concrete/wall", 512, 256);
+        PromptScale.SizeText(wall).Should().Be("3,25 × 1,63 m");
+        PromptScale.Tile(near, "other/x", 512, 512).Estimated.Should().BeTrue();
+        PromptScale.Note(wall, perHalf: true).Should().StartWith("Měřítko: každá polovina zachycuje celou plochu asi 3,25 × 1,63 m")
+            .And.Contain("ne detailní záběr zblízka");
+
+        PromptScale.LayerTexture("x\r\nHL2 textura 512x256, využito 0,0–512,256, není bezešvá").Should().Be((512, 256, 0, 0, 512, 256));
+        PromptScale.LayerTexture("bez řádku").Should().BeNull();
+        PromptScale.MentionsArea("Obrázek zachycuje výřez asi 2,4 × 2,4 m, takže").Should().BeTrue();
+        PromptScale.MentionsArea("cihla 25 cm, poměr 2:1").Should().BeFalse();
+
+        PromptRefinement.Request(_folder, Stem, null, near).Scale.Should().Be("6,5 × 6,5 m (změřeno z map)");
     }
 
     [Fact]
