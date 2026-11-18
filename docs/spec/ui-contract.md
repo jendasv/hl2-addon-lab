@@ -106,6 +106,12 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   surface it is rewritten from `hd_aa_vlastni_povrchy`, otherwise moved to `removed\`. `LayerDetail.polyHaven` = deployed asset;
   the detail shows the previews in the order HL2 original, deployed ("Deployed – Poly Haven <asset>"), at sample time, screenshot.
   CLI `al polyhaven preview <mat>`.
+- **Header and menu (18. 11.)**: one row, 52 px. Left: `AppMenu.vue` (hamburger – three lines, open = middle fades, outer
+  two cross; dropdown Settings / Close settings and Quit AddonLab → host message `app.quit` closes the window, disabled while
+  `status.busy`), status bar (lock, busy, F7 watcher, events), host tag. Right edge: `GameLauncher.vue` with the game state tag
+  (`status-game`, moved from the status bar) before the game choice and Launch. The title "AddonLab Surfaces – New map
+  surfaces for HL2: MMod" is the page title; the window copies it (`DocumentTitleChanged`) next to the icon. Language is only
+  in Settings.
 - **Region editor (2:1 textures, 18. 11.)**: generators (Gemini) do not offer 2:1. For a layer with `ratio` 2:1 the shown and
   copied prompt starts with `generatorNote` (a 1:1 image with two 2:1 variants stacked; prompt.txt, the template and
   `povrch.py` stay unchanged). A pasted image that is not 2:1 is saved as a source `surfaces\<stem>_zdroj_NN.png` – it does not

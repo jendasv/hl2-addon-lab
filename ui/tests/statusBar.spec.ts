@@ -20,7 +20,7 @@ describe('status bar', () => {
     const { host, plugins } = setup()
     host.status = { ...base, gameRunning: true, lock: { holder: 'cli', since: '10:00', material: 'a/b', alive: true } }
     const w = mount(StatusBar, { global: { plugins } })
-    expect(w.get('[data-test="status-game"]').text()).toBe('Game running')
+    expect(w.find('[data-test="status-game"]').exists()).toBe(false) // shown by GameLauncher
     expect(w.get('[data-test="status-lock"]').text()).toBe('Deploying (cli)')
     expect(w.get('[data-test="watch-switch"]').classes()).not.toContain('n-switch--disabled')
 

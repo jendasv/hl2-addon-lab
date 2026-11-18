@@ -19,31 +19,31 @@ describe('language switching', () => {
   })
 
   it('opens in English', () => {
-    const wrapper = mountApp()
-    expect(wrapper.get('[data-test="app-title"]').text()).toBe('AddonLab Surfaces')
+    mountApp()
+    expect(document.title).toBe('AddonLab Surfaces – New map surfaces for HL2: MMod')
     expect(document.documentElement.lang).toBe('en')
   })
 
   it('switches to Czech without reload', async () => {
-    const wrapper = mountApp()
+    mountApp()
     useSettingsStore().setLanguage('cs')
     await nextTick()
-    expect(wrapper.get('[data-test="app-title"]').text()).toBe('AddonLab Povrchy')
+    expect(document.title).toBe('AddonLab Povrchy – Nové povrchy map pro HL2: MMod')
     expect(document.documentElement.lang).toBe('cs')
   })
 
   it('ignores an unsupported language', async () => {
-    const wrapper = mountApp()
+    mountApp()
     useSettingsStore().setLanguage('xx')
     await nextTick()
     expect(useSettingsStore().language).toBe('en')
-    expect(wrapper.get('[data-test="app-title"]').text()).toBe('AddonLab Surfaces')
+    expect(document.title).toBe('AddonLab Surfaces – New map surfaces for HL2: MMod')
   })
 
   it('applies the language announced by the host', async () => {
-    const wrapper = mountApp()
+    mountApp()
     dispatch({ type: MSG_SETTINGS_LANGUAGE, payload: { language: 'cs' } })
     await nextTick()
-    expect(wrapper.get('[data-test="app-title"]').text()).toBe('AddonLab Povrchy')
+    expect(document.title).toBe('AddonLab Povrchy – Nové povrchy map pro HL2: MMod')
   })
 })

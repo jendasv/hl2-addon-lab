@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NButton, NDropdown, NSpace, NText } from 'naive-ui'
+import { NButton, NDropdown, NSpace, NTag, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 
@@ -31,7 +31,7 @@ const options = computed(() =>
 const current = computed(() => games.value.find((g) => g.id === selected.value) ?? null)
 const running = computed(() => !!host.status?.gameRunning)
 
-// whether the game runs is shown once, by the status bar next to the F7 watcher switch; here only launch errors
+// whether the game runs is shown here, right before the game choice (moved from the status bar 18 Nov)
 
 function choose(id: string): void {
   selected.value = id
@@ -79,6 +79,20 @@ onMounted(async () => {
     :size="6"
     data-test="game-launcher"
   >
+    <n-text
+      v-if="error"
+      type="error"
+    >
+      {{ error }}
+    </n-text>
+    <n-tag
+      v-if="host.status"
+      size="small"
+      :type="running ? 'warning' : 'default'"
+      data-test="status-game"
+    >
+      {{ running ? t('status.gameRunning') : t('status.gameClosed') }}
+    </n-tag>
     <n-dropdown
       trigger="click"
       :options="options"
@@ -102,11 +116,5 @@ onMounted(async () => {
     >
       {{ t('game.launch') }}
     </n-button>
-    <n-text
-      v-if="error"
-      type="error"
-    >
-      {{ error }}
-    </n-text>
   </n-space>
 </template>

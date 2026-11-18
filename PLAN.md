@@ -358,6 +358,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – hlavička a menu (přání uživatele)**: název a podtitul jen v titulku okna vedle ikony; vlevo hamburger menu
+  (animace tři čáry ↔ křížek) s položkami Nastavení / Zavřít nastavení a Ukončit AddonLab (zašedlé, když běží operace);
+  jazyk jen v Nastavení; vpravo stavový tag hry (Hra zavřená/běží) před výběrem hry a Spustit. Testy UI 48, .NET 315.
+  Návrhy dalších položek menu čekají na uživatele.
+- **18. 11. 2026 – dlaždice obrázků**: stejně velké, náhled celý a vystředěný.
 - **18. 11. 2026 – textury 2:1: prompt s variantou A a editor oblasti (přání uživatele) – implementováno, čeká na test v GUI**:
   - Gemini neumí poměr 2:1 → u vrstvy 2:1 začíná zobrazený i kopírovaný prompt odstavcem „obrázek 1:1, dvě varianty 2:1 nad
     sebou“ (`PromptTemplate.TwoToOneSquareNote`, `LayerDetail.generatorNote`). **Rozhodnutí: přídavek jen v UI** – prompt.txt,

@@ -3,12 +3,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NConfigProvider, NLayout, NLayoutContent, NLayoutHeader, NLayoutSider, NSpace, NTag, NText, darkTheme } from 'naive-ui'
 import { useOsTheme } from 'naive-ui'
+import AppMenu from './components/AppMenu.vue'
 import AgentConsolePanel from './components/AgentConsolePanel.vue'
 import { BAR_HEIGHT } from './components/agentConsole'
 import EventsDrawer from './components/EventsDrawer.vue'
 import GameLauncher from './components/GameLauncher.vue'
 import InstallBar from './components/InstallBar.vue'
-import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import SettingsPage from './components/SettingsPage.vue'
 import StatusBar from './components/StatusBar.vue'
 import LayerDetail from './components/LayerDetail.vue'
@@ -23,12 +23,17 @@ const { t, locale } = useI18n()
 const settings = useSettingsStore()
 const osTheme = useOsTheme()
 
+function windowTitle(): string {
+  return `${t('app.title')} – ${t('app.subtitle')}`
+}
+
 watch(
   () => settings.language,
   (code) => {
     locale.value = code
     document.documentElement.lang = code
-    document.title = t('app.title')
+    // the window title (next to the icon) follows the page title
+    document.title = windowTitle()
   },
   { immediate: true },
 )
@@ -49,6 +54,8 @@ watch(
 )
 
 const host = useHostStore()
+/** Header: one row (menu, status, game); the layout below gets the rest of the window. */
+const HEADER_HEIGHT = 52
 const showEvents = ref(false)
 const consoleHeight = ref(BAR_HEIGHT)
 /** Right pane: layer detail or settings; picking a layer goes back to the detail. */
@@ -75,28 +82,22 @@ onMounted(() => {
     <n-layout style="height: 100vh">
       <n-layout-header
         bordered
-        style="padding: 10px 16px"
+        :style="{ height: `${HEADER_HEIGHT}px`, padding: '0 16px', display: 'flex', alignItems: 'center' }"
       >
         <n-space
           justify="space-between"
           align="center"
+          :wrap="false"
+          style="width: 100%"
         >
           <n-space
-            vertical
-            :size="0"
+            align="center"
+            :wrap="false"
           >
-            <n-text
-              strong
-              data-test="app-title"
-            >
-              {{ t('app.title') }}
-            </n-text>
-            <n-text depth="3">
-              {{ t('app.subtitle') }}
-            </n-text>
-          </n-space>
-          <game-launcher v-if="hosted" />
-          <n-space align="center">
+            <app-menu
+              :settings-open="page === 'settings'"
+              @settings="page = page === 'settings' ? 'detail' : 'settings'"
+            />
             <status-bar
               v-if="hosted"
               @events="showEvents = true"
@@ -107,22 +108,13 @@ onMounted(() => {
             >
               {{ hosted ? t('host.connected') : t('host.browserMode') }}
             </n-tag>
-            <language-switcher />
-            <n-button
-              size="small"
-              :type="page === 'settings' ? 'primary' : 'default'"
-              :disabled="!hosted"
-              data-test="open-settings"
-              @click="page = page === 'settings' ? 'detail' : 'settings'"
-            >
-              {{ t('settings.title') }}
-            </n-button>
           </n-space>
+          <game-launcher v-if="hosted" />
         </n-space>
       </n-layout-header>
       <n-layout
         has-sider
-        :style="{ height: `calc(100vh - 62px - ${consoleHeight}px)` }"
+        :style="{ height: `calc(100vh - ${HEADER_HEIGHT}px - ${consoleHeight}px)` }"
         :class="dark ? 'al-dark' : 'al-light'"
       >
         <n-layout-sider

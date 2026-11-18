@@ -3,6 +3,12 @@
     "title": "AddonLab Povrchy",
     "subtitle": "Nové povrchy map pro HL2: MMod"
   },
+  "menu": {
+    "label": "Menu",
+    "closeSettings": "Zavřít nastavení",
+    "quit": "Ukončit AddonLab",
+    "quitBusy": "Ukončit AddonLab (počkej – běží operace)"
+  },
   "language": {
     "label": "Jazyk",
     "name": "Čeština"

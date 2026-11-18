@@ -63,6 +63,9 @@ public static class MessageTypes
     /// right click → More tools → "Select 2:1 region…".
     /// </summary>
     public const string ImageEditRegion = "image.editRegion";
+
+    /// <summary>UI → host: menu "Quit" – the window closes (the UI offers it only while no operation runs).</summary>
+    public const string AppQuit = "app.quit";
 }
 
 /// <summary>Payload of <see cref="MessageTypes.ImageEditRegion"/>.</summary>

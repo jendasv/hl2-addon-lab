@@ -3,6 +3,12 @@
     "title": "AddonLab Surfaces",
     "subtitle": "New map surfaces for HL2: MMod"
   },
+  "menu": {
+    "label": "Menu",
+    "closeSettings": "Close settings",
+    "quit": "Quit AddonLab",
+    "quitBusy": "Quit AddonLab (wait – an operation is running)"
+  },
   "language": {
     "label": "Language",
     "name": "English"

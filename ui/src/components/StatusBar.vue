@@ -42,13 +42,7 @@ async function toggleWatch(on: boolean): Promise<void> {
     data-test="status-bar"
   >
     <template v-if="s">
-      <n-tag
-        size="small"
-        :type="s.gameRunning ? 'warning' : 'default'"
-        data-test="status-game"
-      >
-        {{ s.gameRunning ? t('status.gameRunning') : t('status.gameClosed') }}
-      </n-tag>
+      <!-- game running / closed is shown by GameLauncher (right edge, before the game choice) -->
       <n-tooltip
         v-if="s.lock"
         trigger="hover"

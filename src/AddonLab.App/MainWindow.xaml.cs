@@ -58,6 +58,14 @@ public partial class MainWindow : Window
             }
         };
         core.ContextMenuRequested += (_, e) => AddEditRegionItem(environment, e);
+        // window title next to the icon = page title ("AddonLab Surfaces – New map surfaces…", follows the language)
+        core.DocumentTitleChanged += (_, _) =>
+        {
+            if (!string.IsNullOrWhiteSpace(core.DocumentTitle) && !core.DocumentTitle.StartsWith("https://", StringComparison.Ordinal))
+            {
+                Title = core.DocumentTitle;
+            }
+        };
         _store.Saved += (_, s) => Dispatcher.Invoke(() => PostLanguage(s.Language));
 
         _ui = new UiHost(json => Dispatcher.InvokeAsync(() => Web.CoreWebView2?.PostWebMessageAsJson(json)),
@@ -112,6 +120,9 @@ public partial class MainWindow : Window
                     PostLanguage(_store.Load().Language);
                 }
 
+                break;
+            case MessageTypes.AppQuit:
+                Close();
                 break;
             case MessageTypes.Rpc when _ui is not null:
                 // off the UI thread: handlers do file and process work

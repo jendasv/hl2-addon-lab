@@ -44,8 +44,9 @@ describe('game launcher', () => {
     const host = useHostStore()
     host.status = { gameRunning: true, lock: null, watcher: 'None', watcherHere: false, busy: null }
     await nextTick()
-    // the running state is shown only by the status bar
-    expect(w.text()).toBe('HL2: MMod – Episode One ▾Launch')
+    // the game state tag sits right before the game choice (moved from the status bar 18 Nov)
+    expect(w.get('[data-test="status-game"]').text()).toBe('Game running')
+    expect(w.text()).toBe('Game runningHL2: MMod – Episode One ▾Launch')
   })
 
   it('defaults to the first available game, marks the addon game and is disabled while the game runs', async () => {
