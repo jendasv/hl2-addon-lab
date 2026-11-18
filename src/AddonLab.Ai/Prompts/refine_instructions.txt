@@ -34,10 +34,14 @@ Současný negativní prompt: {negative}
   malé a je jich velké množství. Do negativu dej „detailní záběr zblízka, makro“.
 - Opakování: textura se ve hře opakuje v mřížce, takže nesmí mít výrazný jedinečný motiv, který by šel poznat –
   žádná velká díra, výrazná dlouhá prasklina, velká tmavá skvrna, louže, nápadný osamělý kámen. Plocha má působit
-  jednolitě: střídání odlišných partií (hladší × hrubší, světlejší × tmavší) popiš jako mnoho menších nepravidelných
-  ostrůvků s měkkými přechody a nízkým kontrastem, ne jako několik velkých útvarů s polohou v %. Drobné opotřebení
-  (praskliny, skvrny, škrábance) jen malé a rozptýlené. Pravidelné prvky (spáry, cihly, prkna, desky, nýty) se řídí
-  originálem. Do negativu dej „výrazný jedinečný motiv“.
+  jednolitě: střídání odlišných partií (hladší × hrubší, světlejší × tmavší) popiš jako přirozené opotřebení, které
+  plynule a nepravidelně přechází s rozmazanými organickými okraji a nízkým kontrastem – ne jako několik velkých útvarů
+  s polohou v %. Drobné opotřebení (praskliny, skvrny, škrábance) jen malé a rozptýlené. Pravidelné prvky (spáry,
+  cihly, prkna, desky, nýty) se řídí originálem. Do negativu dej „výrazný jedinečný motiv, šachovnice, obdélníkové
+  plochy, pravidelný vzor“.
+- U povrchů BEZ pravidelných prvků nepoužívej slova dlaždice, mřížka, mozaika, políčka, bloky ani počty ostrůvků či
+  skvrn („25–40 ostrůvků“) – generátor z nich nakreslí pravidelnou šachovnici obdélníků (ověřeno 18. 11.,
+  concretefloor027a). Opakování textury vyjádři jen slovem „bezešvá“.
 - Dodrž poměr stran a bezešvost z rozboru (který okraj musí navazovat).
 - Pohled kolmo bez perspektivy, rovnoměrné rozptýlené světlo, bez vržených stínů, odlesků a lesku, žádný text ani vodoznak.
 - Kvalita: vysoká kvalita a vysoké rozlišení – aspoň 2K (2048 px na kratší straně), ostré detaily i při zvětšení na 100 %,

@@ -68,17 +68,19 @@ public static partial class PromptScale
     {
         ArgumentNullException.ThrowIfNull(tile);
         var size = SizeText(tile);
+        // no "tile", "grid", "mosaic" or counts of patches – Gemini drew a checkerboard of rectangles from them (18 Nov)
         return (perHalf
-                ? $"Měřítko a opakování: každá polovina je jedna dlaždice, kterou hra opakuje v mřížce a roztáhne na plochu asi {size}."
-                : $"Měřítko a opakování: obrázek je jedna dlaždice, kterou hra opakuje v mřížce a roztáhne na plochu asi {size}.")
-            + " Zachyť celou tuto plochu – oddálený záběr kolmo na povrch jako z výšky 4–5 metrů, ne detailní záběr zblízka;"
-            + " v obrázku je hodně materiálu. Drobné prvky (zrnka, kamínky, póry, vlákna, škrábance, drobné skvrnky) jsou velmi"
-            + " malé a je jich velké množství, rozptýlené rovnoměrně po celé ploše. Plocha působí jako jednolitý celek: střídání"
-            + " odlišných partií (např. hladší a hrubší místa) je jemné – v mnoha menších nepravidelných ostrůvcích s měkkými"
-            + " přechody a nízkým kontrastem, ne v několika velkých útvarech. Žádný výrazný jednotlivý motiv, který by šel při"
-            + " opakování poznat – žádná velká díra, výrazná dlouhá prasklina, velká tmavá skvrna, louže ani nápadný osamělý"
-            + " kámen. Pravidelné prvky (spáry, cihly, prkna, desky, nýty), pokud je popis uvádí, zůstávají podle popisu."
-            + " Pokud text níže uvádí jinou velikost plochy nebo větší prvky, platí tato věta.";
+                ? $"Měřítko: každá polovina zachycuje plochu povrchu asi {size}"
+                : $"Měřítko: obrázek zachycuje plochu povrchu asi {size}")
+            + " – oddálený záběr kolmo na povrch jako z výšky 4–5 metrů, ne detailní záběr zblízka; v obrázku je hodně"
+            + " materiálu. Drobné prvky (zrnka, kamínky, póry, vlákna, škrábance, drobné skvrnky) jsou velmi malé a je jich"
+            + " velké množství, rozptýlené náhodně po celé ploše. Plocha je jeden souvislý, přirozeně opotřebený celek: odlišná"
+            + " místa (např. hladší a hrubší) do sebe přecházejí plynule a nepravidelně, s rozmazanými organickými okraji"
+            + " a nízkým kontrastem – bez rovných hran, obdélníků, pruhů, šachovnice a bez jakéhokoli pravidelného"
+            + " rozmístění. Žádný výrazný jednotlivý motiv, který by se při opakování textury dal poznat – žádná velká díra,"
+            + " výrazná dlouhá prasklina, velká tmavá skvrna, louže ani nápadný osamělý kámen. Pravidelné prvky (spáry,"
+            + " cihly, prkna, desky, nýty) jsou jen tam, kde je popis výslovně uvádí. Pokud text níže uvádí jinou velikost"
+            + " plochy nebo větší prvky, platí tato věta.";
     }
 
     /// <summary>Text for the refine instructions: size, whether it is measured, and the rule.</summary>

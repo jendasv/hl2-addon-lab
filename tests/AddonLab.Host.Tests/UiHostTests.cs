@@ -179,8 +179,7 @@ public sealed class UiHostTests : IDisposable
         // the used part (512x256) decides, not the whole texture
         d.Ratio.Should().Be("2:1");
         // 2:1 note, then always the scale note (no statistics → estimated 128 units = 3,25 m)
-        d.GeneratorNote.Should().StartWith(AddonLab.Core.Prompts.PromptTemplate.TwoToOneSquareNote + "\n\nMěřítko a opakování: každá polovina je jedna dlaždice")
-            .And.Contain("plochu asi 3,25 × 3,25 m");
+        d.GeneratorNote.Should().StartWith(AddonLab.Core.Prompts.PromptTemplate.TwoToOneSquareNote + "\n\nMěřítko: každá polovina zachycuje plochu povrchu asi 3,25 × 3,25 m");
         d.Surfaces.Select(s => s.Name).Should().Equal("wall_01.png");
         d.Sources!.Select(s => s.Name).Should().Equal("wall_zdroj_01.png");
         (d.NextImage, q.NextSource("wall")).Should().Be(("wall_02.png", "wall_zdroj_02.png"));
@@ -191,7 +190,7 @@ public sealed class UiHostTests : IDisposable
         // with the maps' statistics the measured size
         File.WriteAllText(Path.Combine(_root, "near_area.json"), """{"concrete/wall": [1.0, 1, 128.0, 512]}""");
         var scaled = new TaskQueries(tasks, surfaces, () => [], Path.Combine(_root, "near_area.json")).Detail("concrete_wall", "concrete/wall", "cs")!;
-        scaled.GeneratorNote.Should().Contain("roztáhne na plochu asi 3,25 × 3,25 m").And.Contain("oddálený záběr").And.Contain("Žádný výrazný jednotlivý motiv");
+        scaled.GeneratorNote.Should().Contain("plochu povrchu asi 3,25 × 3,25 m").And.Contain("oddálený záběr").And.Contain("Žádný výrazný jednotlivý motiv");
 
         // without the layer line: the size of hl2_<stem>.png
         TaskQueries.LayerRatio(null, Path.Combine(dir, "missing.png")).Should().BeNull();

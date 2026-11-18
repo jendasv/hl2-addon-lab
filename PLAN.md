@@ -358,6 +358,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – oprava úvodní věty promptu**: Gemini z „obrázek je jedna dlaždice … v mřížce“ a „mozaika 25–40
+  ostrůvků“ nakreslil šachovnici obdélníků. `PromptScale.Note` a pokyny pro Clauda už slova dlaždice/mřížka/mozaika ani
+  počty nepoužívají; střídání = plynulé nepravidelné prolínání bez rovných hran; negativ šachovnice/obdélníky/pravidelný
+  vzor. Nový návrh concretefloor027a čeká na Použít návrh + test v Gemini.
 - **18. 11. 2026 – události pro všechny akce (oprava + přání uživatele)**: po smazání obrázku křížkem zůstala lišta
   „Obrázky připravené k nasazení“ (obnovoval se jen detail, `install.list` až po restartu). Teď každá akce s obrázkem
   vysílá událost jádra (`SurfaceImageSaved` – vložení i výřez, `SurfaceImageRemoved`), zpráva `event` nese i parametry

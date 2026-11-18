@@ -148,9 +148,12 @@ public sealed class PromptRefinementTests : IDisposable
         var wall = PromptScale.Tile(near, "concrete/wall", 512, 256);
         PromptScale.SizeText(wall).Should().Be("3,25 × 1,63 m");
         PromptScale.Tile(near, "other/x", 512, 512).Estimated.Should().BeTrue();
-        PromptScale.Note(wall, perHalf: true).Should().StartWith("Měřítko a opakování: každá polovina je jedna dlaždice")
-            .And.Contain("plochu asi 3,25 × 1,63 m").And.Contain("ne detailní záběr zblízka");
-        PromptScale.Note(floor, perHalf: false).Should().StartWith("Měřítko a opakování: obrázek je jedna dlaždice");
+        PromptScale.Note(wall, perHalf: true).Should().StartWith("Měřítko: každá polovina zachycuje plochu povrchu asi 3,25 × 1,63 m")
+            .And.Contain("ne detailní záběr zblízka");
+        var note = PromptScale.Note(floor, perHalf: false);
+        note.Should().StartWith("Měřítko: obrázek zachycuje plochu povrchu asi 6,5 × 6,5 m").And.Contain("bez rovných hran, obdélníků");
+        // words that made Gemini draw a checkerboard (18 Nov) must not be in the note
+        note.Should().NotContainAny("dlaždic", "mřížk", "mozaik");
 
         PromptScale.LayerTexture("x\r\nHL2 textura 512x256, využito 0,0–512,256, není bezešvá").Should().Be((512, 256, 0, 0, 512, 256));
         PromptScale.LayerTexture("bez řádku").Should().BeNull();
