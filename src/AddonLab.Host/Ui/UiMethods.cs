@@ -135,6 +135,35 @@ public static class UiMethods
         var runner = new WatchRunner(watch);
         // every user action publishes an event (log + UI listeners, ui/src/host/events.ts)
         var bus = services.GetRequiredService<Core.Events.IEventBus>();
+
+        // an image saved by the app: SurfaceImageSaved now; an installable one becomes "ready to install" only after
+        // InstallService.MinAge (guard against half-written files) → ImageDetected once it is old enough (user 18 Nov)
+        void Saved(string material, SavedImage saved)
+        {
+            bus.Publish(new Core.Install.SurfaceImageSaved(material, saved.Name, saved.Source));
+            if (!saved.Source)
+            {
+                _ = DetectLaterAsync(saved.Path);
+            }
+        }
+
+        async Task DetectLaterAsync(string image)
+        {
+            try
+            {
+                await Task.Delay(InstallService.MinAge + TimeSpan.FromMilliseconds(500), host.Closing).ConfigureAwait(false);
+                install.Detect(image);
+            }
+            catch (OperationCanceledException)
+            {
+                // window closed – the next start finds the image anyway
+            }
+#pragma warning disable CA1031 // a failed background detection must not crash the app; a refresh finds the image later
+            catch (Exception)
+#pragma warning restore CA1031
+            {
+            }
+        }
         var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan, services.GetRequiredService<AiContext>().NearArea);
         string? busy = null;
         var gate = new SemaphoreSlim(1, 1);
@@ -249,7 +278,7 @@ public static class UiMethods
             // "region": the crop from the region editor is always an ordinary image, never a new source
             var ratio = UiHost.Flag(p, "region") ? null : TaskQueries.Ratio(task);
             var saved = ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data, ratio);
-            bus.Publish(new Core.Install.SurfaceImageSaved(material, saved.Name, saved.Source));
+            Saved(material, saved);
             return Task.FromResult<object?>(saved);
         });
         // region editor (2:1 layers): row profile of a source for the half presets, crop of the chosen 2:1 frame
@@ -268,7 +297,7 @@ public static class UiMethods
             var path = Source(p, out var stem);
             int N(string name) => (int)(UiHost.OptNum(p, name) ?? throw new RpcException(RpcErrors.BadRequest, name));
             var saved = RegionCrop.Crop(queries, stem, path, N("x"), N("y"), N("w"), N("h"));
-            bus.Publish(new Core.Install.SurfaceImageSaved(UiHost.Str(p, "material"), saved.Name, saved.Source));
+            Saved(UiHost.Str(p, "material"), saved);
             return Task.FromResult<object?>(saved);
         });
         // "delete" of a generated image = move to removed\ (rule: nothing is deleted); not while an operation runs

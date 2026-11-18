@@ -150,3 +150,7 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **Bash heredoc s Pythonem a `\n` (18. 11.) [ověřeno]**: `\\n` / `\n` uvnitř heredocu skončí v souboru jako
   skutečný konec řádku (`out\near_area.json` → `out` + nový řádek + `ear_area.json` ve spec, rozbitý C# řetězec
   v testu). Úpravy textu se zpětnými lomítky jen přes Edit/Write nebo skript uložený nástrojem Write.
+- **Obnova UI po akci musí počítat s `InstallService.MinAge` (18. 11.) [ověřeno uživatelem]**: obrázek uložený aplikací
+  je pro `Scan` 3 s „moc čerstvý“ (ochrana před napůl zapsaným souborem) – obnova 300 ms po uložení ho nevidí a hláška
+  „připraven k nasazení“ se objevila až po restartu. Řešení: po uložení odložené `Detect(image)` → `ImageDetected`.
+  Obecně: když stav závisí na čase/stáří, poslat událost až ve chvíli, kdy se stav opravdu změní.

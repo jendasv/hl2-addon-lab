@@ -102,10 +102,13 @@ public sealed partial class InstallService(
         return result;
     }
 
-    /// <summary>Publishes <see cref="ImageDetected"/> for new candidates (UI: "ready to install").</summary>
-    public IReadOnlyList<ImageCandidate> Detect()
+    /// <summary>
+    /// Publishes <see cref="ImageDetected"/> for new candidates (UI: "ready to install"); <paramref name="image"/> = only
+    /// that file (an image just saved by the app – detected once it is older than <see cref="MinAge"/>).
+    /// </summary>
+    public IReadOnlyList<ImageCandidate> Detect(string? image = null)
     {
-        var found = Scan();
+        var found = Scan().Where(c => image is null || string.Equals(c.Image, image, StringComparison.OrdinalIgnoreCase)).ToList();
         foreach (var c in found)
         {
             events.Publish(new ImageDetected(Path.GetFileName(c.Image), c.Material));

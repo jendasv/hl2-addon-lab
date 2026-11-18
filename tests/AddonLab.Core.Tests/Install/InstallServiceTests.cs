@@ -33,8 +33,10 @@ public sealed class InstallServiceTests : IDisposable
         var deploy = new DeployService(new DeployLock(Path.Combine(_root, "out", "deploy.lock"), preserve, _time), pipe, new Closed(), new EventBus(), _time);
         var paths = new InstallPaths(Path.Combine(_root, "surfaces"), Path.Combine(_root, "custom_src"),
             Path.Combine(_root, "app", "data", "povrch_state.json"), Path.Combine(_root, "app", "data", "povrchy"));
-        return (new InstallService(paths, deploy, _ => throw new InvalidOperationException("no processing in this test"), new PreservingWriter(preserve), new EventBus(), _time), calls);
+        return (new InstallService(paths, deploy, _ => throw new InvalidOperationException("no processing in this test"), new PreservingWriter(preserve), _bus, _time), calls);
     }
+
+    private readonly EventBus _bus = new();
 
     private string Task(string folder, string json)
     {
@@ -70,6 +72,14 @@ public sealed class InstallServiceTests : IDisposable
         File.WriteAllText(svc.Paths.StateFile, $$$"""{"radek": 1, "obrazky": {"gravelpath01a_01.png|{{{mtime}}}": "overlays/gravelpath01a"}}""");
 
         svc.Scan().Select(c => Path.GetFileName(c.Image)).Should().Equal("GRAVELPATH01A_02.PNG");
+
+        // an image saved by the app is announced alone, once older than MinAge (UI: "ready to install")
+        var detected = new List<ImageDetected>();
+        using var sub = _bus.Subscribe<ImageDetected>(detected.Add);
+        svc.Detect(Path.Combine(_root, "surfaces", "gravelpath01a_03.png")).Should().BeEmpty("still too fresh");
+        _time.Advance(InstallService.MinAge);
+        svc.Detect(Path.Combine(_root, "surfaces", "gravelpath01a_03.png")).Should().ContainSingle();
+        detected.Should().Equal(new ImageDetected("gravelpath01a_03.png", "overlays/gravelpath01a"));
     }
 
     [Fact]

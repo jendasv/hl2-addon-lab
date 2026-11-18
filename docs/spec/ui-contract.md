@@ -21,6 +21,9 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 **Events = the app's change notifications.** Every action publishes an `AppEvent` on the core `IEventBus` – core
 services (tasks, processing, deploy, Poly Haven, refinement) and the UI's own RPC actions (`image.save` / `image.crop`
 → `SurfaceImageSaved { material, image, source }`, `image.remove` → `SurfaceImageRemoved { material, image, backup }`).
+An installable image saved by the app is "ready to install" only once it is older than `InstallService.MinAge` (3 s,
+guard against half-written files): the host calls `InstallService.Detect(image)` 3.5 s after the save →
+`ImageDetected { image, material }`.
 The host store logs each one (Events drawer) and hands it to `ui/src/host/events.ts`: `onEvent(code | '*', handler)`
 returns an unsubscribe function. The tasks store listens to `'*'` and refreshes the task list, the layer detail and
 the install bar (`install.list`) 300 ms after the last event of a burst. A new action = publish an event (+ `event.<Code>`
