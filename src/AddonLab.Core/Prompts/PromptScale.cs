@@ -62,6 +62,14 @@ public static partial class PromptScale
     /// </summary>
     public static bool FullySeamless(string? layerText) => layerText is not null && SeamlessRe().IsMatch(layerText);
 
+    /// <summary>
+    /// Fixed layout: not seamless in both directions, OR the prompt describes an element of a building that sits at one
+    /// place (window, door, frame, cornice, plinth, sill, lintel, gate, shutter). The analysis can call such a texture
+    /// seamless (plasterwall029c: window centred, cornice and plinth continue L/R – 18 Nov).
+    /// </summary>
+    public static bool FixedLayout(string? layerText, string? prompt) =>
+        (layerText is not null && !FullySeamless(layerText)) || (prompt is not null && LayoutWordsRe().IsMatch(prompt));
+
     /// <summary>Whether a prompt already states an area in metres (e.g. „asi 2,4 × 2,4 m“).</summary>
     public static bool MentionsArea(string? prompt) => prompt is not null && AreaRe().IsMatch(prompt);
 
@@ -108,6 +116,9 @@ public static partial class PromptScale
 
     [GeneratedRegex(@"HL2 textura \d+x\d+, využito [^\r\n]*?, bezešvá,", RegexOptions.CultureInvariant)]
     private static partial Regex SeamlessRe();
+
+    [GeneratedRegex(@"\b(okn[oaěeu]|oken|okenic|dveř|zárub|říms|sokl|parapet|překlad|vrat[ae]?\b)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex LayoutWordsRe();
 
     [GeneratedRegex(@"\d+(?:[,.]\d+)?\s*[×x]\s*\d+(?:[,.]\d+)?\s*m\b", RegexOptions.CultureInvariant)]
     private static partial Regex AreaRe();

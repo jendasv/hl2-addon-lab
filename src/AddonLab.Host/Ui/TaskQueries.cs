@@ -117,7 +117,7 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
         var ratio = LayerRatio(layerText, hl2);
         return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, reserve, layerText,
             Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"],
-            ratio, Sources(stem), prompt is null ? null : GeneratorNote(u.Material, layerText, hl2, ratio));
+            ratio, Sources(stem), prompt is null ? null : GeneratorNote(u.Material, layerText, prompt, hl2, ratio));
     }
 
     /// <summary>
@@ -125,7 +125,7 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
     /// scale and tiling note – the real area of one tile from the maps (estimate when unknown), a zoomed-out view with
     /// a lot of material, no recognizable motif. It wins over an older area stated in the prompt text.
     /// </summary>
-    private string? GeneratorNote(string? material, string? layerText, string hl2Png, string? ratio)
+    private string? GeneratorNote(string? material, string? layerText, string prompt, string hl2Png, string? ratio)
     {
         var notes = new List<string>();
         var twoToOne = ratio == RegionRatio;
@@ -134,7 +134,7 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             notes.Add(Core.Prompts.PromptTemplate.TwoToOneSquareNote);
         }
 
-        if (layerText is not null && !Core.Prompts.PromptScale.FullySeamless(layerText))
+        if (layerText is not null && Core.Prompts.PromptScale.FixedLayout(layerText, prompt))
         {
             // fixed layout (door, window, trim): keep the original's shapes, no zoomed-out view (user 18 Nov)
             notes.Add(twoToOne

@@ -45,7 +45,8 @@ Současný negativní prompt: {negative}
   stejné okraje obrázku; nic nepřidávej (nebe, zem, práh, schod, další prvky), nic neubírej ani neposouvej. Popis
   materiálů a opotřebení ať se drží toho, co originál ukazuje. Do negativu dej „změna rozvržení, nebe, zem, schod“.
   (Ověřeno 18. 11., plasterwall029e: popis podle procent bez přiloženého originálu dal nebe nahoře, schod dole
-  a jinak členěné dveře.)
+  a jinak členěné dveře.) Pevné rozvržení platí i tehdy, když rozbor tvrdí „bezešvá“, ale originál ukazuje okno,
+  dveře, zárubeň, římsu, sokl, parapet nebo překlad (plasterwall029c) – posuď to podle hl2_*.png.
 - Opakování: textura se ve hře opakuje v mřížce, takže nesmí mít výrazný jedinečný motiv, který by šel poznat –
   žádná velká díra, výrazná dlouhá prasklina, velká tmavá skvrna, louže, nápadný osamělý kámen. Plocha má působit
   jednolitě: střídání odlišných partií (hladší × hrubší, světlejší × tmavší) popiš jako přirozené opotřebení, které

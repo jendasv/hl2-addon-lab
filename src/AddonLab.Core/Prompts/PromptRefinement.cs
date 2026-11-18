@@ -68,7 +68,7 @@ public sealed class PromptRefinement(IPromptRefiner refiner, PreservingWriter wr
             .Select(f => Path.Combine(taskFolder, f)).Where(File.Exists).ToList();
         var analysis = task.Root["rozbor"] is { } r ? PyJson.Dumps(r, ensureAscii: false) : "{}";
         var tex = PromptScale.LayerTexture(layer.Text);
-        var scale = tex is { } t ? PromptScale.ForRefiner(PromptScale.Tile(nearArea, material, t.W, t.H), PromptScale.FullySeamless(layer.Text)) : null;
+        var scale = tex is { } t ? PromptScale.ForRefiner(PromptScale.Tile(nearArea, material, t.W, t.H), !PromptScale.FixedLayout(layer.Text, text)) : null;
         return new RefineRequest(taskFolder, material, stem, task.Role, text, negative, analysis, images,
             guidelines is not null && File.Exists(guidelines) ? guidelines : null, scale);
     }

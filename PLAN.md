@@ -358,6 +358,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – ověření plasterwall029c (dotaz uživatele)**: obrázek z generátoru zatím není; ve hře je starší verze
+  a rozvržení sedí (okno 38–62 %, nadpraží 21 %). Rozbor ji ale vede jako „bezešvou“ (okno uprostřed, římsa a sokl
+  přes celou šířku), takže prompt měl větu o oddáleném záběru. `PromptScale.FixedLayout` teď pozná pevné rozvržení
+  i z popisu (okno, dveře, římsa, sokl…); nový návrh 029c = úprava přiloženého originálu, čeká na Použít návrh.
 - **18. 11. 2026 – zpracování textur s pevným rozvržením (hlášení uživatele, plasterwall029e)**: dveře po zpracování
   větší, posunuté a oříznuté. Příčina: `--prolnutx=96` (z receptu pro textury bezešvé jen v jedné ose) uřízne 96 px
   a ořez na čtverec obrázek zvětší o 10 %. U `rozbor.bezesva = false` teď instalace volá OwnSurface s `keepLayout`

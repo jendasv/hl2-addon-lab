@@ -161,6 +161,11 @@ public sealed class PromptRefinementTests : IDisposable
         PromptScale.FullySeamless("HL2 textura 512x512, využito 0,0–512,512, bezešvá jen vodorovně (L/P), struktura bez smeru").Should().BeFalse();
         PromptScale.FullySeamless("HL2 textura 512x256, využito 0,0–512,256, není bezešvá, struktura vodorovna").Should().BeFalse();
         PromptScale.ForRefiner(floor, fullySeamless: false).Should().Contain("PEVNÉ ROZVRŽENÍ");
+        // "bezešvá" by the analysis, but a window in the middle (plasterwall029c) → fixed layout; a floor stays a surface
+        const string seamless = "HL2 textura 512x512, využito 0,0–512,512, bezešvá, struktura bez smeru";
+        PromptScale.FixedLayout(seamless, "Uprostřed je jedno malé dřevěné okno se zeleným rámem, nahoře římsa.").Should().BeTrue();
+        PromptScale.FixedLayout(seamless, "Starý beton bez spár, dlaždic, obrubníků a hran.").Should().BeFalse();
+        PromptScale.FixedLayout("HL2 textura 512x512, využito 0,0–512,512, bezešvá jen vodorovně (L/P), struktura svisla", "omítka").Should().BeTrue();
         PromptScale.MentionsArea("Obrázek zachycuje výřez asi 2,4 × 2,4 m, takže").Should().BeTrue();
         PromptScale.MentionsArea("cihla 25 cm, poměr 2:1").Should().BeFalse();
 
