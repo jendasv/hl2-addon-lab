@@ -520,6 +520,12 @@
   <data name="event.PromptRefineFailed" xml:space="preserve">
     <value>Automatic refinement of {0} failed (the template prompt stays, use the button): {1}</value>
   </data>
+  <data name="event.SurfaceImageSaved" xml:space="preserve">
+    <value>Saved image {0} ({1})</value>
+  </data>
+  <data name="event.SurfaceImageRemoved" xml:space="preserve">
+    <value>Image {0} ({1}) moved to {2}</value>
+  </data>
   <data name="event.PolyHavenDeployed" xml:space="preserve">
     <value>Poly Haven material {1} deployed for {0}</value>
   </data>

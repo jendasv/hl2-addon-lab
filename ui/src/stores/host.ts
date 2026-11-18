@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { on } from '../host/bridge'
+import { emitEvent, type HostEvent } from '../host/events'
 import { MSG_EVENT, MSG_STATUS, call } from '../host/rpc'
 
 /** Mirrors `AddonLab.Host.Ui.StatusInfo`. */
@@ -20,12 +21,7 @@ export interface StatusInfo {
   busy: string | null
 }
 
-/** Mirrors `AddonLab.Host.Contract.EventMessage`. */
-export interface HostEvent {
-  code: string
-  text: string
-  time: string
-}
+export type { HostEvent } from '../host/events'
 
 export interface ReadyImage {
   material: string
@@ -49,8 +45,11 @@ export const useHostStore = defineStore('host', () => {
     status.value = payload as StatusInfo
   })
   on(MSG_EVENT, (payload) => {
-    events.value.push(payload as HostEvent)
+    const event = payload as HostEvent
+    events.value.push(event)
     if (events.value.length > MAX_EVENTS) events.value.splice(0, events.value.length - MAX_EVENTS)
+    // app-wide listeners (host/events.ts) – the log above is one of the consumers
+    emitEvent(event)
   })
 
   const overview = ref<InstallOverview>({ ready: [], pending: [] })

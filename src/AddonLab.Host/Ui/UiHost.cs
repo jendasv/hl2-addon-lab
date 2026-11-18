@@ -33,7 +33,22 @@ public sealed class UiHost : IDisposable
         var clock = time ?? TimeProvider.System;
         var lang = language ?? (() => Languages.Default);
         _events = events?.Subscribe<AppEvent>(e => Post(MessageTypes.Event,
-            new EventMessage(e.Code, EventText.Format(e, lang()), clock.GetLocalNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture))));
+            new EventMessage(e.Code, EventText.Format(e, lang()), clock.GetLocalNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture), Data(e))));
+    }
+
+    private static readonly JsonSerializerOptions EventJson = new(JsonSerializerDefaults.Web);
+
+    /// <summary>Parameters of an event for UI listeners; an event that does not serialize sends none (the log text stays).</summary>
+    private static JsonElement? Data(AppEvent e)
+    {
+        try
+        {
+            return JsonSerializer.SerializeToElement(e, e.GetType(), EventJson);
+        }
+        catch (NotSupportedException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Cancelled when the window closes (long operations stop).</summary>

@@ -42,6 +42,8 @@ public static class EventText
             AddonLab.Core.Prompts.PromptRefineStarted p => T(p.Material),
             AddonLab.Core.Prompts.PromptRefined p => T(p.Material, Text.Get("event.PromptRefined." + p.Outcome, language)),
             AddonLab.Core.Prompts.PromptRefineFailed p => T(p.Material, p.Message),
+            SurfaceImageSaved s => T(s.Image, s.Material),
+            SurfaceImageRemoved r => T(r.Image, r.Material, r.Backup),
             _ => e.Code,
         };
     }

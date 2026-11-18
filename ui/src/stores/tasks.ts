@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, getCurrentScope, onScopeDispose, ref } from 'vue'
+import { ANY_EVENT, onEvent } from '../host/events'
 import { call } from '../host/rpc'
 import { useHostStore } from './host'
 
@@ -59,6 +60,9 @@ export interface LayerDetail {
 
 /** The only ratio with source images and the region editor for now. */
 export const REGION_RATIO = '2:1'
+
+/** Events come in bursts (save → detail → deploy steps): wait this long after the last one before refreshing. */
+export const REFRESH_DELAY_MS = 300
 
 /** Host → UI: open the region editor for a source `{ name }` (right click → More tools). Keep in sync with `HostMessage.cs`. */
 export const MSG_IMAGE_EDIT_REGION = 'image.editRegion'
@@ -204,16 +208,21 @@ export const useTasksStore = defineStore('tasks', () => {
     }
   }
 
-  // the core reports new tasks, processing and deploys as events -> refresh (debounced)
+  // every action (new tasks, saved/removed images, processing, deploys) is an event -> refresh the task list, the
+  // layer detail and the install bar (debounced: one burst of events = one refresh)
   const host = useHostStore()
   let timer: ReturnType<typeof setTimeout> | undefined
-  watch(
-    () => host.events.length,
-    () => {
+  const stopListening = onEvent(ANY_EVENT, () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => void Promise.all([load(), loadDetail(), host.refreshOverview().catch(() => undefined)]), REFRESH_DELAY_MS)
+  })
+  // the store lives in pinia's effect scope: stop listening when it is disposed (tests, HMR)
+  if (getCurrentScope()) {
+    onScopeDispose(() => {
+      stopListening()
       clearTimeout(timer)
-      timer = setTimeout(() => void Promise.all([load(), loadDetail(), host.refreshOverview().catch(() => undefined)]), 700)
-    },
-  )
+    })
+  }
 
   return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install, saveImage, removeImage }
 })

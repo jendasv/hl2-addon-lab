@@ -25,11 +25,15 @@ public sealed record RpcResult(
     [property: JsonPropertyName("result")] object? Result,
     [property: JsonPropertyName("error")] RpcError? Error);
 
-/// <summary>Host → UI event of the core (<c>{ type: "event", payload }</c>): code, localized text, local time.</summary>
+/// <summary>
+/// Host → UI event of the core (<c>{ type: "event", payload }</c>): code, localized text, local time and the event's
+/// parameters (<c>data</c>, camelCase properties of the event record) for UI listeners (<c>ui/src/host/events.ts</c>).
+/// </summary>
 public sealed record EventMessage(
     [property: JsonPropertyName("code")] string Code,
     [property: JsonPropertyName("text")] string Text,
-    [property: JsonPropertyName("time")] string Time);
+    [property: JsonPropertyName("time")] string Time,
+    [property: JsonPropertyName("data")] JsonElement? Data = null);
 
 /// <summary>Error codes of <see cref="RpcError"/> (keys <c>rpc.error.&lt;code&gt;</c> in the UI locales).</summary>
 public static class RpcErrors

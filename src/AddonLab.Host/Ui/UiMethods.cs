@@ -133,6 +133,8 @@ public static class UiMethods
         var deploy = services.GetRequiredService<DeployService>();
         var watch = services.GetRequiredService<WatchContext>();
         var runner = new WatchRunner(watch);
+        // every user action publishes an event (log + UI listeners, ui/src/host/events.ts)
+        var bus = services.GetRequiredService<Core.Events.IEventBus>();
         var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan, services.GetRequiredService<AiContext>().NearArea);
         string? busy = null;
         var gate = new SemaphoreSlim(1, 1);
@@ -246,7 +248,9 @@ public static class UiMethods
 
             // "region": the crop from the region editor is always an ordinary image, never a new source
             var ratio = UiHost.Flag(p, "region") ? null : TaskQueries.Ratio(task);
-            return Task.FromResult<object?>(ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data, ratio));
+            var saved = ImageSaver.Save(queries, Core.Tasks.TaskFile.Load(task).Stem ?? string.Empty, data, ratio);
+            bus.Publish(new Core.Install.SurfaceImageSaved(material, saved.Name, saved.Source));
+            return Task.FromResult<object?>(saved);
         });
         // region editor (2:1 layers): row profile of a source for the half presets, crop of the chosen 2:1 frame
         string Source(System.Text.Json.JsonElement? p, out string stem)
@@ -263,7 +267,9 @@ public static class UiMethods
         {
             var path = Source(p, out var stem);
             int N(string name) => (int)(UiHost.OptNum(p, name) ?? throw new RpcException(RpcErrors.BadRequest, name));
-            return Task.FromResult<object?>(RegionCrop.Crop(queries, stem, path, N("x"), N("y"), N("w"), N("h")));
+            var saved = RegionCrop.Crop(queries, stem, path, N("x"), N("y"), N("w"), N("h"));
+            bus.Publish(new Core.Install.SurfaceImageSaved(UiHost.Str(p, "material"), saved.Name, saved.Source));
+            return Task.FromResult<object?>(saved);
         });
         // "delete" of a generated image = move to removed\ (rule: nothing is deleted); not while an operation runs
         host.Register("image.remove", async (p, _) =>
@@ -276,6 +282,7 @@ public static class UiMethods
                 ?? throw new RpcException(RpcErrors.NotFound, image);
             var r = await Exclusive(material, () => Task.FromResult(new OperationResult("Removed",
                 services.GetRequiredService<Core.Preservation.Preserve>().MoveAway(path) ?? path, null))).ConfigureAwait(false);
+            bus.Publish(new Core.Install.SurfaceImageRemoved(material, image, r.Summary));
             return new { removed = image, backup = r.Summary };
         });
         host.Register("watch.start", (_, _) =>

@@ -13,10 +13,18 @@ read models `Ui/TaskQueries.cs`. TypeScript: `ui/src/host/bridge.ts`, `ui/src/ho
 | `settings.setLanguage` | UI → host | `{ language }` |
 | `rpc` | UI → host | `{ id, method, params? }` |
 | `rpc.result` | host → UI | `{ id, ok, result, error: { code, message } \| null }` – always sent for a request (not after window close) |
-| `event` | host → UI | `{ code, text, time }` – every core `AppEvent`; `code` = record name, `text` localized (`EventText`), `time` HH:mm:ss |
+| `event` | host → UI | `{ code, text, time, data }` – every core `AppEvent`; `code` = record name, `text` localized (`EventText`), `time` HH:mm:ss, `data` = the record's properties (camelCase) for UI listeners |
 | `status` | host → UI | `StatusInfo` every 2 s and right after watcher / install / deploy changes |
 | `console.output` | host → UI | `{ data }` – agent console text (VT, UTF-8 decoded across reads) |
 | `console.exit` | host → UI | `{ code }` – after the last output (the console is closed 250 ms after the process ends, then EOF) |
+
+**Events = the app's change notifications.** Every action publishes an `AppEvent` on the core `IEventBus` – core
+services (tasks, processing, deploy, Poly Haven, refinement) and the UI's own RPC actions (`image.save` / `image.crop`
+→ `SurfaceImageSaved { material, image, source }`, `image.remove` → `SurfaceImageRemoved { material, image, backup }`).
+The host store logs each one (Events drawer) and hands it to `ui/src/host/events.ts`: `onEvent(code | '*', handler)`
+returns an unsubscribe function. The tasks store listens to `'*'` and refreshes the task list, the layer detail and
+the install bar (`install.list`) 300 ms after the last event of a burst. A new action = publish an event (+ `event.<Code>`
+text in both `.resx`); a new reaction = one `onEvent`.
 
 `rpc` handlers run off the WPF UI thread; posting back is marshalled by the window. Error codes: `badRequest`,
 `unknownMethod`, `notFound`, `failed`, `busy` (another install/deploy runs in this window), `noImage`, `notHosted`

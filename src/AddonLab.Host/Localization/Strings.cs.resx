@@ -520,6 +520,12 @@
   <data name="event.PromptRefineFailed" xml:space="preserve">
     <value>Automatické upřesnění {0} selhalo (zůstává prompt ze šablony, použij tlačítko): {1}</value>
   </data>
+  <data name="event.SurfaceImageSaved" xml:space="preserve">
+    <value>Uložen obrázek {0} ({1})</value>
+  </data>
+  <data name="event.SurfaceImageRemoved" xml:space="preserve">
+    <value>Obrázek {0} ({1}) přesunut do {2}</value>
+  </data>
   <data name="event.PolyHavenDeployed" xml:space="preserve">
     <value>Materiál Poly Haven {1} nasazen pro {0}</value>
   </data>

@@ -52,6 +52,12 @@ public sealed class UiHostTests : IDisposable
 
         bus.Publish(new Bang());
         ((string?)Last(posted, MessageTypes.Event)["code"]).Should().Be("Bang");
+
+        // parameters for UI listeners + localized text
+        bus.Publish(new AddonLab.Core.Install.SurfaceImageRemoved("concrete/floor", "floor_01.png", @"C:\addonlab\removed\x\floor_01.png"));
+        var e = Last(posted, MessageTypes.Event);
+        ((string?)e["code"], (string?)e["data"]!["material"], (string?)e["data"]!["image"]).Should().Be(("SurfaceImageRemoved", "concrete/floor", "floor_01.png"));
+        ((string?)e["text"]).Should().Be(@"Image floor_01.png (concrete/floor) moved to C:\addonlab\removed\x\floor_01.png");
     }
 
     [Fact]

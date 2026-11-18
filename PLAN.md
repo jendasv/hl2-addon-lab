@@ -358,6 +358,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – události pro všechny akce (oprava + přání uživatele)**: po smazání obrázku křížkem zůstala lišta
+  „Obrázky připravené k nasazení“ (obnovoval se jen detail, `install.list` až po restartu). Teď každá akce s obrázkem
+  vysílá událost jádra (`SurfaceImageSaved` – vložení i výřez, `SurfaceImageRemoved`), zpráva `event` nese i parametry
+  (`data`) a UI má registr posluchačů `ui/src/host/events.ts` (`onEvent(kód | '*', handler)`). Úkoly poslouchají `'*'`
+  a obnoví seznam, detail i lištu instalace (300 ms po poslední události dávky). Nová reakce = jeden `onEvent`.
 - **18. 11. 2026 – prompty: oddálený záběr a jednolitá plocha (přání uživatele)**: Gemini i s upřesněným promptem
   (3,25 m) kreslilo kamínky asi 2× větší a výrazné motivy (díra, prasklina, velké skvrny), které se při opakování
   poznají. Každý kopírovaný prompt teď začíná větou „Měřítko a opakování“ (`PromptScale.Note`, vždy, i u starých
