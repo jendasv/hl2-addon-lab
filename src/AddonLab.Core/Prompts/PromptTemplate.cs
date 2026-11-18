@@ -37,6 +37,19 @@ public sealed class PromptTemplate
         + "každá samostatná, celá textura popsaná níže v poměru 2:1 na šířku – dvě varianty téže textury nad sebou. Mezi "
         + "polovinami není mezera, rámeček ani dělicí čára. Všechna procenta výšky v popisu platí pro jednu polovinu.";
 
+    /// <summary>
+    /// Generator note on the look of every texture (user 18 Nov, woodwall043a): the world of HL2 twenty years after the
+    /// invasion – neglected, dirty, muted and darker; style, colours and contrast of the HL2 original win over
+    /// "improving" it (a refined prompt listing several plank colours gave a colourful designer wall). Added by the UI
+    /// in front of every prompt – prompt.txt and the template stay unchanged.
+    /// </summary>
+    public const string MoodNote =
+        "Ráz: svět Half-Life 2 dvacet let po invazi – opuštěné město, o které se nikdo nestará. Povrch je starý, zanedbaný, "
+        + "zašlý a špinavý (prach, vlhkost, saze, mapy po vodě – podle materiálu), barvy jsou tlumené, nesaturované a spíš "
+        + "tmavší, celková nálada pochmurná. Drž styl, barevnost a kontrast původní HL2 textury: nová verze je jen "
+        + "detailnější a věrohodnější, ne pestřejší, světlejší, čistší ani dekorativní – žádný designový „vintage“ vzhled, "
+        + "žádné čerstvě natřené ani různobarevné prvky. Odstíny se mezi sebou liší jen jemně, v rozsahu originálu.";
+
     /// <summary>The built-in template.</summary>
     public static PromptTemplate Default { get; } = Load();
 

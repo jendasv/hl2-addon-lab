@@ -24,6 +24,12 @@ Současný negativní prompt: {negative}
   3. barvy konkrétně podle screenshotu ze hry a hra_*.png – hlavní tón, odstíny, skvrny a jak jsou po ploše rozložené;
   4. opotřebení a drobné detaily – rez, oprýskaný nátěr, špína, mech, stékance, oděrky, praskliny – kde jsou a jak velké;
   5. strukturu povrchu (zrno, vlákna, hrubost) a matnost.
+- Ráz a věrnost stylu (rozhodnutí uživatele 18. 11.): svět Half-Life 2 dvacet let po invazi – nic se neudržuje, povrch
+  je zanedbaný, zašlý a špinavý, barvy tlumené, nesaturované a spíš o něco TMAVŠÍ než originál, nálada pochmurná. Styl,
+  barevnost a kontrast originálu (hl2_*.png a screenshot) mají přednost před „vylepšením“: nepřidávej odstíny, které
+  originál nemá, a nevyjmenovávej víc barevných variant prvků (např. „některá prkna šedá, jiná okrová, jiná bílá“) –
+  generátor z toho udělá pestrou dekoraci. Když originál působí jednolitě, napiš výslovně, že prvky mají skoro stejný
+  tón a liší se jen jemně. Do negativu dej „pestré barvy, dekorativní/designový vzhled, čerstvý nátěr“, pokud hrozí.
 - Kde originál není zřetelný, vyber věrohodnou konkrétní variantu – popis má být konkrétní, ne obecný. Generátor tak
   může přijít se zajímavou variantou, ale charakter, barevnost a měřítko musí odpovídat originálu.
 - Měřítko (NEJDŮLEŽITĚJŠÍ): obrázek musí zachytit CELOU plochu jednoho opakování textury ve hře (rozměr výše) – hra

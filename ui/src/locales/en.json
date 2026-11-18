@@ -31,7 +31,7 @@
     "blendOf": "layer of {of}",
     "copySetpos": "Copy setpos",
     "copyPrompt": "Copy prompt",
-    "scaleNote": "The prompt starts with a scale and tiling note: the real area of one tile in the game, a zoomed-out view with a lot of material and no prominent motifs.",
+    "scaleNote": "The prompt starts with notes on scale (the real area of one tile in the game, a zoomed-out view, no prominent motifs) and on mood (HL2 twenty years after the invasion, neglected and darker, style and colours of the original).",
     "copyPath": "Copy path",
     "copied": "Copied",
     "prompt": "Prompt for the image generator",

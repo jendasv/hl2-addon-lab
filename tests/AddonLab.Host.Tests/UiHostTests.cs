@@ -190,7 +190,7 @@ public sealed class UiHostTests : IDisposable
         // with the maps' statistics the measured size
         File.WriteAllText(Path.Combine(_root, "near_area.json"), """{"concrete/wall": [1.0, 1, 128.0, 512]}""");
         var scaled = new TaskQueries(tasks, surfaces, () => [], Path.Combine(_root, "near_area.json")).Detail("concrete_wall", "concrete/wall", "cs")!;
-        scaled.GeneratorNote.Should().Contain("plochu povrchu asi 3,25 × 3,25 m").And.Contain("oddálený záběr").And.Contain("Žádný výrazný jednotlivý motiv");
+        scaled.GeneratorNote.Should().Contain("plochu povrchu asi 3,25 × 3,25 m").And.EndWith(AddonLab.Core.Prompts.PromptTemplate.MoodNote).And.Contain("oddálený záběr").And.Contain("Žádný výrazný jednotlivý motiv");
 
         // without the layer line: the size of hl2_<stem>.png
         TaskQueries.LayerRatio(null, Path.Combine(dir, "missing.png")).Should().BeNull();

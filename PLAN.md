@@ -358,6 +358,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **18. 11. 2026 – ráz všech textur (rozhodnutí uživatele, woodwall043a)**: upřesněný prompt vyjmenoval barevné varianty
+  prken a Gemini nakreslil pestrou designovou stěnu. Každý kopírovaný prompt teď končí úvodní větou „Ráz“
+  (`PromptTemplate.MoodNote`): HL2 dvacet let po invazi, zanedbané, tlumené, spíš tmavší, styl a barvy originálu, nic
+  dekorativního ani pestrého. Totéž pravidlo dostává Claude (žádné výčty barevných variant). Nový návrh woodwall043a
+  (jednotný tón #574c40, špinavě krémové šupinky) čeká na Použít návrh + test v Gemini.
 - **18. 11. 2026 – zpětná vazba uživatele**: concretefloor027a s novým promptem vypadá dobře (měřítko i bez šachovnice);
   obnova po smazání obrázku OK; hamburger menu OK. **Na později:** předělat na klasickou lištu menu jako Office /
   PhpStorm (Aplikace / Úpravy / Zobrazit …).

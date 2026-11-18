@@ -139,6 +139,9 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             notes.Add(Core.Prompts.PromptScale.Note(Core.Prompts.PromptScale.Tile(nearArea, material, size.W, size.H), twoToOne));
         }
 
+        // the look of every texture: HL2 twenty years after, darker, style of the original (user 18 Nov)
+        notes.Add(Core.Prompts.PromptTemplate.MoodNote);
+
         return notes.Count > 0 ? string.Join("\n\n", notes) : null;
     }
 
