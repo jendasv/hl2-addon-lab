@@ -155,7 +155,7 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   „připraven k nasazení“ se objevila až po restartu. Řešení: po uložení odložené `Detect(image)` → `ImageDetected`.
   Obecně: když stav závisí na čase/stáří, poslat událost až ve chvíli, kdy se stav opravdu změní.
 - **Mapy hry procházet s mezipamětí (19. 11.) [ověřeno: al relief info]**: všech ~80 BSP (custom_src + HL2) je ~2 GB;
-  první čtení materiálů 10 s, s `outpp_relief\map_index.json` (klíč zdroj + velikost + čas) 2 s. Pro po nasazení
+  první čtení materiálů 10 s, s `out\app_relief\map_index.json` (klíč zdroj + velikost + čas) 2 s. Pro po nasazení
   nové kopie map v 0_fixes brát čerstvý `GameLayout.GameFs(base.Sources)` – cachovaný GameFileSystem ukazuje starého vítěze.
 - **eslint `no-raw-text` hlídá i znak mezi interpolacemi (19. 11.)**: `{{ a }}–{{ b }}` v šabloně = chyba buildu;
   i oddělovač jako text v locales (`dm.rangeValue`).
