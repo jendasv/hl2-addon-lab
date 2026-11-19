@@ -159,3 +159,6 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   nové kopie map v 0_fixes brát čerstvý `GameLayout.GameFs(base.Sources)` – cachovaný GameFileSystem ukazuje starého vítěze.
 - **eslint `no-raw-text` hlídá i znak mezi interpolacemi (19. 11.)**: `{{ a }}–{{ b }}` v šabloně = chyba buildu;
   i oddělovač jako text v locales (`dm.rangeValue`).
+- **Modální okna Naive UI jsou mimo kořen aplikace (19. 11.) [ověřeno uživatelem: rámeček nebyl vidět]**: `n-modal`
+  se teleportuje do `<body>`, proměnné `--al-*` z `.al-dark` na kořenovém divu tam neplatí → `var(--al-border)` je
+  prázdné a rámeček chybí. Proměnné jsou proto i na `:root` / `.al-dark-root`; v oknech je jistější `useThemeVars()`.
