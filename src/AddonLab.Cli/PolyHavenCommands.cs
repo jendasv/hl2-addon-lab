@@ -52,7 +52,7 @@ internal static class PolyHavenCommands
         var asset = new Argument<string>("asset") { Description = T("cli.polyhaven.asset") };
         var rotate = new Option<bool>("--rotate") { Description = T("cli.polyhaven.rotate") };
         var outside = new Option<bool>("--outside") { Description = T("cli.polyhaven.outside") };
-        var tintOpt = new Option<double?>("--gloss") { Description = T("cli.polyhaven.gloss") };
+        var tintOpt = new Option<double?>("--gloss") { CustomParser = CliNumber.Parse, Description = T("cli.polyhaven.gloss") };
         var apply = new Command("apply", T("cli.polyhaven.apply.description")) { material, asset, rotate, outside, tintOpt };
         apply.SetAction(async (parse, ct) =>
         {

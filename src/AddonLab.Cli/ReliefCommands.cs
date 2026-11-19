@@ -58,10 +58,10 @@ internal static class ReliefCommands
 
         var maps = new Option<string[]>("--map") { Description = T("cli.relief.map"), AllowMultipleArgumentsPerToken = true };
         var none = new Option<bool>("--none") { Description = T("cli.relief.none") };
-        var gloss = new Option<double?>("--gloss") { Description = T("cli.polyhaven.gloss") };
+        var gloss = new Option<double?>("--gloss") { CustomParser = CliNumber.Parse, Description = T("cli.polyhaven.gloss") };
         var env = new Option<string?>("--env") { Description = T("cli.relief.env") };
-        var low = new Option<double?>("--gloss-low") { Description = T("cli.relief.glossLow") };
-        var high = new Option<double?>("--gloss-high") { Description = T("cli.relief.glossHigh") };
+        var low = new Option<double?>("--gloss-low") { CustomParser = CliNumber.Parse, Description = T("cli.relief.glossLow") };
+        var high = new Option<double?>("--gloss-high") { CustomParser = CliNumber.Parse, Description = T("cli.relief.glossHigh") };
         var apply = new Command("apply", T("cli.relief.apply.description")) { material, maps, none, gloss, env, low, high };
         apply.SetAction(async (parse, ct) =>
         {
