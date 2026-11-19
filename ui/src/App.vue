@@ -164,6 +164,9 @@ onMounted(() => {
 <style>
 .al-light { --al-border: #e0e0e6; --al-accent: #18a058; --al-selected: rgba(24, 160, 88, 0.08); }
 .al-dark { --al-border: #3a3a40; --al-accent: #63e2b7; --al-selected: rgba(99, 226, 183, 0.1); }
+/* the same on the root – modals and popovers are teleported to <body>, outside the class above */
+:root { --al-border: #e0e0e6; --al-accent: #18a058; --al-selected: rgba(24, 160, 88, 0.08); }
+.al-dark-root { --al-border: #3a3a40; --al-accent: #63e2b7; --al-selected: rgba(99, 226, 183, 0.1); }
 /* native scrollbars styled like the Naive UI ones (thin, rounded) */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }

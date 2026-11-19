@@ -6,7 +6,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NCheckbox, NCollapse, NCollapseItem, NModal, NRadioButton, NRadioGroup, NSlider, NSpace, NSpin, NTag, NText } from 'naive-ui'
+import { NAlert, NButton, NCheckbox, NCollapse, NCollapseItem, NModal, NRadioButton, NRadioGroup, NSlider, NSpace, NSpin, NTag, NText, useThemeVars } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
@@ -17,6 +17,8 @@ import StepProgress from './StepProgress.vue'
 const open = defineModel<boolean>('show', { required: true })
 
 const { t } = useI18n()
+// the modal is teleported out of the app root, where --al-border lives – take the border from the theme
+const theme = useThemeVars()
 const tasks = useTasksStore()
 const host = useHostStore()
 const info = ref<ReliefInfo | null>(null)
@@ -127,7 +129,10 @@ async function apply(): Promise<void> {
     data-test="dm-dialog"
   >
     <n-spin :show="loading">
-      <div class="dm">
+      <div
+        class="dm"
+        :style="{ '--dm-border': theme.borderColor }"
+      >
         <n-text
           v-if="loading && !info"
           depth="3"
@@ -376,9 +381,9 @@ async function apply(): Promise<void> {
 
 <style scoped>
 .dm { display: flex; flex-direction: column; gap: 14px; min-height: 200px; }
-section { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--al-border); border-radius: 8px; }
+section { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--dm-border); border-radius: 8px; }
 .hint { display: block; font-size: 12px; }
-.maps { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; padding: 4px; border: 1px solid var(--al-border); border-radius: 6px; }
+.maps { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; padding: 4px; border: 1px solid var(--dm-border); border-radius: 6px; }
 .map { display: flex; gap: 10px; align-items: center; }
 .help { font-size: 12px; line-height: 1.45; font-style: italic; padding: 8px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.18); }
 .help p:last-child { margin-bottom: 0; }
