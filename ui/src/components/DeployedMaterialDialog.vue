@@ -376,10 +376,11 @@ async function apply(): Promise<void> {
 
 <style scoped>
 .dm { display: flex; flex-direction: column; gap: 14px; min-height: 200px; }
-section { display: flex; flex-direction: column; gap: 8px; }
+section { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--al-border); border-radius: 8px; }
 .hint { display: block; font-size: 12px; }
 .maps { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; padding: 4px; border: 1px solid var(--al-border); border-radius: 6px; }
 .map { display: flex; gap: 10px; align-items: center; }
-.help { font-size: 12px; line-height: 1.45; }
+.help { font-size: 12px; line-height: 1.45; font-style: italic; padding: 8px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.18); }
+.help p:last-child { margin-bottom: 0; }
 .help p { margin: 0 0 6px; }
 </style>
