@@ -50,8 +50,21 @@ public sealed partial class TaskMaker(
     PromptTemplate template,
     PreservingWriter writer,
     TimeProvider time,
-    IEventBus events)
+    IEventBus events,
+    bool oracle = false)
 {
+    /// <summary>
+    /// A crosshair material counts as hit when it lies on the view ray at most this far behind the first hit (units).
+    /// </summary>
+    public const double CrosshairSlack = 16.0;
+
+    /// <summary>
+    /// Ray origin above <c>getpos</c>: the oracle (<c>povrch.py</c>) adds <see cref="BspMap.Eye"/>, but <c>getpos</c>
+    /// already prints the eye position (verified 19 Nov, d2_coast_07: the floor is exactly 64 below <c>getpos</c>).
+    /// The app (<c>oracle</c> false) starts at <c>getpos</c> and prefers the ray hit over <c>mat_crosshair</c>.
+    /// </summary>
+    private double EyeAbovePos => oracle ? BspMap.Eye : 0.0;
+
     private readonly MaterialAnalyzer _analyzer = new(game, baseFs);
     private readonly Dictionary<string, BspMap> _bsp = new(StringComparer.Ordinal);
 
@@ -71,7 +84,7 @@ public sealed partial class TaskMaker(
         var mat0 = ConsoleLogParser.BaseMaterial(ev.Material).Material;
         var mp = ConsoleLogParser.PickMap(ev.AsSample(), maps.LoadLower);
         var bsp = mp is null ? null : Bsp(mp);
-        var eye = new Vec3(ev.Pos[0], ev.Pos[1], ev.Pos[2] + BspMap.Eye);
+        var eye = new Vec3(ev.Pos[0], ev.Pos[1], ev.Pos[2] + EyeAbovePos);
         var hits = new List<RayHit>();
         var okoli = new List<RayHit>();
         var hasAng = ev.Ang is { Count: > 0 };
@@ -94,6 +107,16 @@ public sealed partial class TaskMaker(
 
             var first = hits.Count > 0 ? hits[0].Material : null;
             okoli = near.Where(kv => kv.Key != first).Select(kv => kv.Value).ToList();
+        }
+
+        if (!oracle && hits.Count > 0 && !hits.Any(h => h.Material == mat0 && h.Distance <= hits[0].Distance + CrosshairSlack))
+        {
+            var ray = ConsoleLogParser.BaseMaterial(hits[0].Material).Material;
+            if (ray != mat0)
+            {
+                events.Publish(new CrosshairCorrected(mat0, ray, hits[0].Distance));
+                mat0 = ray;
+            }
         }
 
         okoli = hits.Concat(okoli).Where(h => h.Material != mat0).ToList();

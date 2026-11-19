@@ -51,6 +51,9 @@
   <data name="app.menu.editRegion" xml:space="preserve">
     <value>Vybrat oblast 2:1…</value>
   </data>
+  <data name="event.CrosshairCorrected" xml:space="preserve">
+    <value>mat_crosshair hlásí {0}, ale paprsek pohledu první trefí {1} ({2} j) – vzorek bere {1}</value>
+  </data>
   <data name="event.OverlayFound" xml:space="preserve">
     <value>Překryv nad {0}: {1}</value>
   </data>

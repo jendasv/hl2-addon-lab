@@ -358,6 +358,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **19. 11. 2026 – oprava snímání F7 (hlášení uživatele: dřevěná paluba d2_coast_07 se nedala nasnímat)**:
+  `getpos` = oko (ne chodidla) → TaskMaker už nepřičítá +64 a hlavní povrch je první zásah paprsku, když
+  mat_crosshair na paprsku není (událost `CrosshairCorrected`, cs/en). Orákulum a parita beze změny
+  (`TaskMaker(..., oracle: true)` v paritním testu). Test na skutečné mapě 0_fixes (Slow). Paluba = wood/woodfloor005a
+  a 005n, obě Poly Haven dark_wooden_planks (3. 11.); 4 vzorky z 19. 11. se omylem připsaly k úkolům
+  nature_blendgrassgravel001b. Sdílený `tools\f6_lookup.py` má stejné +64 (nezměněno, sdílený nástroj).
 - **19. 11. 2026 – CHYBA k prošetření: zámek nasazení zůstal po Poly Haven**: `polyhaven.apply` concretefloor027a
   (brushed_concrete) nasadil v 8:59 (lisi se 0, náhled zapsán), ale `out\deploy.lock` (app, pid 31364, od 8:54)
   zůstal, i když aplikace dál běžela a odpovídala; po jejím zavření stavová lišta „Mrtvý zámek nasazení“.

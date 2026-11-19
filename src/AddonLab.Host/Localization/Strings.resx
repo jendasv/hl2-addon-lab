@@ -51,6 +51,9 @@
   <data name="app.menu.editRegion" xml:space="preserve">
     <value>Select 2:1 region…</value>
   </data>
+  <data name="event.CrosshairCorrected" xml:space="preserve">
+    <value>mat_crosshair reported {0}, but the view ray hits {1} first ({2} units) – sample taken as {1}</value>
+  </data>
   <data name="event.OverlayFound" xml:space="preserve">
     <value>Overlay over {0}: {1}</value>
   </data>

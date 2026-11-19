@@ -18,6 +18,7 @@ public static class EventText
         return e switch
         {
             OverlayFound o => T(o.Base, string.Join(", ", o.Overlays)),
+            CrosshairCorrected c => T(c.Crosshair, c.Material, PyFormat.Fixed(c.Distance, 0)),
             BlendFound b => T(b.Base, string.Join(" + ", b.Layers)),
             ReserveCandidates r => T(r.Material, string.Join(", ", r.Candidates.Select(c =>
                 $"{c.Id} {VerdictLabel(c.Verdict, language)} {PyFormat.Fixed(c.Corr, 2)}"))),

@@ -51,7 +51,7 @@ public sealed partial class TaskMakerParityTests : IDisposable
         using var sub = bus.Subscribe<AppEvent>(e => lines.Add(LegacyEventText.Line(e) ?? e.Code));
         var (game, baseFs) = AnalysisParityTests.Fs.Value;
         var maker = new TaskMaker(paths, game, baseFs, new MapFiles(game, baseFs), new ReserveIndex(Path.Combine(Corpus.Lab, "out", "rezerva")),
-            PromptTemplate.Default, new PreservingWriter(new Preserve(new PreserveOptions(_root, Path.Combine(_root, "custom_src")), time)), time, bus);
+            PromptTemplate.Default, new PreservingWriter(new Preserve(new PreserveOptions(_root, Path.Combine(_root, "custom_src")), time)), time, bus, oracle: true);
 
         // Inputs exactly like cast_ukoly: samples of all measure\*.log in name order, repeat of the first, manual tasks.
         var evs = new List<(string Log, F7Sample Ev)>();

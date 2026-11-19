@@ -8,6 +8,12 @@ public sealed record ReserveCandidate(string Id, string? Verdict, double Corr);
 /// <summary>Info overlays drawn over the crosshair material (<c>PREKRYV nad …</c>).</summary>
 public sealed record OverlayFound(string Base, IReadOnlyList<string> Overlays) : AppEvent;
 
+/// <summary>
+/// App deviation (19 Nov): <c>mat_crosshair</c> reported a material that is not where the view ray first hits the map
+/// (d2_coast_07 deck: wood/woodfloor005a under the player, crosshair said the grass below) – the ray hit is used.
+/// </summary>
+public sealed record CrosshairCorrected(string Crosshair, string Material, double Distance) : AppEvent;
+
 /// <summary>Blend material → one layer per texture (<c>… je prolinaci …</c>).</summary>
 public sealed record BlendFound(string Base, IReadOnlyList<string> Layers) : AppEvent;
 
