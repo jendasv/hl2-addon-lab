@@ -16,9 +16,21 @@ export function stepKey(script: string, args: readonly string[] = []): string {
       return 'scale_fix'
     case 'vpk_build.py':
       return 'vpk'
+    case 'bsp_rename.py':
+      return 'bsp_rename'
+    case 'bsp_wvt_scale.py':
+      return 'bsp_wvt'
+    case 'bsp_bump.py':
+      return 'bsp_bump'
     default:
       return 'other'
   }
+}
+
+/** Map(s) of a `--map=` argument (bsp_rename / bsp_bump), comma separated list joined by ", "; '' when none. */
+export function stepMap(args: readonly string[] = []): string {
+  const a = args.find((x) => x.startsWith('--map='))
+  return a ? a.slice(6).split(',').filter(Boolean).join(', ') : ''
 }
 
 /** Elapsed time `m:ss` (or `h:mm:ss`) from milliseconds; negative → 0:00. */

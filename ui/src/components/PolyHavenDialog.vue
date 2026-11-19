@@ -7,6 +7,7 @@ import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX, initialGloss, phTileSize, type PhAsset, type PhSearch } from './polyHaven'
 import StepProgress from './StepProgress.vue'
+import DeployedMaterialDialog from './DeployedMaterialDialog.vue'
 
 const open = defineModel<boolean>('show', { required: true })
 
@@ -23,6 +24,7 @@ const applying = ref(false)
 const reverting = ref(false)
 const glossing = ref(false)
 const gloss = ref(0)
+const showDeployed = ref(false)
 const result = ref<{ ok: boolean; text: string } | null>(null)
 
 /** Preview box edge in px; both boxes show the same piece of the world: 3×3 game tiles. */
@@ -338,6 +340,14 @@ async function apply(): Promise<void> {
             </template>
             {{ t('ph.revertConfirm', { previous: search.previous }) }}
           </n-popconfirm>
+          <n-button
+            v-if="search?.current"
+            :disabled="applying || reverting || glossing"
+            data-test="ph-deployed"
+            @click="showDeployed = true"
+          >
+            {{ t('dm.open') }}
+          </n-button>
           <n-button @click="open = false">
             {{ t('ph.close') }}
           </n-button>
@@ -371,6 +381,10 @@ async function apply(): Promise<void> {
         </n-text>
       </div>
     </div>
+    <deployed-material-dialog
+      v-model:show="showDeployed"
+      @update:show="(v: boolean) => { if (!v) void load() }"
+    />
   </n-modal>
 </template>
 

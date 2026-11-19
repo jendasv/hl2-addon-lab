@@ -6,7 +6,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { onEvent } from '../host/events'
-import { STEP_STARTED, elapsed, stepKey } from './stepProgress'
+import { STEP_STARTED, elapsed, stepKey, stepMap } from './stepProgress'
 
 const props = defineProps<{ active: boolean }>()
 const { t } = useI18n()
@@ -44,7 +44,7 @@ onBeforeUnmount(() => {
 const text = computed(() =>
   step.value
     ? t('step.label', {
-        step: t(`step.${stepKey(step.value.script, step.value.args)}`, { script: step.value.script }),
+        step: t(`step.${stepKey(step.value.script, step.value.args)}`, { script: step.value.script, map: stepMap(step.value.args) }),
         time: elapsed(now.value - step.value.since),
       })
     : '',

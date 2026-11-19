@@ -71,6 +71,7 @@ public static class Program
         root.Subcommands.Add(WatchCommands.Build(services, language));
         root.Subcommands.Add(InstallCommands.Build(services, language));
         root.Subcommands.Add(PolyHavenCommands.Build(services, language));
+        root.Subcommands.Add(ReliefCommands.Build(services, language));
         foreach (var c in DeployCommands.Build(services, language))
         {
             root.Subcommands.Add(c);

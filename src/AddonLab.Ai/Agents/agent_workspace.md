@@ -19,6 +19,8 @@ Spouštěj `"{al}" …` (nápověda `"{al}" --help`, u příkazů `--help`):
 - `prompt refine <materiál>` – upřesnění promptu vrstvy (návrh); `prompt show <materiál>`; `prompt apply <materiál>`
 - `surface build <obrázek> <materiál> [--opt klíč=hodnota]…` – zpracování obrázku na texturu (bez nasazení)
 - `upscale <vstup> <výstup>` – zvětšení 2×; `model list|download|import` – modely upscaleru
+- `relief info <materiál>` – nasazený materiál z Poly Haven: lesk, maska lesku, mapy s materiálem a reliéfem;
+  `relief apply <materiál> [--map m]… [--none] [--gloss x] [--env uvnitr|venku]` – nasadí (jen se zavřenou hrou, vrad ~3 min/mapa)
 - `settings …` – nastavení aplikace
 
 ## Kde co je

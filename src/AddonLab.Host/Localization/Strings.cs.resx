@@ -592,4 +592,73 @@
   <data name="cli.polyhaven.noPreview" xml:space="preserve">
     <value>{0}: žádná nasazená textura z Poly Haven</value>
   </data>
+  <data name="event.ReliefApplied" xml:space="preserve">
+    <value>{0}: varianta s reliéfem {1} v {2} mapách</value>
+  </data>
+  <data name="event.GlossRangeAdjusted" xml:space="preserve">
+    <value>{0}: rozsah masky lesku nastaven na {1}–{2} podle drsnosti assetu (maska byla prázdná)</value>
+  </data>
+  <data name="cli.relief.description" xml:space="preserve">
+    <value>Nasazený materiál z Poly Haven: lesk, prostředí a reliéf (normálová mapa ve světle) po mapách</value>
+  </data>
+  <data name="cli.relief.info.description" xml:space="preserve">
+    <value>Ukázat lesk, masku lesku a mapy, které materiál používají</value>
+  </data>
+  <data name="cli.relief.apply.description" xml:space="preserve">
+    <value>Nastavit lesk/prostředí a mapy s reliéfem a nasadit (vrad ~3 min na novou mapu)</value>
+  </data>
+  <data name="cli.relief.map" xml:space="preserve">
+    <value>Mapa s reliéfem (lze opakovat); bez --map zůstane reliéf beze změny, --none ho vypne</value>
+  </data>
+  <data name="cli.relief.none" xml:space="preserve">
+    <value>Vypnout reliéf ve všech mapách</value>
+  </data>
+  <data name="cli.relief.env" xml:space="preserve">
+    <value>Prostředí uvnitr|venku (výchozí: současné)</value>
+  </data>
+  <data name="cli.relief.glossLow" xml:space="preserve">
+    <value>Rozsah masky lesku – spodní hladkost (0–1)</value>
+  </data>
+  <data name="cli.relief.glossHigh" xml:space="preserve">
+    <value>Rozsah masky lesku – horní hladkost (0–1)</value>
+  </data>
+  <data name="cli.relief.head" xml:space="preserve">
+    <value>{0}: asset {1}, prostředí {2}, lesk {3}, rozsah masky {4}–{5}{6}, varianta s reliéfem {7}, mapa vzorku {8}</value>
+  </data>
+  <data name="cli.relief.explicit" xml:space="preserve">
+    <value> (nastaveno)</value>
+  </data>
+  <data name="cli.relief.mask" xml:space="preserve">
+    <value>maska lesku: viditelná na {0} % plochy, hladkost {1}–{2}, doporučený rozsah {3}–{4}{5}</value>
+  </data>
+  <data name="cli.relief.maskDead" xml:space="preserve">
+    <value> – PRÁZDNÁ, lesk nic nedělá</value>
+  </data>
+  <data name="cli.relief.noMask" xml:space="preserve">
+    <value>maska lesku: mapa drsnosti zatím není stažená</value>
+  </data>
+  <data name="cli.relief.mapLine" xml:space="preserve">
+    <value>  [{0}] {1,-24} ploch {2,5}  {3}</value>
+  </data>
+  <data name="cli.relief.state.native" xml:space="preserve">
+    <value>má bump osvětlení (reliéf netřeba)</value>
+  </data>
+  <data name="cli.relief.state.built" xml:space="preserve">
+    <value>reliéf hotový</value>
+  </data>
+  <data name="cli.relief.state.selected" xml:space="preserve">
+    <value>reliéf vybraný, zatím nepřepočítaný</value>
+  </data>
+  <data name="cli.relief.state.none" xml:space="preserve">
+    <value>bez reliéfu</value>
+  </data>
+  <data name="cli.relief.state.sample" xml:space="preserve">
+    <value> (mapa vzorku)</value>
+  </data>
+  <data name="cli.relief.reason.noRecipe" xml:space="preserve">
+    <value>{0}: není materiál z Poly Haven (chybí recept)</value>
+  </data>
+  <data name="cli.relief.reason.notWinner" xml:space="preserve">
+    <value>{0}: hra bere jeho VMT z jiného addonu</value>
+  </data>
 </root>

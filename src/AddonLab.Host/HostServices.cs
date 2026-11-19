@@ -77,6 +77,14 @@ public static class HostServices
                 sp.GetRequiredService<Preserve>(), sp.GetRequiredService<IEventBus>(), sp.GetRequiredService<TimeProvider>(),
                 mat => game.HasOriginalReflections(mat));
         });
+        services.AddSingleton(sp =>
+        {
+            var game = sp.GetRequiredService<GameContext>();
+            // fresh game view per call: an apply adds map copies to 0_fixes (new winners); the base VPK index is reused
+            return new AddonLab.Core.Relief.ReliefService(sp.GetRequiredService<PolyHavenInstall>(), () => game.Layout.GameFs(game.Base.Sources),
+                sp.GetRequiredService<DeployService>(), sp.GetRequiredService<Preserve>(), sp.GetRequiredService<IEventBus>(),
+                sp.GetRequiredService<TimeProvider>());
+        });
         return services;
     }
 

@@ -592,4 +592,73 @@
   <data name="cli.polyhaven.noPreview" xml:space="preserve">
     <value>{0}: no deployed Poly Haven texture</value>
   </data>
+  <data name="event.ReliefApplied" xml:space="preserve">
+    <value>{0}: relief variant {1} in {2} map(s)</value>
+  </data>
+  <data name="event.GlossRangeAdjusted" xml:space="preserve">
+    <value>{0}: gloss mask range set to {1}–{2} from the asset's roughness (the mask was empty)</value>
+  </data>
+  <data name="cli.relief.description" xml:space="preserve">
+    <value>Deployed Poly Haven material: gloss, environment and relief (normal map in light) per map</value>
+  </data>
+  <data name="cli.relief.info.description" xml:space="preserve">
+    <value>Show gloss, gloss mask and the maps that use the material</value>
+  </data>
+  <data name="cli.relief.apply.description" xml:space="preserve">
+    <value>Set gloss/environment and the maps with relief, then deploy (vrad ~3 min per new map)</value>
+  </data>
+  <data name="cli.relief.map" xml:space="preserve">
+    <value>Map with relief (repeatable); without --map relief stays as it is, --none turns it off</value>
+  </data>
+  <data name="cli.relief.none" xml:space="preserve">
+    <value>Relief off in all maps</value>
+  </data>
+  <data name="cli.relief.env" xml:space="preserve">
+    <value>Environment uvnitr|venku (default: current)</value>
+  </data>
+  <data name="cli.relief.glossLow" xml:space="preserve">
+    <value>Gloss mask range – low smoothness (0–1)</value>
+  </data>
+  <data name="cli.relief.glossHigh" xml:space="preserve">
+    <value>Gloss mask range – high smoothness (0–1)</value>
+  </data>
+  <data name="cli.relief.head" xml:space="preserve">
+    <value>{0}: asset {1}, environment {2}, gloss {3}, mask range {4}–{5}{6}, relief variant {7}, sample map {8}</value>
+  </data>
+  <data name="cli.relief.explicit" xml:space="preserve">
+    <value> (set)</value>
+  </data>
+  <data name="cli.relief.mask" xml:space="preserve">
+    <value>gloss mask: visible on {0} % of the surface, smoothness {1}–{2}, suggested range {3}–{4}{5}</value>
+  </data>
+  <data name="cli.relief.maskDead" xml:space="preserve">
+    <value> – EMPTY, the gloss does nothing</value>
+  </data>
+  <data name="cli.relief.noMask" xml:space="preserve">
+    <value>gloss mask: roughness map not downloaded yet</value>
+  </data>
+  <data name="cli.relief.mapLine" xml:space="preserve">
+    <value>  [{0}] {1,-24} faces {2,5}  {3}</value>
+  </data>
+  <data name="cli.relief.state.native" xml:space="preserve">
+    <value>has bump lightmaps (no relief needed)</value>
+  </data>
+  <data name="cli.relief.state.built" xml:space="preserve">
+    <value>relief ready</value>
+  </data>
+  <data name="cli.relief.state.selected" xml:space="preserve">
+    <value>relief selected, not built yet</value>
+  </data>
+  <data name="cli.relief.state.none" xml:space="preserve">
+    <value>without relief</value>
+  </data>
+  <data name="cli.relief.state.sample" xml:space="preserve">
+    <value> (sample map)</value>
+  </data>
+  <data name="cli.relief.reason.noRecipe" xml:space="preserve">
+    <value>{0}: not a Poly Haven material (no recipe)</value>
+  </data>
+  <data name="cli.relief.reason.notWinner" xml:space="preserve">
+    <value>{0}: the game takes its VMT from another addon</value>
+  </data>
 </root>

@@ -357,6 +357,7 @@ public static class UiMethods
         SettingsMethods.Register(host, services);
         GameMethods.Register(host, services);
         PolyHavenMethods.Register(host, services, queries, Exclusive);
+        ReliefMethods.Register(host, services, queries, Exclusive);
         var auto = new AutoRefiner(services.GetRequiredService<Core.Events.IEventBus>(), () => store.Load().Ai.Agent.AutoRefine,
             async (folder, stem, ct) =>
             {

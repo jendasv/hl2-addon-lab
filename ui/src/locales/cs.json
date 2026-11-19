@@ -310,6 +310,38 @@
     "make_fixes": "generování oprav (0_fixes)",
     "scale_fix": "úprava měřítka textur",
     "vpk": "sestavení VPK a kontrola hry",
-    "other": "{script}"
+    "other": "{script}",
+    "bsp_rename": "varianta materiálu v mapách ({map})",
+    "bsp_wvt": "úprava přechodů v mapách",
+    "bsp_bump": "přepočet osvětlení (vrad) – {map}"
+  },
+  "dm": {
+    "open": "Nasazený materiál…",
+    "title": "Nasazený materiál – {material}",
+    "loading": "Načítám mapy, které materiál používají (poprvé ~10 s)…",
+    "look": "Vzhled",
+    "maskRange": "Rozsah masky lesku",
+    "maskInfo": "Maska lesku je viditelná na {pct} % plochy (hladkost assetu {low}–{high}).",
+    "maskUnknown": "Maska lesku: mapa drsnosti zatím není stažená (ověří se po sestavení).",
+    "maskDead": "Maska lesku je prázdná – lesk nic nedělá. Doporučený rozsah {low}–{high} (při použití se nastaví sám).",
+    "maskUseSuggested": "Použít doporučený",
+    "relief": "Reliéf ve světle (normálová mapa)",
+    "reliefHint": "Zaškrtnuté mapy dostanou variantu {variant} s normálovou mapou a přepočtené osvětlení (vrad ~3 min na mapu, jednorázově). Textury se vyrobí jednou a použijí ve všech dalších mapách; odškrtnutí vrátí mapu k původnímu materiálu.",
+    "onlySample": "Jen mapa vzorku",
+    "all": "Vše",
+    "none": "Žádná",
+    "faces": "{n} ploch",
+    "sample": "vzorek",
+    "native": "má bump osvětlení",
+    "built": "reliéf hotový",
+    "estimate": "Přepočet osvětlení: {maps} map, asi {min} min.",
+    "noVrad": "Žádný přepočet osvětlení.",
+    "changed": "Mění se {n} map.",
+    "apply": "Použít",
+    "reason": {
+      "noRecipe": "Není materiál z Poly Haven (chybí recept) – nejdřív ho nasaď v dialogu Poly Haven.",
+      "notWinner": "Hra bere VMT tohoto materiálu z jiného addonu."
+    },
+    "rangeValue": "{low}–{high}"
   }
 }

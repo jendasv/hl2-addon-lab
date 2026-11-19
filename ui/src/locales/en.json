@@ -310,6 +310,38 @@
     "make_fixes": "generating fixes (0_fixes)",
     "scale_fix": "updating texture scale",
     "vpk": "building the VPK and checking the game",
-    "other": "{script}"
+    "other": "{script}",
+    "bsp_rename": "material variant in maps ({map})",
+    "bsp_wvt": "blend patches of the maps",
+    "bsp_bump": "lighting recompute (vrad) – {map}"
+  },
+  "dm": {
+    "open": "Deployed material…",
+    "title": "Deployed material – {material}",
+    "loading": "Reading the maps that use the material (the first time ~10 s)…",
+    "look": "Look",
+    "maskRange": "Gloss mask range",
+    "maskInfo": "Gloss mask visible on {pct} % of the surface (asset smoothness {low}–{high}).",
+    "maskUnknown": "Gloss mask: the roughness map is not downloaded yet (checked again after the build).",
+    "maskDead": "The gloss mask is empty – the gloss does nothing. Suggested range {low}–{high} (set automatically on apply).",
+    "maskUseSuggested": "Use suggested",
+    "relief": "Relief in light (normal map)",
+    "reliefHint": "Checked maps get the variant {variant} with a normal map and recomputed lighting (vrad ~3 min per map, once). The textures are built once and reused in every further map; unchecking returns the map to the original.",
+    "onlySample": "Sample map only",
+    "all": "All",
+    "none": "None",
+    "faces": "{n} faces",
+    "sample": "sample",
+    "native": "has bump lighting",
+    "built": "relief ready",
+    "estimate": "Lighting to recompute: {maps} map(s), about {min} min.",
+    "noVrad": "No lighting to recompute.",
+    "changed": "Changes {n} map(s).",
+    "apply": "Apply",
+    "reason": {
+      "noRecipe": "Not a Poly Haven material (no recipe) – deploy it in the Poly Haven dialog first.",
+      "notWinner": "The game takes the VMT of this material from another addon."
+    },
+    "rangeValue": "{low}–{high}"
   }
 }

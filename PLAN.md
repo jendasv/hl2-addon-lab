@@ -358,6 +358,14 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **19. 11. 2026 – okno „Nasazený materiál“ (reliéf ve světle po mapách, přání uživatele)**: z dialogu Poly Haven
+  tlačítkem „Nasazený materiál…“. Lesk, prostředí, rozsah masky lesku (automaticky podle drsnosti assetu, když by
+  maska byla prázdná – cihly brick_wall_006: hladkost 0,14–0,28 vs. profil 0,3–0,9 → lesk nic nedělal), seznam map
+  s materiálem s checkboxy (výchozí mapa vzorku), odhad času vrad. Varianta s reliéfem (stejně dlouhé jméno, 017a →
+  017p) se vyrobí jednou z receptu originálu (surf.py: lesk a prostředí synchronně) a v dalších mapách se jen
+  přejmenuje + vrad (~3 min). Sdílené nástroje (dohodnuto s uživatelem): `tools\relief.py` + `surfaces\relief.json`,
+  `bsp_rename --map`, `bsp_bump --map` (voláno i z make_fixes), `surf.py` (varianty z relief.json, `bump=1`).
+  Pilot d2_coast_07 (cihly komínu) převeden do relief.json. CLI `al relief info|apply`. **Čeká na test ve hře.**
 - **19. 11. 2026 – F7 na našich přejmenovaných materiálech**: nové vzorky na palubě (10:14, 10:15) aplikace
   správně opravila na wood/woodfloor005n, ale úkol nevznikl (jen složka s hra_*.png a screen.jpg) – 005n je úprava
   mapy (`tools\bsp_rename.py` FACE_RULES) bez HL2 textury. TaskMaker teď u materiálu bez HL2 textury pošle stejný

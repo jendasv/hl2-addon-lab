@@ -57,6 +57,8 @@ text in both `.resx`); a new reaction = one `onEvent`.
 | `polyhaven.search` | `folder, material, query?` | `PhSearchResult { supported, family, floor, profile, tileM, tileEstimated, conflicts[], current, catalog, assets[] }` – candidates by the material kind (catalog: app cache 1 day → API → `work\pbr\ph_textures.json`) |
 | `polyhaven.apply` | `folder, material, asset, rotate, env (uvnitr\|venku), tint?` | `OperationResult` – recipe line + `surf.py build` + pipeline (`busy` while another operation runs); errors `noCatalog`, `notFound` |
 | `polyhaven.gloss` | `folder, material, tint` | `OperationResult` – only the gloss of the deployed material: `tint=` in its recipe line → `surf.py build` (cached textures, new VMT) → pipeline (~1 min) |
+| `relief.info` | `folder, material` | `ReliefInfoView { material, supported, reason (noRecipe\|notWinner), asset, env, tint, glossLow, glossHigh, glossExplicit, mask { cover, mean, dead, smoothLow, smoothHigh, suggestedLow, suggestedHigh }?, variant, sampleMap, maps[] { map, faces, native, selected, built, sample }, secondsPerMap }` – deployed material window; maps from `out\app_relief\map_index.json` (all game maps, first scan ~10 s) |
+| `relief.apply` | `folder, material, maps[], tint, env, glossLow?, glossHigh?` | `OperationResult` – recipe line (tint, env, gloss range; empty mask → suggested range automatically) + `surfaces\relief.json` + `bsp_rename --map` / `bsp_wvt_scale` (changed maps) + `surf.py build` (material and variant) + `bsp_bump --map=<m>` per map (vrad ~3 min, cached) + pipeline |
 | `polyhaven.revert` | `folder, material` | `OperationResult` – undoes the last apply (task key `polyhaven_predchozi`: previous recipe line, winner, moved VMTs, scale fix); error `nothingToRevert` |
 | `console.start` | `cols, rows` | `{ started }` – starts the agent CLI in a pseudo console (once per window; a running one is only resized); error `agent` |
 | `console.input` | `data` (typed text / VT) | null |
@@ -117,6 +119,14 @@ Every URL ends with `?v=<mtime ticks>` so a rewritten preview reloads. Folder na
   surface it is rewritten from `hd_aa_vlastni_povrchy`, otherwise moved to `removed\`. `LayerDetail.polyHaven` = deployed asset;
   the detail shows the previews in the order HL2 original, deployed ("Deployed – Poly Haven <asset>"), at sample time, screenshot.
   CLI `al polyhaven preview <mat>`.
+- **Deployed material window (19. 11.)**: `DeployedMaterialDialog.vue`, opened by „Deployed material…“ in the Poly Haven
+  dialog when an asset is deployed. Look: environment, gloss, gloss mask range (two-handle slider 0–1) with the mask
+  cover of the asset's roughness and a warning + „Use suggested“ when the mask is empty. Relief in light: checkbox list
+  of the maps using the material (faces, tags sample / has bump lighting (disabled) / relief ready); default = the maps
+  in relief.json, else the sample map; buttons Sample map only / All / None; estimate (maps needing vrad × 3 min). The
+  variant (same-length name, `ReliefConfig.VariantName`) is built once from the original's recipe and reused in every
+  map. `StepProgress` shows the steps incl. `bsp_rename` / `bsp_bump` with their maps. Core `Relief/` (`ReliefService`,
+  `ReliefConfig`, `MapMaterialIndex`, `GlossMask`), `PolyHaven/RecipeOptions`; CLI `al relief info|apply`.
 - **Header and menu (18. 11.)**: one row, 52 px. Left: `AppMenu.vue` (hamburger – three lines, open = middle fades, outer
   two cross; dropdown Settings / Close settings and Quit AddonLab → host message `app.quit` closes the window, disabled while
   `status.busy`), status bar (lock, busy, F7 watcher, events), host tag. Right edge: `GameLauncher.vue` with the game state tag

@@ -22,7 +22,7 @@ export default tseslint.config(
       // keys built at runtime: t(`detail.image.${k}`), t(`install.status.${s}`), t(`rpc.error.${code}`), t(`state.${kind}`)
       '@intlify/vue-i18n/no-unused-keys': [
         'error',
-        { extensions: ['.ts', '.vue'], ignores: ['/^detail\.image\./', '/^install\.status\./', '/^rpc\.error\./', '/^state\./', '/^paste\.error\./', '/^status\.watchBlock\./', '/^deploy\.status\./', '/^compare\.version$/', '/^refine\.outcome\./', '/^settings\.path\./', '/^settings\.modelState\./', '/^console\.state\./', '/^game\.name\./', '/^step\./'] },
+        { extensions: ['.ts', '.vue'], ignores: ['/^detail\.image\./', '/^install\.status\./', '/^rpc\.error\./', '/^state\./', '/^paste\.error\./', '/^status\.watchBlock\./', '/^deploy\.status\./', '/^compare\.version$/', '/^refine\.outcome\./', '/^settings\.path\./', '/^settings\.modelState\./', '/^console\.state\./', '/^game\.name\./', '/^step\./', '/^dm\.reason\./'] },
       ],
       'vue/multi-word-component-names': 'off',
     },
