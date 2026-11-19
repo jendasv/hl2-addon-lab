@@ -10,8 +10,24 @@ namespace AddonLab.Core.Relief;
 public sealed record GlossMaskStats(double Low, double High, double Cover, double Mean, double SmoothP5, double SmoothP95,
     double SmoothP80 = 0, IReadOnlyList<double>? Histogram = null)
 {
-    /// <summary>Gloss for <see cref="Subtle"/> (user 19 Nov: „very little, only a fine shine“).</summary>
-    public const double SubtleTint = 0.10;
+    /// <summary>
+    /// Mean reflection (mask × gloss) of the fine-shine preset. Measured in game 19 Nov on brick_wall_006: 0.006–0.008 is
+    /// not visible at all, 0.067 (mask 0.44 × 0.15) looks like gel → aim at about a third of the gel.
+    /// </summary>
+    public const double SubtleStrength = 0.02;
+
+    public const double MaxTint = 0.6;
+
+    /// <summary>Gloss for <see cref="Subtle"/> giving <see cref="SubtleStrength"/> (0.05–0.6).</summary>
+    public double SubtleTint
+    {
+        get
+        {
+            var (lo, hi) = Subtle;
+            var mean = GlossMask.MeanOf(Histogram ?? [], lo, hi);
+            return mean <= 0 ? MaxTint : Math.Round(Math.Clamp(SubtleStrength / mean, 0.05, MaxTint), 2, MidpointRounding.ToEven);
+        }
+    }
 
     /// <summary>
     /// Range for a fine shine: only the smoothest ~20 % of the surface (from the 80th percentile of smoothness) up to a bit
@@ -61,6 +77,21 @@ public static class GlossMask
     }
 
     public const int Bins = 101;
+
+    /// <summary>Mean mask of a range from the smoothness histogram (the window computes the same in relief.ts).</summary>
+    public static double MeanOf(IReadOnlyList<double> histogram, double low, double high)
+    {
+        ArgumentNullException.ThrowIfNull(histogram);
+        var span = Math.Max(high - low, 1e-6);
+        var last = Math.Max(histogram.Count - 1, 1);
+        double mean = 0;
+        for (var i = 0; i < histogram.Count; i++)
+        {
+            mean += Math.Clamp(((double)i / last - low) / span, 0, 1) * histogram[i];
+        }
+
+        return mean;
+    }
 
     public static GlossMaskStats Stats(IReadOnlyList<double> smooth, double low, double high)
     {

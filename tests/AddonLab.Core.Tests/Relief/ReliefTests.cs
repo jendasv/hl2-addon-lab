@@ -71,6 +71,8 @@ public sealed class ReliefTests
         var (lo, hi) = ok.Subtle;
         lo.Should().BeApproximately(0.25, 0.011, "80th percentile of 0.14–0.28");
         hi.Should().BeApproximately(0.30, 0.011);
+        var mean = GlossMask.MeanOf(ok.Histogram!, lo, hi);
+        (mean * ok.SubtleTint).Should().BeApproximately(GlossMaskStats.SubtleStrength, 0.005, "the preset aims at a visible fine shine");
     }
 
     [Fact]
