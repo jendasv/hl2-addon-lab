@@ -358,6 +358,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **19. 11. 2026 – CHYBA k prošetření: zámek nasazení zůstal po Poly Haven**: `polyhaven.apply` concretefloor027a
+  (brushed_concrete) nasadil v 8:59 (lisi se 0, náhled zapsán), ale `out\deploy.lock` (app, pid 31364, od 8:54)
+  zůstal, i když aplikace dál běžela a odpovídala; po jejím zavření stavová lišta „Mrtvý zámek nasazení“.
+  `ApplyAsync` má `using var handle` → Dispose měl proběhnout; zbývá: Release nenašel token (Read 2× IOException →
+  Dead) nebo operace neskončila. Zámek odložen `al deploy unlock --yes` (removed\prepsano\20261119\_app\out).
+  Doplnit: log uvolnění zámku (token, výsledek) a test, že apply zámek uvolní.
 - **19. 11. 2026 – generátory a další kroky (zjištění s uživatelem)**:
   - 029c a 029e vráceny na verze z ChatGPT (5. 11.), dnešní odloženy v `removed\prepsano\20261118`.
   - Gemini zdarma = 1K JPEG s méně jemným detailem, Plus = 2K (ověřil uživatel) – viz lessons/surfaces.md.
