@@ -300,5 +300,16 @@
     "sourceTag": "pasted source",
     "pasteHint": "2:1 texture: an image that is not 2:1 (e.g. 1:1 with two variants) is saved as a source; the part to install is picked in the region editor (also right click → More tools).",
     "promptNote": "{ratio} texture: the generator is asked for a 1:1 image with two variants (first paragraph); pick one in the region editor."
+  },
+  "step": {
+    "label": "Step: {step} – {time}",
+    "check_pred": "check before the change (snapshot)",
+    "check_po": "check after the change",
+    "surf": "building the material (download, textures, VMT)",
+    "mask_audit": "checking masks and reflections",
+    "make_fixes": "generating fixes (0_fixes)",
+    "scale_fix": "updating texture scale",
+    "vpk": "building the VPK and checking the game",
+    "other": "{script}"
   }
 }

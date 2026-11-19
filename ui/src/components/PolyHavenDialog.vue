@@ -6,6 +6,7 @@ import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX, initialGloss, phTileSize, type PhAsset, type PhSearch } from './polyHaven'
+import StepProgress from './StepProgress.vue'
 
 const open = defineModel<boolean>('show', { required: true })
 
@@ -353,6 +354,7 @@ async function apply(): Promise<void> {
             {{ t('detail.gameRunning') }}
           </n-text>
         </n-space>
+        <step-progress :active="applying || reverting || glossing" />
         <n-alert
           v-if="result"
           :type="result.ok ? 'success' : 'error'"

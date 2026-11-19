@@ -119,6 +119,22 @@ public sealed class DeployTests : IDisposable
     private const string Lisi0 = "kontrola: hra vidi 13001 souboru, custom_src+zaklad 13001, lisi se 0\n";
 
     [Fact]
+    public async Task Each_step_reports_its_start_before_it_runs()
+    {
+        var order = new List<string>();
+        var pipe = new PythonPipeline(new PipelineOptions(Python, _root, Path.Combine(_root, "console.log"), TimeSpan.FromMinutes(1)), (_, s, a, _) =>
+        {
+            order.Add("run " + s);
+            return Task.FromResult(Ok(s, a, ""));
+        });
+        pipe.StepStarting += (s, a) => order.Add($"start {s} {string.Join(' ', a)}");
+
+        await pipe.RunAsync("check_all.py", ["pred"], null, CancellationToken.None);
+
+        order.Should().Equal("start check_all.py pred", "run check_all.py");
+    }
+
+    [Fact]
     public async Task Successful_deploy_runs_the_fixed_order_archives_the_log_and_releases_the_lock()
     {
         var (svc, calls, events, _) = Service((s, a) => Ok(s, a, s == "vpk_build.py" ? "pak: ...\n" + Lisi0 : "== chybejici textury (sachovnice ve hre): 0 VMT  (+3 neskodnych)\n"));

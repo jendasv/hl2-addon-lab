@@ -52,6 +52,9 @@ public sealed record DeployLocked(string? Holder, string? Since, string? Materia
 
 public sealed record DeployStepDone(string Script, int ExitCode, string Last) : AppEvent;
 
+/// <summary>A pipeline step started (<c>check_all.py pred</c>, <c>surf.py build …</c>, <c>vpk_build.py nasad</c>…).</summary>
+public sealed record DeployStepStarted(string Script, IReadOnlyList<string> Args) : AppEvent;
+
 public sealed record Deployed(IReadOnlyList<string> Materials, string Result) : AppEvent;
 
 public sealed record DeployFailed(IReadOnlyList<string> Materials, DeployStatus Status, string Summary) : AppEvent;

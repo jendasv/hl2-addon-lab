@@ -436,6 +436,9 @@
   <data name="event.DeployLocked" xml:space="preserve">
     <value>Běží jiné nasazení: {0} od {1} ({2})</value>
   </data>
+  <data name="event.DeployStepStarted" xml:space="preserve">
+    <value>Začal krok: {0} {1}</value>
+  </data>
   <data name="event.DeployStepDone" xml:space="preserve">
     <value>{0} (kód {1}): {2}</value>
   </data>

@@ -65,6 +65,8 @@ public static class HostServices
             var lk = new DeployLock(Path.Combine(paths.AddonlabRoot, "out", "deploy.lock"), sp.GetRequiredService<Preserve>(), time);
             var pipe = new PythonPipeline(new PipelineOptions(paths.Python, paths.AddonlabRoot,
                 Path.Combine(paths.Game, "console.log"), TimeSpan.FromMinutes(15)));
+            var bus = sp.GetRequiredService<IEventBus>();
+            pipe.StepStarting += (script, args) => bus.Publish(new DeployStepStarted(script, args));
             return new DeployService(lk, pipe, sp.GetRequiredService<IGameProcess>(), sp.GetRequiredService<IEventBus>(), time);
         });
         services.AddSingleton(sp =>

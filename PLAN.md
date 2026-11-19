@@ -358,6 +358,10 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **19. 11. 2026 – průběh instalace Poly Haven (přání uživatele)**: pod tlačítky dialogu řádek žlutooranžovým
+  písmem „Krok: … – m:ss“ – aktuální krok pipeline s vlastním časem, mění se s každým krokem, po dokončení zmizí
+  (flash zpráva zůstává). Událost `DeployStepStarted` (PythonPipeline.StepStarting), komponenta `StepProgress.vue`
+  (znovupoužitelná – zatím jen v PolyHavenDialog; kandidát i pro Nainstalovat obrázku), texty `step.*` cs/en.
 - **19. 11. 2026 – oprava snímání F7 (hlášení uživatele: dřevěná paluba d2_coast_07 se nedala nasnímat)**:
   `getpos` = oko (ne chodidla) → TaskMaker už nepřičítá +64 a hlavní povrch je první zásah paprsku, když
   mat_crosshair na paprsku není (událost `CrosshairCorrected`, cs/en). Orákulum a parita beze změny

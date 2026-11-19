@@ -77,5 +77,7 @@ Content (UTF-8 JSON, `indent=1`):
   lock taken earlier (install: lock → check_all pred → processing → pipeline).
 - The game is checked before the lock and again before `vpk_build` (it may be started during the slow steps).
 - `measure\povrch_MMDD_HHMM.log` never overwrites an earlier archive (`_2`, `_3` …) – the oracle would overwrite.
-- Events: `WaitingForGameExit`, `DeployLocked`, `DeployStepDone`, `Deployed`, `DeployFailed` (legacy texts for the first
+- Events: `WaitingForGameExit`, `DeployLocked`, `DeployStepStarted` (app addition 19 Nov: script + args when a
+  step starts, raised by `PythonPipeline.StepStarting`; the UI `StepProgress` shows the running step with a timer),
+  `DeployStepDone`, `Deployed`, `DeployFailed` (legacy texts for the first
   three with an oracle line + `Deployed`).

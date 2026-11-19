@@ -35,6 +35,7 @@ public static class EventText
             WaitingForGameExit w => T(string.Join(", ", w.Materials)),
             DeployLocked l => T(l.Holder, l.Since, l.Material ?? "-"),
             DeployStepDone d => T(d.Script, d.ExitCode, d.Last),
+            DeployStepStarted s => T(s.Script, string.Join(' ', s.Args)),
             Deployed d => T(string.Join(", ", d.Materials), d.Result),
             DeployFailed d => T(string.Join(", ", d.Materials), d.Status, d.Summary),
             AddonLab.Core.PolyHaven.PolyHavenDeployed p => T(p.Material, p.Asset),

@@ -43,6 +43,9 @@ public sealed partial class PythonPipeline(PipelineOptions options, StepRunner? 
     /// <summary>Raised after each step (live output for UI/CLI).</summary>
     public event Action<StepResult>? StepDone;
 
+    /// <summary>Raised when a step starts (script, args) – the UI shows the running step with its time.</summary>
+    public event Action<string, IReadOnlyList<string>>? StepStarting;
+
     public ProcessStartInfo StartInfo(string script, IReadOnlyList<string> args, string? token)
     {
         ArgumentNullException.ThrowIfNull(args);
@@ -79,6 +82,7 @@ public sealed partial class PythonPipeline(PipelineOptions options, StepRunner? 
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(options.StepTimeout);
+        StepStarting?.Invoke(script, args);
         var r = await (runner ?? RunProcessAsync)(StartInfo(script, args, token), script, args, cts.Token).ConfigureAwait(false);
         StepDone?.Invoke(r);
         return r;

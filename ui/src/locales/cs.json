@@ -300,5 +300,16 @@
     "sourceTag": "vložený zdroj",
     "pasteHint": "Textura 2:1: obrázek, který není 2:1 (např. 1:1 se dvěma variantami), se uloží jako zdroj a část k instalaci vybereš v editoru oblasti (i pravým tlačítkem → Další nástroje).",
     "promptNote": "Textura {ratio}: generátor dostane zadání na obrázek 1:1 se dvěma variantami (první odstavec); jednu pak vybereš v editoru oblasti."
+  },
+  "step": {
+    "label": "Krok: {step} – {time}",
+    "check_pred": "kontrola před změnou (snímek)",
+    "check_po": "kontrola po změně",
+    "surf": "sestavení materiálu (stažení, textury, VMT)",
+    "mask_audit": "kontrola masek a odrazů",
+    "make_fixes": "generování oprav (0_fixes)",
+    "scale_fix": "úprava měřítka textur",
+    "vpk": "sestavení VPK a kontrola hry",
+    "other": "{script}"
   }
 }

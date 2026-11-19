@@ -436,6 +436,9 @@
   <data name="event.DeployLocked" xml:space="preserve">
     <value>Another deploy is running: {0} since {1} ({2})</value>
   </data>
+  <data name="event.DeployStepStarted" xml:space="preserve">
+    <value>Step started: {0} {1}</value>
+  </data>
   <data name="event.DeployStepDone" xml:space="preserve">
     <value>{0} (exit {1}): {2}</value>
   </data>
