@@ -6,12 +6,12 @@
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NCheckbox, NModal, NRadioButton, NRadioGroup, NSlider, NSpace, NSpin, NTag, NText } from 'naive-ui'
+import { NAlert, NButton, NCheckbox, NCollapse, NCollapseItem, NModal, NRadioButton, NRadioGroup, NSlider, NSpace, NSpin, NTag, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX } from './polyHaven'
-import { changedMaps, defaultSelection, estimate, minutes, type ReliefInfo } from './relief'
+import { changedMaps, defaultSelection, estimate, maskCover, minutes, type ReliefInfo } from './relief'
 import StepProgress from './StepProgress.vue'
 
 const open = defineModel<boolean>('show', { required: true })
@@ -32,6 +32,13 @@ const selected = ref<string[]>([])
 const blocked = computed(() => !!tasks.running || !!host.status?.busy || !!host.status?.gameRunning)
 const est = computed(() => (info.value ? estimate(info.value, selected.value) : { maps: 0, seconds: 0 }))
 const changed = computed(() => (info.value ? changedMaps(info.value, selected.value) : []))
+/** Live mask of the slider range (null until the roughness map is downloaded). */
+const live = computed(() => {
+  const m = info.value?.mask
+  if (!m?.histogram.length) return null
+  const c = maskCover(m.histogram, range.value[0], range.value[1])
+  return { pct: Math.round(c.cover * 100), strength: (c.mean * gloss.value).toFixed(3) }
+})
 
 function errorText(e: unknown): string {
   return e instanceof RpcError ? `${t(`rpc.error.${e.code}`)} ${e.message}`.trim() : String(e)
@@ -70,6 +77,14 @@ function toggle(map: string, on: boolean): void {
 function only(kind: 'sample' | 'all' | 'none'): void {
   const maps = info.value?.maps.filter((m) => !m.native) ?? []
   selected.value = kind === 'none' ? [] : kind === 'all' ? maps.map((m) => m.map) : maps.filter((m) => m.sample).map((m) => m.map)
+}
+
+function useSubtle(): void {
+  const m = info.value?.mask
+  if (!m) return
+  range.value = [m.subtleLow, m.subtleHigh]
+  gloss.value = m.subtleTint
+  rangeTouched.value = true
 }
 
 function useSuggested(): void {
@@ -181,6 +196,24 @@ async function apply(): Promise<void> {
               />
               <n-text>{{ t('dm.rangeValue', { low: range[0].toFixed(2), high: range[1].toFixed(2) }) }}</n-text>
             </n-space>
+            <n-space
+              v-if="info.mask"
+              align="center"
+            >
+              <n-text
+                :type="live && live.pct > 60 ? 'warning' : 'default'"
+                data-test="dm-live"
+              >
+                {{ live ? t('dm.maskLive', live) : '' }}
+              </n-text>
+              <n-button
+                size="tiny"
+                data-test="dm-subtle"
+                @click="useSubtle"
+              >
+                {{ t('dm.subtle') }}
+              </n-button>
+            </n-space>
             <n-text
               v-if="info.mask"
               depth="3"
@@ -210,6 +243,20 @@ async function apply(): Promise<void> {
                 {{ t('dm.maskUseSuggested') }}
               </n-button>
             </n-alert>
+            <n-collapse data-test="dm-help">
+              <n-collapse-item
+                :title="t('dm.help.title')"
+                name="help"
+              >
+                <div class="help">
+                  <p>{{ t('dm.help.gloss') }}</p>
+                  <p>{{ t('dm.help.range') }}</p>
+                  <p>{{ t('dm.help.subtle') }}</p>
+                  <p>{{ t('dm.help.env') }}</p>
+                  <p>{{ t('dm.help.limit') }}</p>
+                </div>
+              </n-collapse-item>
+            </n-collapse>
           </section>
 
           <section>
@@ -333,4 +380,6 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .hint { display: block; font-size: 12px; }
 .maps { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; padding: 4px; border: 1px solid var(--al-border); border-radius: 6px; }
 .map { display: flex; gap: 10px; align-items: center; }
+.help { font-size: 12px; line-height: 1.45; }
+.help p { margin: 0 0 6px; }
 </style>

@@ -7,8 +7,19 @@ namespace AddonLab.Core.Relief;
 /// <see cref="Cover"/> = share of the surface with a visible mask (&gt; 2 %); <see cref="Dead"/> = the gloss slider would do
 /// nothing (19. 11.: brick_wall_006 smoothness 0.14–0.28 under the default range 0.3–0.9 → mask 0 everywhere).
 /// </summary>
-public sealed record GlossMaskStats(double Low, double High, double Cover, double Mean, double SmoothP5, double SmoothP95)
+public sealed record GlossMaskStats(double Low, double High, double Cover, double Mean, double SmoothP5, double SmoothP95,
+    double SmoothP80 = 0, IReadOnlyList<double>? Histogram = null)
 {
+    /// <summary>Gloss for <see cref="Subtle"/> (user 19 Nov: „very little, only a fine shine“).</summary>
+    public const double SubtleTint = 0.10;
+
+    /// <summary>
+    /// Range for a fine shine: only the smoothest ~20 % of the surface (from the 80th percentile of smoothness) up to a bit
+    /// above the 95th – brick_wall_006: 0.22–0.28 → mask on ~24 % of the surface, mortar matte.
+    /// </summary>
+    public (double Low, double High) Subtle =>
+        (Math.Round(SmoothP80, 2, MidpointRounding.ToEven), Math.Round(Math.Min(1, Math.Max(SmoothP95, SmoothP80) + 0.04), 2, MidpointRounding.ToEven));
+
     public const double DeadCover = 0.05;
 
     public bool Dead => Cover < DeadCover;
@@ -49,12 +60,14 @@ public static class GlossMask
         return Stats(smooth, low, high);
     }
 
+    public const int Bins = 101;
+
     public static GlossMaskStats Stats(IReadOnlyList<double> smooth, double low, double high)
     {
         ArgumentNullException.ThrowIfNull(smooth);
         if (smooth.Count == 0)
         {
-            return new GlossMaskStats(low, high, 0, 0, 0, 0);
+            return new GlossMaskStats(low, high, 0, 0, 0, 0, 0, new double[Bins]);
         }
 
         var span = Math.Max(high - low, 1e-6);
@@ -69,7 +82,14 @@ public static class GlossMask
 
         var sorted = smooth.Order().ToArray();
         double P(double q) => sorted[Math.Min(sorted.Length - 1, (int)(q * sorted.Length))];
-        return new GlossMaskStats(low, high, (double)cover / smooth.Count, sum / smooth.Count, P(0.05), P(0.95));
+        // share of the surface per smoothness step of 0.01 – the window computes the cover of any range live
+        var hist = new double[Bins];
+        foreach (var s in smooth)
+        {
+            hist[(int)Math.Round(Math.Clamp(s, 0, 1) * (Bins - 1), MidpointRounding.ToEven)] += 1.0 / smooth.Count;
+        }
+
+        return new GlossMaskStats(low, high, (double)cover / smooth.Count, sum / smooth.Count, P(0.05), P(0.95), P(0.80), hist);
     }
 
     /// <summary>The asset's roughness PNG downloaded by surf.py (<c>work\pbr\src\&lt;asset&gt;\&lt;asset&gt;_rough_&lt;res&gt;.png</c>), or null.</summary>

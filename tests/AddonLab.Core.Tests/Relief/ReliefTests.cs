@@ -66,6 +66,11 @@ public sealed class ReliefTests
         var ok = GlossMask.Stats(smooth, s.Low, s.High);
         ok.Dead.Should().BeFalse();
         ok.Cover.Should().BeGreaterThan(0.9);
+        ok.Histogram!.Should().HaveCount(GlossMask.Bins);
+        ok.Histogram!.Sum().Should().BeApproximately(1, 1e-9);
+        var (lo, hi) = ok.Subtle;
+        lo.Should().BeApproximately(0.25, 0.011, "80th percentile of 0.14–0.28");
+        hi.Should().BeApproximately(0.30, 0.011);
     }
 
     [Fact]

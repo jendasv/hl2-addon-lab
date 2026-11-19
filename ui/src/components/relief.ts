@@ -24,6 +24,12 @@ export interface GlossMask {
   smoothHigh: number
   suggestedLow: number
   suggestedHigh: number
+  /** Preset for a fine shine: only the smoothest ~20 % of the surface. */
+  subtleLow: number
+  subtleHigh: number
+  subtleTint: number
+  /** Share of the surface per smoothness step of 0.01 (101 bins, 0–1). */
+  histogram: number[]
 }
 
 /** Mirrors `AddonLab.Host.Ui.ReliefInfoView`. */
@@ -64,6 +70,23 @@ export function estimate(info: ReliefInfo, selected: readonly string[]): { maps:
 /** Maps whose relief state the apply changes (added or removed). */
 export function changedMaps(info: ReliefInfo, selected: readonly string[]): string[] {
   return info.maps.filter((m) => !m.native && m.selected !== selected.includes(m.map)).map((m) => m.map)
+}
+
+/**
+ * Gloss mask of a range from the smoothness histogram (same formula as surf.py: clamp((s - low) / (high - low))):
+ * share of the surface with a visible mask (> 2 %) and the mean mask; × gloss = mean reflection strength.
+ */
+export function maskCover(histogram: readonly number[], low: number, high: number): { cover: number; mean: number } {
+  const span = Math.max(high - low, 1e-6)
+  const last = Math.max(histogram.length - 1, 1)
+  let cover = 0
+  let mean = 0
+  histogram.forEach((share, i) => {
+    const m = Math.min(1, Math.max(0, (i / last - low) / span))
+    mean += m * share
+    if (m > 0.02) cover += share
+  })
+  return { cover, mean }
 }
 
 /** Minutes for the estimate text (at least 1 when anything needs vrad). */

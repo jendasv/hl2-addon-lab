@@ -22,7 +22,11 @@ public sealed record GlossMaskView(
     [property: JsonPropertyName("smoothLow")] double SmoothLow,
     [property: JsonPropertyName("smoothHigh")] double SmoothHigh,
     [property: JsonPropertyName("suggestedLow")] double SuggestedLow,
-    [property: JsonPropertyName("suggestedHigh")] double SuggestedHigh);
+    [property: JsonPropertyName("suggestedHigh")] double SuggestedHigh,
+    [property: JsonPropertyName("subtleLow")] double SubtleLow,
+    [property: JsonPropertyName("subtleHigh")] double SubtleHigh,
+    [property: JsonPropertyName("subtleTint")] double SubtleTint,
+    [property: JsonPropertyName("histogram")] IReadOnlyList<double> Histogram);
 
 public sealed record ReliefInfoView(
     [property: JsonPropertyName("material")] string Material,
@@ -47,7 +51,8 @@ public static class ReliefMethods
     {
         ArgumentNullException.ThrowIfNull(i);
         GlossMaskView? mask = i.Mask is { } m
-            ? new GlossMaskView(m.Cover, m.Mean, m.Dead, m.SmoothP5, m.SmoothP95, m.Suggested.Low, m.Suggested.High)
+            ? new GlossMaskView(m.Cover, m.Mean, m.Dead, m.SmoothP5, m.SmoothP95, m.Suggested.Low, m.Suggested.High, m.Subtle.Low, m.Subtle.High,
+                GlossMaskStats.SubtleTint, m.Histogram ?? [])
             : null;
         return new ReliefInfoView(i.Material, i.Supported, i.Reason, i.Asset, i.Env, i.Tint, i.GlossLow, i.GlossHigh, i.GlossExplicit, mask,
             i.Variant, i.SampleMap, i.Maps.Select(x => new ReliefMapView(x.Map, x.Faces, x.Native, x.Selected, x.Built, x.Sample)).ToList(),

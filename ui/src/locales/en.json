@@ -342,6 +342,16 @@
       "noRecipe": "Not a Poly Haven material (no recipe) – deploy it in the Poly Haven dialog first.",
       "notWinner": "The game takes the VMT of this material from another addon."
     },
-    "rangeValue": "{low}–{high}"
+    "rangeValue": "{low}–{high}",
+    "maskLive": "This range: shine on {pct} % of the surface, mean reflection {strength}.",
+    "subtle": "Fine shine",
+    "help": {
+      "title": "How to set the gloss and the gloss mask",
+      "gloss": "Gloss = how strong the reflection is (0 = matte). It multiplies the whole mask – the same value looks weak on a narrow mask and \"wet\" on a full one.",
+      "range": "Gloss mask range = where it shines, by the surface smoothness from the asset's roughness map: below the lower value nothing shines, above the upper value full gloss, in between it grows. A wide range (mask on ~100 % of the surface) makes the whole wall evenly glossy – the \"gel\" look. A narrow range at the top of the asset's smoothness lets only the smoothest spots shine (single bricks, edges) and keeps the mortar matte.",
+      "subtle": "For a fine shine: put the lower value at the smoothest ~20 % of the surface (Fine shine button), keep the shine on about 10–30 % of the surface and the gloss at 0.05–0.10. Bricks brick_wall_006: range 0.22–0.28 (shine on ~24 %), gloss 0.10. Watch the line above: a mean reflection around 0.005–0.01 is subtle, above ~0.03 it starts to look wet.",
+      "env": "Environment: Outside reflects the bright sky (stronger), Inside a darker interior. If it is still too much, try Inside.",
+      "limit": "Limit of the engine: on map walls the reflection does not know where the sun is – it is a fixed sky picture that changes only with the view angle. What reacts to the sun and lights is the relief (normal map, section below); take the gloss as a fine addition, or leave it at 0."
+    }
   }
 }

@@ -342,6 +342,16 @@
       "noRecipe": "Není materiál z Poly Haven (chybí recept) – nejdřív ho nasaď v dialogu Poly Haven.",
       "notWinner": "Hra bere VMT tohoto materiálu z jiného addonu."
     },
-    "rangeValue": "{low}–{high}"
+    "rangeValue": "{low}–{high}",
+    "maskLive": "Při tomto rozsahu se leskne {pct} % plochy, průměrná síla odrazu {strength}.",
+    "subtle": "Jemný lesk",
+    "help": {
+      "title": "Jak nastavit lesk a masku lesku",
+      "gloss": "Lesk = jak silný je odraz (0 = matné). Násobí celou masku – stejná hodnota vypadá na úzké masce slabě a na plné „mokře“.",
+      "range": "Rozsah masky lesku = kde se leskne, podle hladkosti povrchu z mapy drsnosti assetu: pod spodní hodnotou se nic neleskne, nad horní plný lesk, mezi nimi lesk plynule přibývá. Široký rozsah (maska na ~100 % plochy) udělá celou zeď rovnoměrně lesklou – vzhled „gelu“. Úzký rozsah u horní hranice hladkosti assetu nechá lesknout jen nejhladší místa (jednotlivé cihly, hrany) a malta zůstane matná.",
+      "subtle": "Pro jemný lesk: spodní hodnotu dej k nejhladším ~20 % plochy (tlačítko Jemný lesk), lesk ať je na zhruba 10–30 % plochy a síla lesku 0,05–0,10. Cihly brick_wall_006: rozsah 0,22–0,28 (lesk na ~24 %), lesk 0,10. Sleduj řádek nahoře: průměrná síla odrazu kolem 0,005–0,01 je jemná, nad ~0,03 to začíná vypadat mokře.",
+      "env": "Prostředí: Venku odráží jasnou oblohu (silnější), Uvnitř tmavší interiér. Když je odraz pořád moc, zkus Uvnitř.",
+      "limit": "Omezení enginu: na zdech mapy odraz neví, kde je slunce – je to pevný obrázek oblohy, který se mění jen s úhlem pohledu. Na slunce a světla reaguje reliéf (normálová mapa, sekce níže); lesk ber jako jemný doplněk, nebo ho nech na 0."
+    }
   }
 }

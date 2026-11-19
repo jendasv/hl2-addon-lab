@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
 import DeployedMaterialDialog from '../src/components/DeployedMaterialDialog.vue'
-import { changedMaps, defaultSelection, estimate, minutes, type ReliefInfo, type ReliefMap } from '../src/components/relief'
+import { changedMaps, defaultSelection, estimate, maskCover, minutes, type ReliefInfo, type ReliefMap } from '../src/components/relief'
 import { stepKey, stepMap } from '../src/components/stepProgress'
 import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
@@ -19,10 +19,16 @@ const map = (name: string, o: Partial<ReliefMap> = {}): ReliefMap => ({
   map: name, faces: 10, native: false, selected: false, built: false, sample: false, ...o,
 })
 
+/** Half of the surface at smoothness 0.20, half at 0.26. */
+const hist = Array.from({ length: 101 }, (_, i) => (i === 20 || i === 26 ? 0.5 : 0))
+
 const info = (maps: ReliefMap[], o: Partial<ReliefInfo> = {}): ReliefInfo => ({
   material: 'brick/brickwall017a', supported: true, reason: null, asset: 'brick_wall_006', env: 'venku', tint: 0.15,
   glossLow: 0.3, glossHigh: 0.9, glossExplicit: false,
-  mask: { cover: 0, mean: 0, dead: true, smoothLow: 0.18, smoothHigh: 0.24, suggestedLow: 0.15, suggestedHigh: 0.25 },
+  mask: {
+    cover: 0, mean: 0, dead: true, smoothLow: 0.18, smoothHigh: 0.24, suggestedLow: 0.15, suggestedHigh: 0.25,
+    subtleLow: 0.22, subtleHigh: 0.28, subtleTint: 0.1, histogram: hist,
+  },
   variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, ...o,
 })
 
@@ -39,6 +45,14 @@ describe('relief logic', () => {
     expect(minutes(360)).toBe(6)
     expect(minutes(0)).toBe(0)
     expect(changedMaps(i, ['b'])).toEqual(['a', 'b'])
+  })
+
+  it('computes the live mask cover of a range from the smoothness histogram', () => {
+    expect(maskCover(hist, 0.1, 0.35).cover).toBeCloseTo(1)
+    const c = maskCover(hist, 0.22, 0.28)
+    expect(c.cover).toBeCloseTo(0.5)
+    expect(c.mean).toBeCloseTo(0.5 * (4 / 6))
+    expect(maskCover(hist, 0.3, 0.9).cover).toBe(0)
   })
 
   it('names the relief pipeline steps with their maps', () => {
@@ -98,6 +112,22 @@ describe('deployed material dialog', () => {
     ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
     await flushPromises()
     expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ glossLow: 0.15, glossHigh: 0.25, maps: ['d2_coast_07'] })
+    w.unmount()
+  })
+
+  it('fine shine preset sets the narrow range and low gloss, the live line follows it', async () => {
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    const w = mountDialog(info([map('d2_coast_07', { sample: true })]), sent)
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="dm-live"]')!.textContent).toMatch(/ 0 %/)
+    expect(document.querySelector('[data-test="dm-help"]')).not.toBeNull()
+    ;(document.querySelector('[data-test="dm-subtle"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(document.querySelector('[data-test="dm-live"]')!.textContent).toMatch(/50/)
+    ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ tint: 0.1, glossLow: 0.22, glossHigh: 0.28 })
     w.unmount()
   })
 })
