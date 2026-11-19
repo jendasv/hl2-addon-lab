@@ -358,6 +358,12 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **19. 11. 2026 – generátory a další kroky (zjištění s uživatelem)**:
+  - 029c a 029e vráceny na verze z ChatGPT (5. 11.), dnešní odloženy v `removed\prepsano\20261118`.
+  - Gemini zdarma = 1K JPEG s méně jemným detailem, Plus = 2K (ověřil uživatel) – viz lessons/surfaces.md.
+  - Problémy k řešení: (1) pevné rozvržení vyjde jen s přiloženým originálem → v UI povinný krok + kontrola polohy
+    prvků proti originálu; (2) navázání na sousední textury (rodina `plasterwall029*`) – vzor stylu ze sourozence,
+    společný popis materiálu, barva podle nasazeného sourozence; (3) doporučit generátor podle typu textury.
 - **18. 11. 2026 – ověření plasterwall029c (dotaz uživatele)**: obrázek z generátoru zatím není; ve hře je starší verze
   a rozvržení sedí (okno 38–62 %, nadpraží 21 %). Rozbor ji ale vede jako „bezešvou“ (okno uprostřed, římsa a sokl
   přes celou šířku), takže prompt měl větu o oddáleném záběru. `PromptScale.FixedLayout` teď pozná pevné rozvržení
