@@ -29,7 +29,7 @@ const info = (maps: ReliefMap[], o: Partial<ReliefInfo> = {}): ReliefInfo => ({
     cover: 0, mean: 0, dead: true, smoothLow: 0.18, smoothHigh: 0.24, suggestedLow: 0.15, suggestedHigh: 0.25,
     subtleLow: 0.22, subtleHigh: 0.28, subtleTint: 0.1, histogram: hist,
   },
-  variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, ...o,
+  variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, normalStrength: 1, ...o,
 })
 
 describe('relief logic', () => {
@@ -95,7 +95,7 @@ describe('deployed material dialog', () => {
     ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
     await flushPromises()
     const apply = sent.find((r) => r.method === 'relief.apply')!
-    expect(apply.params).toMatchObject({ material: 'brick/brickwall017a', tint: 0.15, env: 'venku' })
+    expect(apply.params).toMatchObject({ material: 'brick/brickwall017a', tint: 0.15, env: 'venku', normalStrength: 1 })
     expect([...(apply.params!.maps as string[])].sort()).toEqual(['d1_town_01', 'd2_coast_07'])
     expect(apply.params).not.toHaveProperty('glossLow')
     expect(document.body.textContent).toContain('lisi se 0')

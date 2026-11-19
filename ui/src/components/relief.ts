@@ -48,6 +48,8 @@ export interface ReliefInfo {
   sampleMap: string | null
   maps: ReliefMap[]
   secondsPerMap: number
+  /** Relief strength (recipe normal_strength; 1 = the asset's normal map). */
+  normalStrength: number
 }
 
 /**

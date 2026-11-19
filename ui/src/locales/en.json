@@ -357,6 +357,8 @@
     "cancel": "Stop",
     "cancelling": "Stopping and restoring the previous state…",
     "cancelPacking": "Already packing into the game (VPK) – cannot be stopped, it finishes in a few seconds.",
-    "cancelIdle": "Nothing is running."
+    "cancelIdle": "Nothing is running.",
+    "strength": "Relief strength",
+    "strengthHint": "1 = the asset's normal map; higher values deepen the relief (weak normal maps, e.g. old_wood_floor 2.5). Only the textures are rebuilt (~2 min), no lighting recompute."
   }
 }

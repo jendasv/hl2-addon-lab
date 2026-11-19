@@ -42,7 +42,8 @@ public sealed record ReliefInfoView(
     [property: JsonPropertyName("variant")] string? Variant,
     [property: JsonPropertyName("sampleMap")] string? SampleMap,
     [property: JsonPropertyName("maps")] IReadOnlyList<ReliefMapView> Maps,
-    [property: JsonPropertyName("secondsPerMap")] int SecondsPerMap);
+    [property: JsonPropertyName("secondsPerMap")] int SecondsPerMap,
+    [property: JsonPropertyName("normalStrength")] double NormalStrength);
 
 /// <summary>„Deployed material“ window: <c>relief.info</c>, <c>relief.apply</c> (spec ui-contract.md).</summary>
 public static class ReliefMethods
@@ -56,7 +57,7 @@ public static class ReliefMethods
             : null;
         return new ReliefInfoView(i.Material, i.Supported, i.Reason, i.Asset, i.Env, i.Tint, i.GlossLow, i.GlossHigh, i.GlossExplicit, mask,
             i.Variant, i.SampleMap, i.Maps.Select(x => new ReliefMapView(x.Map, x.Faces, x.Native, x.Selected, x.Built, x.Sample)).ToList(),
-            i.SecondsPerMap);
+            i.SecondsPerMap, i.NormalStrength);
     }
 
     /// <summary>Map names of <c>maps: [...]</c> in the request.</summary>
@@ -91,7 +92,7 @@ public static class ReliefMethods
             var task = Task(p);
             var tint = UiHost.OptNum(p, "tint") ?? throw new RpcException(RpcErrors.BadRequest, "tint");
             var req = new ReliefRequest(Maps(p), tint, UiHost.OptStr(p, "env") is "uvnitr" ? "uvnitr" : "venku",
-                UiHost.OptNum(p, "glossLow"), UiHost.OptNum(p, "glossHigh"));
+                UiHost.OptNum(p, "glossLow"), UiHost.OptNum(p, "glossHigh"), UiHost.OptNum(p, "normalStrength"));
             return await exclusive(TaskFile.Load(task).Material ?? task, async () =>
             {
                 var r = await relief.ApplyAsync(task, req, ct).ConfigureAwait(false);

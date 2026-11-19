@@ -62,7 +62,8 @@ internal static class ReliefCommands
         var env = new Option<string?>("--env") { Description = T("cli.relief.env") };
         var low = new Option<double?>("--gloss-low") { CustomParser = CliNumber.Parse, Description = T("cli.relief.glossLow") };
         var high = new Option<double?>("--gloss-high") { CustomParser = CliNumber.Parse, Description = T("cli.relief.glossHigh") };
-        var apply = new Command("apply", T("cli.relief.apply.description")) { material, maps, none, gloss, env, low, high };
+        var strength = new Option<double?>("--strength") { CustomParser = CliNumber.Parse, Description = T("cli.relief.strength") };
+        var apply = new Command("apply", T("cli.relief.apply.description")) { material, maps, none, gloss, env, low, high, strength };
         apply.SetAction(async (parse, ct) =>
         {
             var mat = parse.GetValue(material)!;
@@ -83,7 +84,8 @@ internal static class ReliefCommands
             var chosen = parse.GetValue(none) ? []
                 : parse.GetValue(maps) is { Length: > 0 } m ? m.SelectMany(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToList()
                 : cur.Maps.Where(x => x.Selected).Select(x => x.Map).ToList();
-            var req = new ReliefRequest(chosen, parse.GetValue(gloss) ?? cur.Tint, parse.GetValue(env) ?? cur.Env, parse.GetValue(low), parse.GetValue(high));
+            var req = new ReliefRequest(chosen, parse.GetValue(gloss) ?? cur.Tint, parse.GetValue(env) ?? cur.Env, parse.GetValue(low), parse.GetValue(high),
+                parse.GetValue(strength));
             var bus = services.GetRequiredService<IEventBus>();
             using var print = bus.Subscribe<AppEvent>(e => Console.WriteLine(EventText.Format(e, language)));
             var r = await relief.ApplyAsync(task, req, ct);

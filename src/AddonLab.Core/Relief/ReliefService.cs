@@ -29,10 +29,12 @@ public sealed record ReliefInfo(
     string? Variant,
     string? SampleMap,
     IReadOnlyList<ReliefMap> Maps,
-    int SecondsPerMap);
+    int SecondsPerMap,
+    double NormalStrength = 1.0);
 
-/// <summary>What the window applies: maps with the relief variant, gloss, environment, optional gloss mask range.</summary>
-public sealed record ReliefRequest(IReadOnlyList<string> Maps, double Tint, string Env, double? GlossLow = null, double? GlossHigh = null);
+/// <summary>What the window applies: maps, gloss, environment, gloss mask range, relief strength (recipe <c>normal_strength</c>, 1 = the asset's normal map; null = unchanged).</summary>
+public sealed record ReliefRequest(IReadOnlyList<string> Maps, double Tint, string Env, double? GlossLow = null, double? GlossHigh = null,
+    double? NormalStrength = null);
 
 public sealed record ReliefApplied(string Material, string Variant, int Maps) : AppEvent;
 
@@ -117,7 +119,7 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         }
 
         return new ReliefInfo(mat, reason is null, reason, asset, line is null ? "venku" : RecipeOptions.Env(line), tint, lo, hi, expl, mask,
-            variant, sample, maps, SecondsPerMap);
+            variant, sample, maps, SecondsPerMap, line is null ? 1.0 : RecipeOptions.Number(line, "normal_strength") ?? 1.0);
     }
 
     /// <summary>
@@ -234,6 +236,13 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         if (request.GlossLow is { } gl && request.GlossHigh is { } gh && gh > gl)
         {
             newLine = RecipeOptions.With(RecipeOptions.With(newLine, "gloss_low", gl), "gloss_high", gh);
+        }
+
+        if (request.NormalStrength is { } ns)
+        {
+            // 1 = the asset's own normal map: no option in the recipe (surf.py default)
+            var k = Math.Round(Math.Clamp(ns, 0.5, 5), 2, MidpointRounding.ToEven);
+            newLine = RecipeOptions.With(newLine, "normal_strength", k == 1 ? null : k.ToString("0.0#", CultureInfo.InvariantCulture));
         }
 
         var autoAfterBuild = request.GlossLow is null && tint > 0 && AutoRange(mat, ref newLine) is null;

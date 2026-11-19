@@ -113,11 +113,12 @@ public sealed class ReliefCancelTests : IDisposable
     {
         var (relief, calls, _, task) = Setup("vpk_build.py nasad --ok");
 
-        var r = await relief.ApplyAsync(task, new ReliefRequest([], 0.33, "venku", 0.22, 0.28), TestContext.Current.CancellationToken);
+        var r = await relief.ApplyAsync(task, new ReliefRequest([], 0.33, "venku", 0.22, 0.28, NormalStrength: 2.5), TestContext.Current.CancellationToken);
 
         r.Status.Should().Be(InstallStatus.Deployed, r.Summary);
         calls[^1].Should().Be("vpk_build.py nasad --ok");
         File.ReadAllText(Vmt).Should().Be("new vmt");
         File.ReadAllText(Recipes).Should().Contain("tint=0.33");
+        File.ReadAllText(Recipes).Should().Contain("normal_strength=2.5", "the relief strength goes into the recipe");
     }
 }

@@ -29,6 +29,7 @@ const gloss = ref(0)
 const env = ref<'uvnitr' | 'venku'>('venku')
 const range = ref<[number, number]>([0, 0.45])
 const rangeTouched = ref(false)
+const strength = ref(1)
 /** Answer of relief.cancel while the apply runs (cancelling / packing / idle). */
 const cancelState = ref<string | null>(null)
 const selected = ref<string[]>([])
@@ -58,6 +59,7 @@ async function load(): Promise<void> {
     gloss.value = i.tint
     env.value = i.env
     range.value = [i.glossLow, i.glossHigh]
+    strength.value = i.normalStrength
     rangeTouched.value = false
     selected.value = defaultSelection(i)
   } catch (e) {
@@ -120,6 +122,7 @@ async function apply(): Promise<void> {
       maps: selected.value,
       tint: gloss.value,
       env: env.value,
+      normalStrength: strength.value,
       ...(rangeTouched.value ? { glossLow: range.value[0], glossHigh: range.value[1] } : {}),
     })
     cancelState.value = null
@@ -280,6 +283,29 @@ async function apply(): Promise<void> {
           <section>
             <n-text strong>
               {{ t('dm.relief') }}
+            </n-text>
+            <n-space
+              align="center"
+              :wrap="false"
+            >
+              <n-text>{{ t('dm.strength') }}</n-text>
+              <n-slider
+                v-model:value="strength"
+                :min="0.5"
+                :max="4"
+                :step="0.25"
+                style="width: 260px"
+                data-test="dm-strength"
+              />
+              <n-text strong>
+                {{ strength.toFixed(2) }}
+              </n-text>
+            </n-space>
+            <n-text
+              depth="3"
+              class="hint"
+            >
+              {{ t('dm.strengthHint') }}
             </n-text>
             <n-text
               depth="3"

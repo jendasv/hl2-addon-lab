@@ -357,6 +357,8 @@
     "cancel": "Zastavit",
     "cancelling": "Zastavuji a vracím předchozí stav…",
     "cancelPacking": "Už se balí do hry (VPK) – nejde zastavit, za pár sekund je hotovo.",
-    "cancelIdle": "Nic neběží."
+    "cancelIdle": "Nic neběží.",
+    "strength": "Síla reliéfu",
+    "strengthHint": "1 = normálová mapa assetu; vyšší hodnota prohloubí reliéf (slabé normálové mapy, např. old_wood_floor 2,5). Přestaví se jen textury (~2 min), bez přepočtu osvětlení."
   }
 }

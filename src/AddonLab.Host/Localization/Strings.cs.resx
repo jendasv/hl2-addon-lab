@@ -667,4 +667,7 @@
   <data name="cli.install.status.cancelled" xml:space="preserve">
     <value>Zastaveno a vráceno: {0}</value>
   </data>
+  <data name="cli.relief.strength" xml:space="preserve">
+    <value>Síla reliéfu (normal_strength, 1 = normálová mapa assetu), např. 2.5</value>
+  </data>
 </root>
