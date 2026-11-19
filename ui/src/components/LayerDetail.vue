@@ -262,71 +262,6 @@ async function removeImage(image: string): Promise<void> {
 
     <n-card
       size="small"
-      :title="t('detail.prompt')"
-    >
-      <template #header-extra>
-        <n-button
-          v-if="d.prompt"
-          size="small"
-          type="primary"
-          data-test="copy-prompt"
-          @click="copy('prompt', promptText)"
-        >
-          {{ copied === 'prompt' ? t('detail.copied') : t('detail.copyPrompt') }}
-        </n-button>
-      </template>
-      <n-text
-        v-if="d.prompt && d.generatorNote && d.ratio === REGION_RATIO"
-        depth="3"
-        style="display: block; margin-bottom: 6px"
-        data-test="generator-note"
-      >
-        {{ t('region.promptNote', { ratio: d.ratio }) }}
-      </n-text>
-      <n-text
-        v-if="d.prompt && d.generatorNote"
-        depth="3"
-        style="display: block; margin-bottom: 6px"
-        data-test="scale-note"
-      >
-        {{ t('detail.scaleNote') }}
-      </n-text>
-      <pre
-        v-if="d.prompt"
-        class="text"
-      >{{ promptText }}</pre>
-      <n-text
-        v-else
-        depth="3"
-      >
-        {{ t('detail.noPrompt') }}
-      </n-text>
-      <n-space
-        align="center"
-        :size="8"
-        style="margin-top: 8px"
-      >
-        <n-text>{{ t('detail.saveAs') }}</n-text>
-        <n-code :code="d.saveAs" />
-        <n-button
-          size="tiny"
-          @click="copy('saveAs', d.saveAs)"
-        >
-          {{ copied === 'saveAs' ? t('detail.copied') : t('detail.copyPath') }}
-        </n-button>
-      </n-space>
-      <n-text
-        v-if="d.options.length"
-        depth="3"
-        style="display: block; margin-top: 6px"
-      >
-        {{ t('detail.options', { list: d.options.join(' ') }) }}
-      </n-text>
-      <prompt-refine />
-    </n-card>
-
-    <n-card
-      size="small"
       :title="t('detail.images')"
     >
       <template #header-extra>
@@ -538,6 +473,71 @@ async function removeImage(image: string): Promise<void> {
     </n-card>
 
     <compare-panel />
+
+    <n-card
+      size="small"
+      :title="t('detail.prompt')"
+    >
+      <template #header-extra>
+        <n-button
+          v-if="d.prompt"
+          size="small"
+          type="primary"
+          data-test="copy-prompt"
+          @click="copy('prompt', promptText)"
+        >
+          {{ copied === 'prompt' ? t('detail.copied') : t('detail.copyPrompt') }}
+        </n-button>
+      </template>
+      <n-text
+        v-if="d.prompt && d.generatorNote && d.ratio === REGION_RATIO"
+        depth="3"
+        style="display: block; margin-bottom: 6px"
+        data-test="generator-note"
+      >
+        {{ t('region.promptNote', { ratio: d.ratio }) }}
+      </n-text>
+      <n-text
+        v-if="d.prompt && d.generatorNote"
+        depth="3"
+        style="display: block; margin-bottom: 6px"
+        data-test="scale-note"
+      >
+        {{ t('detail.scaleNote') }}
+      </n-text>
+      <pre
+        v-if="d.prompt"
+        class="text"
+      >{{ promptText }}</pre>
+      <n-text
+        v-else
+        depth="3"
+      >
+        {{ t('detail.noPrompt') }}
+      </n-text>
+      <n-space
+        align="center"
+        :size="8"
+        style="margin-top: 8px"
+      >
+        <n-text>{{ t('detail.saveAs') }}</n-text>
+        <n-code :code="d.saveAs" />
+        <n-button
+          size="tiny"
+          @click="copy('saveAs', d.saveAs)"
+        >
+          {{ copied === 'saveAs' ? t('detail.copied') : t('detail.copyPath') }}
+        </n-button>
+      </n-space>
+      <n-text
+        v-if="d.options.length"
+        depth="3"
+        style="display: block; margin-top: 6px"
+      >
+        {{ t('detail.options', { list: d.options.join(' ') }) }}
+      </n-text>
+      <prompt-refine />
+    </n-card>
     <poly-haven-dialog v-model:show="showPolyHaven" />
     <region-editor
       v-model:show="showRegion"
