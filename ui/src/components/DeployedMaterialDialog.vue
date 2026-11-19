@@ -174,7 +174,7 @@ async function apply(): Promise<void> {
                 range
                 :min="0"
                 :max="1"
-                :step="0.05"
+                :step="0.01"
                 style="width: 260px"
                 data-test="dm-range"
                 @update:value="rangeTouched = true"
