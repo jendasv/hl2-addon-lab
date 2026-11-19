@@ -661,4 +661,10 @@
   <data name="cli.relief.reason.notWinner" xml:space="preserve">
     <value>{0}: the game takes its VMT from another addon</value>
   </data>
+  <data name="event.ReliefCancelled" xml:space="preserve">
+    <value>{0}: install stopped, {1} file(s) restored (rebuild OK: {2}) – the game keeps the state from before Apply</value>
+  </data>
+  <data name="cli.install.status.cancelled" xml:space="preserve">
+    <value>Stopped and undone: {0}</value>
+  </data>
 </root>

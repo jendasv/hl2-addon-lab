@@ -661,4 +661,10 @@
   <data name="cli.relief.reason.notWinner" xml:space="preserve">
     <value>{0}: hra bere jeho VMT z jiného addonu</value>
   </data>
+  <data name="event.ReliefCancelled" xml:space="preserve">
+    <value>{0}: instalace zastavena, vráceno souborů {1} (obnova OK: {2}) – hra má stav před Použít</value>
+  </data>
+  <data name="cli.install.status.cancelled" xml:space="preserve">
+    <value>Zastaveno a vráceno: {0}</value>
+  </data>
 </root>

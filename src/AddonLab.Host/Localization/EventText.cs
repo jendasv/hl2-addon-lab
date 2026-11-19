@@ -43,6 +43,7 @@ public static class EventText
             AddonLab.Core.PolyHaven.PolyHavenGlossChanged p => T(p.Material, p.Tint.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)),
             AddonLab.Core.PolyHaven.PolyHavenReverted p => T(p.Material, p.Restored),
             AddonLab.Core.Relief.ReliefApplied r => T(r.Material, r.Variant, r.Maps),
+            AddonLab.Core.Relief.ReliefCancelled c => T(c.Material, c.Restored, c.Ok ? 1 : 0),
             AddonLab.Core.Relief.GlossRangeAdjusted g => T(g.Material, g.Low.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
                 g.High.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)),
             AddonLab.Core.Prompts.PromptRefineStarted p => T(p.Material),

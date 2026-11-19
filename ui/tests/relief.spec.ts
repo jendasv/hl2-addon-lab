@@ -130,4 +130,39 @@ describe('deployed material dialog', () => {
     expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ tint: 0.1, glossLow: 0.22, glossHigh: 0.28 })
     w.unmount()
   })
+
+  it('Stop sends relief.cancel while the apply runs and shows the undone result', async () => {
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    let finishApply: (() => void) | null = null
+    const i = info([map('d2_coast_07', { sample: true })])
+    setTestHook((r) => {
+      sent.push(r)
+      const reply = (result: unknown) => queueMicrotask(() => dispatch({ type: MSG_RPC_RESULT, payload: { id: r.id, ok: true, result } }))
+      if (r.method === 'relief.apply') finishApply = () => reply({ status: 'Cancelled', summary: 'vraceno do stavu pred Pouzit', preview: null })
+      else if (r.method === 'relief.cancel') reply({ state: 'cancelling' })
+      else reply(r.method === 'relief.info' ? i : r.method === 'tasks.list' ? [] : null)
+    })
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useTasksStore().selected = { folder: 'brick_brickwall017a', material: 'brick/brickwall017a' }
+    const Host = defineComponent(() => {
+      const show = ref(false)
+      return () => [h('button', { id: 'open', onClick: () => (show.value = true) }), h(DeployedMaterialDialog, { show: show.value, 'onUpdate:show': (v: boolean) => (show.value = v) })]
+    })
+    const w = mount(Host, { attachTo: document.body, global: { plugins: [pinia, createAppI18n()] } })
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('[data-test="dm-cancel"]')).toBeNull()
+    ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+    ;(document.querySelector('[data-test="dm-cancel"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(sent.some((r) => r.method === 'relief.cancel')).toBe(true)
+    expect(document.querySelector('[data-test="dm-cancel-state"]')).not.toBeNull()
+    finishApply!()
+    await flushPromises()
+    expect(document.querySelector('[data-test="dm-cancel"]')).toBeNull()
+    expect(document.body.textContent).toContain('vraceno do stavu pred Pouzit')
+    w.unmount()
+  })
 })

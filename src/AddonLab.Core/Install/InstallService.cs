@@ -29,6 +29,9 @@ public enum InstallStatus
     Locked,
     ProcessingFailed,
     DeployFailed,
+
+    /// <summary>Stopped by the user and undone (the game has the state from before).</summary>
+    Cancelled,
 }
 
 public sealed record InstallOutcome(InstallStatus Status, string Summary, string? Preview = null, DeployOutcome? Deploy = null);

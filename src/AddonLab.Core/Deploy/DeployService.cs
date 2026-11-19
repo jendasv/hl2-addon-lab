@@ -108,15 +108,20 @@ public sealed class DeployService(DeployLock deployLock, PythonPipeline pipeline
     }
 
     /// <summary>The pipeline under a lock that the caller already holds (InstallService: check_all pred → processing → this).</summary>
-    public async Task<DeployOutcome> RunLockedAsync(DeployLockHandle handle, IReadOnlyList<string> materials, bool fullScale, CancellationToken cancellationToken)
+    /// <remarks><c>beforePack</c> is called right before packing the VPK (the point of no return); may throw
+    /// <see cref="OperationCanceledException"/> to stop. With it, packing ignores the cancellation token:
+    /// a half-packed VPK must never be left behind.</remarks>
+    public async Task<DeployOutcome> RunLockedAsync(DeployLockHandle handle, IReadOnlyList<string> materials, bool fullScale, CancellationToken cancellationToken,
+        Action? beforePack = null)
     {
         ArgumentNullException.ThrowIfNull(handle);
         ArgumentNullException.ThrowIfNull(materials);
         var steps = new List<StepResult>();
 
+        var ct = cancellationToken;
         async Task<StepResult?> Step(string script, params string[] args)
         {
-            var r = await pipeline.RunAsync(script, args, handle.Token, cancellationToken).ConfigureAwait(false);
+            var r = await pipeline.RunAsync(script, args, handle.Token, ct).ConfigureAwait(false);
             steps.Add(r);
             events.Publish(new DeployStepDone(script, r.ExitCode, r.Last));
             return r.Ok ? r : null;
@@ -159,6 +164,12 @@ public sealed class DeployService(DeployLock deployLock, PythonPipeline pipeline
         {
             events.Publish(new WaitingForGameExit(materials));
             return new DeployOutcome(DeployStatus.GameRunning, "hra bezi", steps);
+        }
+
+        if (beforePack is not null)
+        {
+            beforePack();
+            ct = CancellationToken.None;
         }
 
         if (await Step("vpk_build.py", "nasad", "--ok").ConfigureAwait(false) is not { } vpk)

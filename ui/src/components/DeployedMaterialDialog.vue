@@ -29,6 +29,8 @@ const gloss = ref(0)
 const env = ref<'uvnitr' | 'venku'>('venku')
 const range = ref<[number, number]>([0, 0.45])
 const rangeTouched = ref(false)
+/** Answer of relief.cancel while the apply runs (cancelling / packing / idle). */
+const cancelState = ref<string | null>(null)
 const selected = ref<string[]>([])
 
 const blocked = computed(() => !!tasks.running || !!host.status?.busy || !!host.status?.gameRunning)
@@ -81,6 +83,15 @@ function only(kind: 'sample' | 'all' | 'none'): void {
   selected.value = kind === 'none' ? [] : kind === 'all' ? maps.map((m) => m.map) : maps.filter((m) => m.sample).map((m) => m.map)
 }
 
+async function cancel(): Promise<void> {
+  try {
+    const r = await call<{ state: string }>('relief.cancel')
+    cancelState.value = r.state
+  } catch (e) {
+    result.value = { ok: false, text: errorText(e) }
+  }
+}
+
 function useSubtle(): void {
   const m = info.value?.mask
   if (!m) return
@@ -100,6 +111,7 @@ async function apply(): Promise<void> {
   const s = tasks.selected
   if (!s || !info.value) return
   applying.value = true
+  cancelState.value = null
   result.value = null
   try {
     const r = await call<OperationResult>('relief.apply', {
@@ -110,6 +122,7 @@ async function apply(): Promise<void> {
       env: env.value,
       ...(rangeTouched.value ? { glossLow: range.value[0], glossHigh: range.value[1] } : {}),
     })
+    cancelState.value = null
     result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
     await Promise.all([tasks.load(), tasks.loadDetail(), load()])
   } catch (e) {
@@ -355,9 +368,25 @@ async function apply(): Promise<void> {
           >
             {{ t('dm.apply') }}
           </n-button>
+          <n-button
+            v-if="applying"
+            type="warning"
+            :disabled="cancelState === 'cancelling'"
+            data-test="dm-cancel"
+            @click="cancel"
+          >
+            {{ t('dm.cancel') }}
+          </n-button>
           <n-button @click="open = false">
             {{ t('ph.close') }}
           </n-button>
+          <n-text
+            v-if="applying && cancelState"
+            :type="cancelState === 'packing' ? 'warning' : 'default'"
+            data-test="dm-cancel-state"
+          >
+            {{ cancelState === 'packing' ? t('dm.cancelPacking') : cancelState === 'idle' ? t('dm.cancelIdle') : t('dm.cancelling') }}
+          </n-text>
           <n-text
             v-if="host.status?.gameRunning"
             type="warning"

@@ -36,6 +36,22 @@ public sealed record ReliefRequest(IReadOnlyList<string> Maps, double Tint, stri
 
 public sealed record ReliefApplied(string Material, string Variant, int Maps) : AppEvent;
 
+/// <summary>A cancelled apply was undone (<paramref name="Restored"/> files put back; <paramref name="Ok"/> = the rebuild steps passed).</summary>
+public sealed record ReliefCancelled(string Material, int Restored, bool Ok) : AppEvent;
+
+/// <summary>Answer of <see cref="ReliefService.Cancel"/>.</summary>
+public enum ReliefCancel
+{
+    /// <summary>The running apply stops and is undone.</summary>
+    Cancelling,
+
+    /// <summary>Nothing is running.</summary>
+    Idle,
+
+    /// <summary>The VPK is being packed – too late, the deploy finishes.</summary>
+    Packing,
+}
+
 /// <summary>Gloss mask range set automatically (the asset's smoothness is outside the profile range → mask was empty).</summary>
 public sealed record GlossRangeAdjusted(string Material, double Low, double High) : AppEvent;
 
@@ -51,6 +67,12 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
     public const int SecondsPerMap = 180;
 
     private readonly PreservingWriter _writer = new(preserve);
+
+    private readonly Lock _gate = new();
+
+    private CancellationTokenSource? _running;
+
+    private bool _packing;
 
     private string Root => ph.Paths.AddonlabRoot;
 
@@ -98,6 +120,30 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
             variant, sample, maps, SecondsPerMap);
     }
 
+    /// <summary>
+    /// Stops a running <see cref="ApplyAsync"/> (user 19 Nov: „stop the install, the surface stays as before Apply“):
+    /// the running script is killed and everything the apply changed is restored. Not possible once the VPK is being
+    /// packed – from then on the game sees the new state and the deploy finishes (seconds).
+    /// </summary>
+    public ReliefCancel Cancel()
+    {
+        lock (_gate)
+        {
+            if (_running is null)
+            {
+                return ReliefCancel.Idle;
+            }
+
+            if (_packing)
+            {
+                return ReliefCancel.Packing;
+            }
+
+            _running.Cancel();
+            return ReliefCancel.Cancelling;
+        }
+    }
+
     public async Task<InstallOutcome> ApplyAsync(string taskPath, ReliefRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -120,11 +166,66 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
             return new InstallOutcome(InstallStatus.WaitingForGame, mat);
         }
 
-        var pre = await deploy.Pipeline.RunAsync("check_all.py", ["pred"], handle.Token, cancellationToken).ConfigureAwait(false);
-        if (!pre.Ok)
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        lock (_gate)
         {
-            return new InstallOutcome(InstallStatus.ProcessingFailed, "check_all.py pred: " + pre.Last);
+            _running = cts;
+            _packing = false;
         }
+
+        var progress = new ApplyProgress();
+        Undo? undo = null;
+        try
+        {
+            var pre = await deploy.Pipeline.RunAsync("check_all.py", ["pred"], handle.Token, cts.Token).ConfigureAwait(false);
+            if (!pre.Ok)
+            {
+                return new InstallOutcome(InstallStatus.ProcessingFailed, "check_all.py pred: " + pre.Last);
+            }
+
+            // what the apply is going to change – before the first write (the variant decides which files are touched)
+            var root = ReliefConfig.LoadRoot(ConfigPath);
+            var old = ReliefConfig.Entries(root).GetValueOrDefault(mat);
+            var wanted = request.Maps.Select(m => m.ToLowerInvariant()).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+            var variant = old?.Variant;
+            if (wanted.Count > 0 && variant is null)
+            {
+                var info = Info(taskPath, cts.Token);
+                variant = info.Variant;
+                var native = info.Maps.Where(m => m.Native).Select(m => m.Map).ToHashSet(StringComparer.Ordinal);
+                wanted = wanted.Where(m => !native.Contains(m)).ToList();
+            }
+
+            if (wanted.Count > 0 && variant is null)
+            {
+                return new InstallOutcome(InstallStatus.ProcessingFailed, "zadne volne jmeno varianty pro " + mat);
+            }
+
+            var changedMaps = (old?.Maps ?? []).Union(wanted, StringComparer.Ordinal)
+                .Except((old?.Maps ?? []).Intersect(wanted, StringComparer.Ordinal), StringComparer.Ordinal).ToList();
+            undo = Undo.Take(UndoFiles(mat, variant));
+            return await ApplyCoreAsync(taskPath, request, handle, mat, line, root, old, wanted, variant, changedMaps, progress, cts)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return await RollbackAsync(handle, mat, undo, progress).ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _running = null;
+                _packing = false;
+            }
+        }
+    }
+
+    private async Task<InstallOutcome> ApplyCoreAsync(string taskPath, ReliefRequest request, DeployLockHandle handle, string mat, string line,
+        JsonObject root, ReliefEntry? old, List<string> wanted, string? variant, List<string> changedMaps, ApplyProgress progress,
+        CancellationTokenSource cts)
+    {
+        var ct = cts.Token;
 
         // 1. recipe: gloss, environment, gloss mask range (explicit, or automatic when the mask would be empty)
         var tint = Math.Round(Math.Clamp(request.Tint, 0, 1), 2, MidpointRounding.ToEven);
@@ -139,26 +240,6 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         WriteRecipe(mat, newLine);
 
         // 2. relief.json: the variant in the chosen maps (only maps that can take it: the original without bump lightmaps)
-        var root = ReliefConfig.LoadRoot(ConfigPath);
-        var entries = ReliefConfig.Entries(root);
-        var old = entries.GetValueOrDefault(mat);
-        var wanted = request.Maps.Select(m => m.ToLowerInvariant()).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        string? variant = old?.Variant;
-        if (wanted.Count > 0 && variant is null)
-        {
-            var info = Info(taskPath, cancellationToken);
-            variant = info.Variant;
-            var native = info.Maps.Where(m => m.Native).Select(m => m.Map).ToHashSet(StringComparer.Ordinal);
-            wanted = wanted.Where(m => !native.Contains(m)).ToList();
-        }
-
-        if (wanted.Count > 0 && variant is null)
-        {
-            return new InstallOutcome(InstallStatus.ProcessingFailed, "zadne volne jmeno varianty pro " + mat);
-        }
-
-        var changedMaps = (old?.Maps ?? []).Union(wanted, StringComparer.Ordinal)
-            .Except((old?.Maps ?? []).Intersect(wanted, StringComparer.Ordinal), StringComparer.Ordinal).ToList();
         if (variant is not null && (old is not null || wanted.Count > 0))
         {
             ReliefConfig.Save(ConfigPath, ReliefConfig.With(root, mat, variant, wanted), _writer);
@@ -167,9 +248,10 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         // 3. maps renamed (only the changed ones), WVT patches of the new map copies
         if (changedMaps.Count > 0)
         {
+            progress.Maps = changedMaps;
             foreach (var (script, args) in new[] { ("bsp_rename.py", new[] { "--map=" + string.Join(',', changedMaps) }), ("bsp_wvt_scale.py", Array.Empty<string>()) })
             {
-                var r = await Step(handle, script, args, cancellationToken).ConfigureAwait(false);
+                var r = await Step(handle, script, args, ct).ConfigureAwait(false);
                 if (!r.Ok)
                 {
                     return Fail(taskPath, $"{script}: {r.Last}");
@@ -178,7 +260,7 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         }
 
         // 4. textures + VMT of the material and its variant (surf.py builds the variant from the original's recipe)
-        if (await Build(handle, mat, variant is not null && wanted.Count > 0 ? variant : null, cancellationToken).ConfigureAwait(false) is { } err)
+        if (await Build(handle, mat, variant is not null && wanted.Count > 0 ? variant : null, ct).ConfigureAwait(false) is { } err)
         {
             return Fail(taskPath, "surf.py: " + err);
         }
@@ -186,7 +268,7 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         if (autoAfterBuild && AutoRange(mat, ref newLine) is not null)
         {
             WriteRecipe(mat, newLine);
-            if (await Build(handle, mat, variant is not null && wanted.Count > 0 ? variant : null, cancellationToken).ConfigureAwait(false) is { } err2)
+            if (await Build(handle, mat, variant is not null && wanted.Count > 0 ? variant : null, ct).ConfigureAwait(false) is { } err2)
             {
                 return Fail(taskPath, "surf.py: " + err2);
             }
@@ -195,15 +277,25 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         // 5. bump lightmaps (vrad only for maps whose input changed – cached otherwise)
         foreach (var map in wanted)
         {
-            var r = await Step(handle, "bsp_bump.py", ["--map=" + map], cancellationToken).ConfigureAwait(false);
+            progress.Fixes = true;
+            var r = await Step(handle, "bsp_bump.py", ["--map=" + map], ct).ConfigureAwait(false);
             if (!r.Ok)
             {
                 return Fail(taskPath, $"bsp_bump.py {map}: {r.Last}");
             }
         }
 
+        // 6. pipeline; packing the VPK is the point of no return (the cancel button is refused from then on)
+        progress.Fixes = true;
         var materials = variant is not null && wanted.Count > 0 ? new[] { mat, variant } : new[] { mat };
-        var d = await deploy.RunLockedAsync(handle, materials, fullScale: false, cancellationToken).ConfigureAwait(false);
+        var d = await deploy.RunLockedAsync(handle, materials, fullScale: false, ct, beforePack: () =>
+        {
+            lock (_gate)
+            {
+                ct.ThrowIfCancellationRequested();
+                _packing = true;
+            }
+        }).ConfigureAwait(false);
         if (d.Status == DeployStatus.GameRunning)
         {
             return new InstallOutcome(InstallStatus.WaitingForGame, d.Summary, null, d);
@@ -236,6 +328,94 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         }
 
         return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
+    }
+
+    /// <summary>What a cancelled apply had already touched beyond the snapshot files.</summary>
+    private sealed class ApplyProgress
+    {
+        /// <summary>Maps re-renamed by bsp_rename (their copies are rebuilt from the restored relief.json).</summary>
+        public List<string> Maps { get; set; } = [];
+
+        /// <summary>bsp_bump / make_fixes may have run – 0_fixes is regenerated from the restored inputs.</summary>
+        public bool Fixes { get; set; }
+    }
+
+    /// <summary>Files an apply writes (recipe, relief config, map lists, the material's and the variant's VMT and textures).</summary>
+    private IEnumerable<string> UndoFiles(string mat, string? variant)
+    {
+        yield return ph.Paths.Recipes;
+        yield return ConfigPath;
+        foreach (var f in new[] { "bsp_rename.json", "bsp_wvt.json", "bsp_bump.json", "phase4_keep.txt" })
+        {
+            yield return Path.Combine(Root, "out", f);
+        }
+
+        var dir = Path.Combine(ph.Paths.CustomSrc, PolyHavenPaths.OutDir, "materials");
+        foreach (var m in variant is null ? [mat] : new[] { mat, variant })
+        {
+            yield return Path.Combine(dir, m.Replace('/', Path.DirectorySeparatorChar) + ".vmt");
+            var tag = m.Replace('/', '_');
+            foreach (var suffix in new[] { "", "_normal", "_mask" })
+            {
+                yield return Path.Combine(dir, PolyHavenPaths.OutDir, tag + suffix + ".vtf");
+            }
+        }
+    }
+
+    /// <summary>Contents of files before the apply (null = the file did not exist).</summary>
+    private sealed class Undo(Dictionary<string, byte[]?> files)
+    {
+        public IReadOnlyDictionary<string, byte[]?> Files => files;
+
+        public static Undo Take(IEnumerable<string> paths) =>
+            new(paths.Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(p => p, p => File.Exists(p) ? File.ReadAllBytes(p) : null,
+                StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Puts back what the cancelled apply changed: the snapshot files (the newer versions go to removed\ – nothing is
+    /// deleted), then the map copies of the touched maps and 0_fixes from the restored inputs. The VPK was not packed,
+    /// so the game still has the state from before Apply.
+    /// </summary>
+    private async Task<InstallOutcome> RollbackAsync(DeployLockHandle handle, string mat, Undo? undo, ApplyProgress progress)
+    {
+        var restored = 0;
+        foreach (var (path, bytes) in undo?.Files ?? new Dictionary<string, byte[]?>())
+        {
+            if (bytes is not null)
+            {
+                restored += _writer.Write(path, bytes).Written ? 1 : 0;
+            }
+            else if (preserve.MoveAway(path) is not null)
+            {
+                restored++;
+            }
+        }
+
+        var steps = new List<(string, string[])>();
+        if (progress.Maps.Count > 0)
+        {
+            steps.Add(("bsp_rename.py", ["--map=" + string.Join(',', progress.Maps)]));
+            steps.Add(("bsp_wvt_scale.py", []));
+        }
+
+        if (progress.Fixes || progress.Maps.Count > 0)
+        {
+            steps.Add(("make_fixes.py", []));
+        }
+
+        foreach (var (script, args) in steps)
+        {
+            var r = await Step(handle, script, args, CancellationToken.None).ConfigureAwait(false);
+            if (!r.Ok)
+            {
+                events.Publish(new ReliefCancelled(mat, restored, false));
+                return new InstallOutcome(InstallStatus.Cancelled, $"CHYBA vraceni: {script}: {r.Last}");
+            }
+        }
+
+        events.Publish(new ReliefCancelled(mat, restored, true));
+        return new InstallOutcome(InstallStatus.Cancelled, $"vraceno do stavu pred Pouzit (souboru {restored}, hra beze zmeny)");
     }
 
     /// <summary>

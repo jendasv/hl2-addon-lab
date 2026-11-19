@@ -72,7 +72,8 @@
       "WaitingForGame": "Waiting for the game to close",
       "Locked": "Another deploy is running",
       "ProcessingFailed": "Processing failed",
-      "DeployFailed": "Deploy failed"
+      "DeployFailed": "Deploy failed",
+      "Cancelled": "Stopped – back to the state before Apply"
     }
   },
   "rpc": {
@@ -352,6 +353,10 @@
       "subtle": "For a fine shine: put the lower value at the smoothest ~20 % of the surface and raise the gloss so the mean reflection is about 0.02 – the Fine shine button computes both. Watch the line above: a mean reflection below ~0.01 is not visible in game at all, about 0.02 is a fine shine on single bricks, above ~0.05 it looks wet (measured 19 Nov on the bricks brick_wall_006: 0.007 invisible, 0.067 gel). With a narrow mask the gloss can be higher (0.2–0.4) – it shines only where the mask is.",
       "env": "Environment: Outside reflects the bright sky (stronger), Inside a darker interior. If it is still too much, try Inside.",
       "limit": "Limit of the engine: on map walls the reflection does not know where the sun is – it is a fixed sky picture that changes only with the view angle. What reacts to the sun and lights is the relief (normal map, section below); take the gloss as a fine addition, or leave it at 0."
-    }
+    },
+    "cancel": "Stop",
+    "cancelling": "Stopping and restoring the previous state…",
+    "cancelPacking": "Already packing into the game (VPK) – cannot be stopped, it finishes in a few seconds.",
+    "cancelIdle": "Nothing is running."
   }
 }

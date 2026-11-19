@@ -84,6 +84,8 @@ public static class ReliefMethods
             var task = Task(p);
             return await System.Threading.Tasks.Task.Run(() => View(relief.Info(task, ct)), ct).ConfigureAwait(false);
         });
+        // not through `exclusive` – it must get through while the apply holds the operation slot
+        host.Register("relief.cancel", (_, _) => System.Threading.Tasks.Task.FromResult<object?>(new { state = relief.Cancel().ToString().ToLowerInvariant() }));
         host.Register("relief.apply", async (p, ct) =>
         {
             var task = Task(p);
