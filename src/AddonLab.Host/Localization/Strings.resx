@@ -54,6 +54,9 @@
   <data name="event.CrosshairCorrected" xml:space="preserve">
     <value>mat_crosshair reported {0}, but the view ray hits {1} first ({2} units) – sample taken as {1}</value>
   </data>
+  <data name="event.RenamedMaterialResolved" xml:space="preserve">
+    <value>{0} is our map edit without an HL2 texture – in the original {2} it is {1}, task made for {1}</value>
+  </data>
   <data name="event.OverlayFound" xml:space="preserve">
     <value>Overlay over {0}: {1}</value>
   </data>

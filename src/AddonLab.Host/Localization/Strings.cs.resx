@@ -54,6 +54,9 @@
   <data name="event.CrosshairCorrected" xml:space="preserve">
     <value>mat_crosshair hlásí {0}, ale paprsek pohledu první trefí {1} ({2} j) – vzorek bere {1}</value>
   </data>
+  <data name="event.RenamedMaterialResolved" xml:space="preserve">
+    <value>{0} je naše úprava mapy bez HL2 textury – v původní {2} je to {1}, úkol pro {1}</value>
+  </data>
   <data name="event.OverlayFound" xml:space="preserve">
     <value>Překryv nad {0}: {1}</value>
   </data>

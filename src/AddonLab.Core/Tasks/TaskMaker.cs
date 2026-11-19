@@ -119,6 +119,18 @@ public sealed partial class TaskMaker(
             }
         }
 
+        // our map edit (tools\bsp_rename.py: woodfloor005a → 005n/005r…) has no HL2 texture: the same ray in the HL2 map
+        // (same geometry, original names) gives the material it was made from
+        if (!oracle && mp is not null && hasAng && _analyzer.Analyze(mat0).Hl2Size is null && BaseBsp(mp) is { } baseMap)
+        {
+            var orig = baseMap.Cone(eye, ev.Ang!).Center.Select(h => ConsoleLogParser.BaseMaterial(h.Material).Material).FirstOrDefault();
+            if (orig is not null && orig != mat0 && _analyzer.Analyze(orig).Hl2Size is not null)
+            {
+                events.Publish(new RenamedMaterialResolved(mat0, orig, mp));
+                mat0 = orig;
+            }
+        }
+
         okoli = hits.Concat(okoli).Where(h => h.Material != mat0).ToList();
         okoli = okoli.Where((h, i) => !okoli.Take(i).Any(x => x.Material == h.Material)).ToList();
 
@@ -344,6 +356,21 @@ public sealed partial class TaskMaker(
 
         events.Publish(new TaskCreated(mat0, mp, nove, pt));
         return d;
+    }
+
+    private readonly MapFiles _baseMaps = new(baseFs, baseFs);
+    private readonly Dictionary<string, BspMap?> _baseBsp = new(StringComparer.Ordinal);
+
+    /// <summary>The original HL2 map (base file system only, without our <c>0_fixes</c> edits).</summary>
+    private BspMap? BaseBsp(string map)
+    {
+        if (!_baseBsp.TryGetValue(map, out var b))
+        {
+            b = _baseMaps.Load(map) is { } raw ? new BspMap(raw) : null;
+            _baseBsp[map] = b;
+        }
+
+        return b;
     }
 
     private BspMap? Bsp(string map)

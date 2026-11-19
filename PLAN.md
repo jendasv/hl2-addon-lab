@@ -358,6 +358,11 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **19. 11. 2026 – F7 na našich přejmenovaných materiálech**: nové vzorky na palubě (10:14, 10:15) aplikace
+  správně opravila na wood/woodfloor005n, ale úkol nevznikl (jen složka s hra_*.png a screen.jpg) – 005n je úprava
+  mapy (`tools\bsp_rename.py` FACE_RULES) bez HL2 textury. TaskMaker teď u materiálu bez HL2 textury pošle stejný
+  paprsek do původní mapy HL2 (stejná geometrie) a úkol založí pro původní materiál (005a; událost
+  `RenamedMaterialResolved`). Test na datech hry (Slow). Neúplná složka `data\povrchy\wood_woodfloor005n` zůstala.
 - **19. 11. 2026 – průběh instalace Poly Haven (přání uživatele)**: pod tlačítky dialogu řádek žlutooranžovým
   písmem „Krok: … – m:ss“ – aktuální krok pipeline s vlastním časem, mění se s každým krokem, po dokončení zmizí
   (flash zpráva zůstává). Událost `DeployStepStarted` (PythonPipeline.StepStarting), komponenta `StepProgress.vue`

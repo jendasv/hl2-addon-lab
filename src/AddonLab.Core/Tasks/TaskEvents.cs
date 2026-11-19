@@ -14,6 +14,12 @@ public sealed record OverlayFound(string Base, IReadOnlyList<string> Overlays) :
 /// </summary>
 public sealed record CrosshairCorrected(string Crosshair, string Material, double Distance) : AppEvent;
 
+/// <summary>
+/// App deviation (19 Nov): the sampled material is our map edit without an HL2 texture (<c>tools\bsp_rename.py</c>,
+/// e.g. wood/woodfloor005n on the d2_coast_07 deck); the task is made for the HL2 material at the same place.
+/// </summary>
+public sealed record RenamedMaterialResolved(string Material, string Original, string Map) : AppEvent;
+
 /// <summary>Blend material → one layer per texture (<c>… je prolinaci …</c>).</summary>
 public sealed record BlendFound(string Base, IReadOnlyList<string> Layers) : AppEvent;
 
