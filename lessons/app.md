@@ -157,6 +157,8 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **Mapy hry procházet s mezipamětí (19. 11.) [ověřeno: al relief info]**: všech ~80 BSP (custom_src + HL2) je ~2 GB;
   první čtení materiálů 10 s, s `out\app_relief\map_index.json` (klíč zdroj + velikost + čas) 2 s. Pro po nasazení
   nové kopie map v 0_fixes brát čerstvý `GameLayout.GameFs(base.Sources)` – cachovaný GameFileSystem ukazuje starého vítěze.
+- **Dynamické klíče i18n potřebují výjimku v lintu (20. 11.) [ověřeno buildem]**: `t(`dm.state.${s}`)` lint nevidí →
+  `no-unused-keys` hlásí každý klíč; přidat vzor do `ignores` v `eslint.config` (jako `dm.reason`, `dm.state`).
 - **eslint `no-raw-text` hlídá i znak mezi interpolacemi (19. 11.)**: `{{ a }}–{{ b }}` v šabloně = chyba buildu;
   i oddělovač jako text v locales (`dm.rangeValue`).
 - **Modální okna Naive UI jsou mimo kořen aplikace (19. 11.) [ověřeno uživatelem: rámeček nebyl vidět]**: `n-modal`

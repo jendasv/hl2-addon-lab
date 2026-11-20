@@ -121,4 +121,32 @@ public sealed class ReliefCancelTests : IDisposable
         File.ReadAllText(Recipes).Should().Contain("tint=0.33");
         File.ReadAllText(Recipes).Should().Contain("normal_strength=2.5", "the relief strength goes into the recipe");
     }
+
+    [Fact]
+    public async Task Apply_without_a_task_writes_matte_joints_and_the_fixed_map_into_the_recipe()
+    {
+        var (relief, calls, _, task) = Setup("none");
+        var before = File.ReadAllText(task);
+
+        var r = await relief.ApplyMaterialAsync(Mat, null, new ReliefRequest([], 0.2, "uvnitr", EnvLocal: false, GlossAo: true),
+            TestContext.Current.CancellationToken);
+
+        r.Status.Should().Be(InstallStatus.Deployed, r.Summary);
+        calls[^1].Should().Be("vpk_build.py nasad --ok");
+        var recipe = File.ReadAllText(Recipes);
+        recipe.Should().Contain("gloss_ao_low=0.75").And.Contain("gloss_ao_high=0.90").And.Contain("env_local=0").And.Contain("uvnitr");
+        File.ReadAllText(task).Should().Be(before, "without a task no task state is written");
+    }
+
+    [Fact]
+    public async Task Turning_matte_joints_off_removes_the_options()
+    {
+        var (relief, _, _, task) = Setup("none");
+        File.WriteAllLines(Recipes, ["# Predpis", Line.Replace("  # AddonLab", "  gloss_ao_low=0.75  gloss_ao_high=0.90  # AddonLab", StringComparison.Ordinal)]);
+
+        var r = await relief.ApplyAsync(task, new ReliefRequest([], 0.11, "venku", GlossAo: false), TestContext.Current.CancellationToken);
+
+        r.Status.Should().Be(InstallStatus.Deployed, r.Summary);
+        File.ReadAllText(Recipes).Should().NotContain("gloss_ao");
+    }
 }

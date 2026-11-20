@@ -670,4 +670,43 @@
   <data name="cli.relief.strength" xml:space="preserve">
     <value>Relief strength (normal_strength, 1 = the asset's normal map), e.g. 2.5</value>
   </data>
+  <data name="cli.relief.reflect" xml:space="preserve">
+    <value>Reflections: uvnitr / venku (fixed reflection map) or mapa (the map's own cubemap)</value>
+  </data>
+  <data name="cli.relief.ao" xml:space="preserve">
+    <value>Joints matte – gloss mask × AO: on / off</value>
+  </data>
+  <data name="cli.relief.list.description" xml:space="preserve">
+    <value>Deployed Poly Haven materials measured against the reference (reflection ~0.03, fixed map)</value>
+  </data>
+  <data name="cli.relief.listLine" xml:space="preserve">
+    <value>{0} {1} mask {2}  gloss {3}  strength {4}  {5}  {6}</value>
+  </data>
+  <data name="cli.relief.deployed" xml:space="preserve">
+    <value>Deployed: mask {0} × gloss {1} = reflection strength {2}, reflections {3}, state {4}</value>
+  </data>
+  <data name="cli.relief.gloss.Ok" xml:space="preserve">
+    <value>like the reference</value>
+  </data>
+  <data name="cli.relief.gloss.Weak" xml:space="preserve">
+    <value>too weak</value>
+  </data>
+  <data name="cli.relief.gloss.Strong" xml:space="preserve">
+    <value>too strong</value>
+  </data>
+  <data name="cli.relief.gloss.EmptyMask" xml:space="preserve">
+    <value>empty mask</value>
+  </data>
+  <data name="cli.relief.gloss.LocalCubemap" xml:space="preserve">
+    <value>map's reflection</value>
+  </data>
+  <data name="cli.relief.gloss.Matte" xml:space="preserve">
+    <value>matte</value>
+  </data>
+  <data name="cli.relief.gloss.Metal" xml:space="preserve">
+    <value>metal</value>
+  </data>
+  <data name="cli.relief.reflectFixed" xml:space="preserve">
+    <value>fixed</value>
+  </data>
 </root>

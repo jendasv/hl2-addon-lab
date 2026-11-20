@@ -29,7 +29,8 @@ const info = (maps: ReliefMap[], o: Partial<ReliefInfo> = {}): ReliefInfo => ({
     cover: 0, mean: 0, dead: true, smoothLow: 0.18, smoothHigh: 0.24, suggestedLow: 0.15, suggestedHigh: 0.25,
     subtleLow: 0.22, subtleHigh: 0.28, subtleTint: 0.1, histogram: hist,
   },
-  variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, normalStrength: 1, envLocal: true, ...o,
+  variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, normalStrength: 1, envLocal: true,
+  originalEnvmap: false, glossAo: false, deployed: null, state: null, hasTask: true, ...o,
 })
 
 describe('relief logic', () => {
@@ -93,7 +94,9 @@ describe('deployed material dialog', () => {
     await w.get('#open').trigger('click')
     await flushPromises()
     expect(sent[0]).toMatchObject({ method: 'relief.info', params: { material: 'brick/brickwall017a' } })
-    expect(document.querySelectorAll('[data-test="dm-map"]')).toHaveLength(3)
+    // the native map is not in the list – only the note that the original has the relief
+    expect(document.querySelectorAll('[data-test="dm-map"]')).toHaveLength(2)
+    expect(document.querySelector('[data-test="dm-native"]')!.textContent).toMatch(/1/)
     expect(document.querySelector('[data-test="dm-mask-dead"]')).not.toBeNull()
     expect(document.querySelector('[data-test="dm-estimate"]')!.textContent).toMatch(/1/)
 
@@ -102,7 +105,7 @@ describe('deployed material dialog', () => {
     ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
     await flushPromises()
     const apply = sent.find((r) => r.method === 'relief.apply')!
-    expect(apply.params).toMatchObject({ material: 'brick/brickwall017a', tint: 0.15, env: 'venku', normalStrength: 1 })
+    expect(apply.params).toMatchObject({ material: 'brick/brickwall017a', tint: 0.15, env: 'venku', normalStrength: 1, glossAo: false })
     expect([...(apply.params!.maps as string[])].sort()).toEqual(['d1_town_01', 'd2_coast_07'])
     expect(apply.params).not.toHaveProperty('glossLow')
     expect(apply.params).not.toHaveProperty('envLocal')
@@ -125,30 +128,42 @@ describe('deployed material dialog', () => {
 
   it('By reference sets the gloss for 0.03 and the fixed reflection map', async () => {
     const sent: { method: string; params?: Record<string, unknown> }[] = []
-    const w = mountDialog(info([map('d2_coast_07', { sample: true })], { glossLow: 0.22, glossHigh: 0.28 }), sent)
+    const w = mountDialog(info([map('d2_coast_07', { sample: true })], { glossLow: 0.22, glossHigh: 0.28, originalEnvmap: true }), sent)
     await w.get('#open').trigger('click')
     await flushPromises()
+    // the original reflects and the recipe keeps the map's cubemap → „from the map“ is selected
+    expect((document.querySelector('[data-test="dm-reflect"] input[value="mapa"]') as HTMLInputElement).checked).toBe(true)
     ;(document.querySelector('[data-test="dm-reference"]') as HTMLButtonElement).click()
     await flushPromises()
     ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
     await flushPromises()
-    expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ tint: 0.09, envLocal: false })
+    expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ tint: 0.09, env: 'venku', envLocal: false })
     w.unmount()
   })
 
-  it('fine shine preset sets the narrow range and low gloss, the live line follows it', async () => {
+  it('shows the measured state, offers the map reflection only when the original reflects, sends matte joints', async () => {
     const sent: { method: string; params?: Record<string, unknown> }[] = []
-    const w = mountDialog(info([map('d2_coast_07', { sample: true })]), sent)
+    const w = mountDialog(info([map('d2_coast_07', { sample: true })], {
+      deployed: { maskMean: 0.175, tint: 0.04, strength: 0.007, envmap: 'pbr_surfaces/cube_venku' }, state: 'Weak',
+    }), sent)
     await w.get('#open').trigger('click')
     await flushPromises()
+    expect(document.querySelector('[data-test="dm-deployed"]')!.textContent).toContain('0.007')
+    expect(document.querySelector('[data-test="dm-state"]')).not.toBeNull()
+    expect((document.querySelector('[data-test="dm-reflect"] input[value="mapa"]') as HTMLInputElement).disabled).toBe(true)
     expect(document.querySelector('[data-test="dm-live"]')!.textContent).toMatch(/ 0 %/)
-    expect(document.querySelector('[data-test="dm-help"]')).not.toBeNull()
-    ;(document.querySelector('[data-test="dm-subtle"]') as HTMLButtonElement).click()
+    // no native map and no map checked → the relief strength does nothing
+    ;(document.querySelector('[data-map="d2_coast_07"]') as HTMLElement).click()
     await flushPromises()
-    expect(document.querySelector('[data-test="dm-live"]')!.textContent).toMatch(/50/)
+    expect(document.querySelector('[data-test="dm-strength"] .n-slider--disabled, [data-test="dm-strength"].n-slider--disabled')).not.toBeNull()
+    ;(document.querySelector('[data-test="dm-ao"]') as HTMLElement).click()
+    ;(document.querySelector('[data-test="dm-reflect"] input[value="uvnitr"]') as HTMLInputElement).click()
+    await flushPromises()
     ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
     await flushPromises()
-    expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ tint: 0.1, glossLow: 0.22, glossHigh: 0.28 })
+    const params = sent.find((r) => r.method === 'relief.apply')!.params!
+    expect(params).toMatchObject({ glossAo: true, env: 'uvnitr', maps: [] })
+    expect(params).not.toHaveProperty('envLocal')
     w.unmount()
   })
 

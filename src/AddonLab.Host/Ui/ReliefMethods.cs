@@ -44,7 +44,29 @@ public sealed record ReliefInfoView(
     [property: JsonPropertyName("maps")] IReadOnlyList<ReliefMapView> Maps,
     [property: JsonPropertyName("secondsPerMap")] int SecondsPerMap,
     [property: JsonPropertyName("normalStrength")] double NormalStrength,
-    [property: JsonPropertyName("envLocal")] bool EnvLocal);
+    [property: JsonPropertyName("envLocal")] bool EnvLocal,
+    [property: JsonPropertyName("originalEnvmap")] bool OriginalEnvmap,
+    [property: JsonPropertyName("glossAo")] bool GlossAo,
+    [property: JsonPropertyName("deployed")] DeployedGlossView? Deployed,
+    [property: JsonPropertyName("state")] string? State,
+    [property: JsonPropertyName("hasTask")] bool HasTask);
+
+/// <summary>Measured deployed gloss (mask mean × tint).</summary>
+public sealed record DeployedGlossView(
+    [property: JsonPropertyName("maskMean")] double MaskMean,
+    [property: JsonPropertyName("tint")] double Tint,
+    [property: JsonPropertyName("strength")] double Strength,
+    [property: JsonPropertyName("envmap")] string? Envmap);
+
+/// <summary>Row of <c>relief.list</c>.</summary>
+public sealed record MaterialGlossView(
+    [property: JsonPropertyName("material")] string Material,
+    [property: JsonPropertyName("asset")] string Asset,
+    [property: JsonPropertyName("profile")] string? Profile,
+    [property: JsonPropertyName("deployed")] DeployedGlossView Deployed,
+    [property: JsonPropertyName("state")] string State,
+    [property: JsonPropertyName("aoMask")] bool AoMask,
+    [property: JsonPropertyName("folder")] string? Folder);
 
 /// <summary>„Deployed material“ window: <c>relief.info</c>, <c>relief.apply</c> (spec ui-contract.md).</summary>
 public static class ReliefMethods
@@ -58,8 +80,14 @@ public static class ReliefMethods
             : null;
         return new ReliefInfoView(i.Material, i.Supported, i.Reason, i.Asset, i.Env, i.Tint, i.GlossLow, i.GlossHigh, i.GlossExplicit, mask,
             i.Variant, i.SampleMap, i.Maps.Select(x => new ReliefMapView(x.Map, x.Faces, x.Native, x.Selected, x.Built, x.Sample)).ToList(),
-            i.SecondsPerMap, i.NormalStrength, i.EnvLocal);
+            i.SecondsPerMap, i.NormalStrength, i.EnvLocal, i.OriginalEnvmap, i.GlossAo, Gloss(i.Deployed), i.State?.ToString(), i.HasTask);
     }
+
+    public static DeployedGlossView? Gloss(DeployedGloss? d) =>
+        d is null ? null : new DeployedGlossView(d.MaskMean, d.Tint, Math.Round(d.Strength, 4), d.Envmap);
+
+    private static bool? Bool(JsonElement? p, string key) =>
+        p is { } e && e.TryGetProperty(key, out var v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : null;
 
     /// <summary>Map names of <c>maps: [...]</c> in the request.</summary>
     public static IReadOnlyList<string> Maps(JsonElement? p) =>
@@ -74,18 +102,30 @@ public static class ReliefMethods
         ArgumentNullException.ThrowIfNull(queries);
         ArgumentNullException.ThrowIfNull(exclusive);
         var relief = services.GetRequiredService<ReliefService>();
-        string Task(JsonElement? p)
+        // the task of the layer (folder + material); without folder the material's newest task, or none (list of materials)
+        string? Task(JsonElement? p)
         {
             var material = UiHost.Str(p, "material");
-            return queries.FindTask(UiHost.Str(p, "folder"), material) ?? throw new RpcException(RpcErrors.NotFound, material);
+            if (UiHost.OptStr(p, "folder") is { Length: > 0 } folder)
+            {
+                return queries.FindTask(folder, material) ?? throw new RpcException(RpcErrors.NotFound, material);
+            }
+
+            return queries.FindTask(material);
         }
 
         // reading ~80 maps the first time (then cached) – off the UI thread
         host.Register("relief.info", async (p, ct) =>
         {
             var task = Task(p);
-            return await System.Threading.Tasks.Task.Run(() => View(relief.Info(task, ct)), ct).ConfigureAwait(false);
+            var material = UiHost.Str(p, "material");
+            return await System.Threading.Tasks.Task.Run(() => View(task is null ? relief.InfoFor(material, null, false, ct) : relief.Info(task, ct)), ct)
+                .ConfigureAwait(false);
         });
+        host.Register("relief.list", async (_, ct) => await System.Threading.Tasks.Task.Run<object?>(() => relief.Survey()
+            .Select(r => new MaterialGlossView(r.Material, r.Asset, r.Profile, Gloss(r.Deployed)!, r.State.ToString(), r.AoMask,
+                queries.FindTask(r.Material) is { } t ? Path.GetFileName(Path.GetDirectoryName(t)) : null))
+            .ToList(), ct).ConfigureAwait(false));
         // not through `exclusive` – it must get through while the apply holds the operation slot
         host.Register("relief.cancel", (_, _) => System.Threading.Tasks.Task.FromResult<object?>(new { state = relief.Cancel().ToString().ToLowerInvariant() }));
         host.Register("relief.apply", async (p, ct) =>
@@ -94,10 +134,11 @@ public static class ReliefMethods
             var tint = UiHost.OptNum(p, "tint") ?? throw new RpcException(RpcErrors.BadRequest, "tint");
             var req = new ReliefRequest(Maps(p), tint, UiHost.OptStr(p, "env") is "uvnitr" ? "uvnitr" : "venku",
                 UiHost.OptNum(p, "glossLow"), UiHost.OptNum(p, "glossHigh"), UiHost.OptNum(p, "normalStrength"),
-                p is { } e && e.TryGetProperty("envLocal", out var el) && el.ValueKind is JsonValueKind.True or JsonValueKind.False ? el.GetBoolean() : null);
-            return await exclusive(TaskFile.Load(task).Material ?? task, async () =>
+                Bool(p, "envLocal"), Bool(p, "glossAo"));
+            var material = UiHost.Str(p, "material");
+            return await exclusive(material, async () =>
             {
-                var r = await relief.ApplyAsync(task, req, ct).ConfigureAwait(false);
+                var r = await relief.ApplyMaterialAsync(material, task, req, ct).ConfigureAwait(false);
                 return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
             }).ConfigureAwait(false);
         });

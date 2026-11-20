@@ -358,6 +358,16 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **20. 11. 2026 – okno „Nasazený materiál“ přestavěno + seznam „Materiály Poly Haven“ (dohoda s uživatelem: dřív
+  jsem lesk nastavoval mimo aplikaci)**: vzor = podlahy woodfloor005a/008a v d2_coast_07 (síla odrazu ~0,03, pevná
+  odrazová mapa). Okno má tři bloky: **Odrazy** (jedna volba Pevná uvnitř / Pevná venku / Z mapy – poslední jen když
+  originál HL2 odráží, recept `env_local`), **Lesk** (Podle vzoru, lesk, rozsah masky, „Spáry matné (podle AO)“ =
+  `gloss_ao_low/high` 0,75/0,90, odhad a nahoře změřená skutečnost z nasazené textury + stav), **Reliéf** (síla jen
+  tam, kde působí; mapy s bump osvětlením originálu jen větou, seznam map jen pro mapy bez něj). Jemný lesk zrušen.
+  Menu → „Materiály Poly Haven“: tabulka všech nasazených materiálů se změřenou silou a stavem (OK / slabé / silné /
+  prázdná maska / odrazy z mapy / kov / matné), klik otevře okno i bez úkolu F7. CLI `al relief list`, `apply
+  --reflect --ao`. Zastavit ověřeno uživatelem ve skutečné instalaci. Měření (`DeployedGlossReader`) sedí s Python
+  přehledem `out\gloss_survey.txt`. **Čeká: dávky 2–3 (betonové podlahy, zdi a stropy) dělá uživatel v aplikaci.**
 - **19. 11. 2026 – okno „Nasazený materiál“ (reliéf ve světle po mapách, přání uživatele)**: z dialogu Poly Haven
   tlačítkem „Nasazený materiál…“. Lesk, prostředí, rozsah masky lesku (automaticky podle drsnosti assetu, když by
   maska byla prázdná – cihly brick_wall_006: hladkost 0,14–0,28 vs. profil 0,3–0,9 → lesk nic nedělal), seznam map

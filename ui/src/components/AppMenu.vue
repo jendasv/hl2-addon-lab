@@ -8,8 +8,8 @@ import { useHostStore } from '../stores/host'
 /** Keep in sync with `AddonLab.Host/Contract/HostMessage.cs` (MessageTypes.AppQuit). */
 const MSG_APP_QUIT = 'app.quit'
 
-const props = defineProps<{ settingsOpen: boolean }>()
-const emit = defineEmits<{ settings: [] }>()
+const props = defineProps<{ settingsOpen: boolean; materialsOpen?: boolean }>()
+const emit = defineEmits<{ settings: []; materials: [] }>()
 
 const { t } = useI18n()
 const host = useHostStore()
@@ -20,6 +20,11 @@ const hosted = isHosted()
 const busy = computed(() => !!host.status?.busy)
 
 const options = computed(() => [
+  {
+    key: 'materials',
+    label: props.materialsOpen ? t('menu.closeMaterials') : t('mats.title'),
+    disabled: !hosted,
+  },
   {
     key: 'settings',
     label: props.settingsOpen ? t('menu.closeSettings') : t('settings.title'),
@@ -36,6 +41,7 @@ const options = computed(() => [
 function select(key: string): void {
   open.value = false
   if (key === 'settings') emit('settings')
+  else if (key === 'materials') emit('materials')
   else if (key === 'quit') send(MSG_APP_QUIT)
 }
 </script>

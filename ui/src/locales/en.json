@@ -7,7 +7,8 @@
     "label": "Menu",
     "closeSettings": "Close settings",
     "quit": "Quit AddonLab",
-    "quitBusy": "Quit AddonLab (wait – an operation is running)"
+    "quitBusy": "Quit AddonLab (wait – an operation is running)",
+    "closeMaterials": "Close Poly Haven materials"
   },
   "language": {
     "label": "Language",
@@ -320,7 +321,6 @@
     "open": "Deployed material…",
     "title": "Deployed material – {material}",
     "loading": "Reading the maps that use the material (the first time ~10 s)…",
-    "look": "Look",
     "maskRange": "Gloss mask range",
     "maskInfo": "Gloss mask visible on {pct} % of the surface (asset smoothness {low}–{high}).",
     "maskUnknown": "Gloss mask: the roughness map is not downloaded yet (checked again after the build).",
@@ -333,7 +333,6 @@
     "none": "None",
     "faces": "{n} faces",
     "sample": "sample",
-    "native": "has bump lighting",
     "built": "relief ready",
     "estimate": "Lighting to recompute: {maps} map(s), about {min} min.",
     "noVrad": "No lighting to recompute.",
@@ -344,16 +343,15 @@
       "notWinner": "The game takes the VMT of this material from another addon."
     },
     "rangeValue": "{low}–{high}",
-    "maskLive": "This range: shine on {pct} % of the surface, mean reflection {strength}.",
-    "subtle": "Fine shine",
+    "maskLive": "Estimate after Apply: {pct} % of the surface shines, mean reflection strength {strength}.",
     "help": {
       "title": "How to set the gloss and the gloss mask",
       "gloss": "Gloss = how strong the reflection is (0 = matte). It multiplies the whole mask – the same value looks weak on a narrow mask and \"wet\" on a full one.",
       "range": "Gloss mask range = where it shines, by the surface smoothness from the asset's roughness map: below the lower value nothing shines, above the upper value full gloss, in between it grows. A wide range (mask on ~100 % of the surface) makes the whole wall evenly glossy – the \"gel\" look. A narrow range at the top of the asset's smoothness lets only the smoothest spots shine (single bricks, edges) and keeps the mortar matte.",
-      "subtle": "For a fine shine: put the lower value at the smoothest ~20 % of the surface and raise the gloss so the mean reflection is about 0.02 – the Fine shine button computes both. Watch the line above: a mean reflection below ~0.01 is not visible in game at all, about 0.02 is a fine shine on single bricks, above ~0.05 it looks wet (measured 19 Nov on the bricks brick_wall_006: 0.007 invisible, 0.067 gel). With a narrow mask the gloss can be higher (0.2–0.4) – it shines only where the mask is.",
-      "env": "Environment: Outside reflects the bright sky (stronger), Inside a darker interior. If it is still too much, try Inside.",
       "limit": "Limit of the engine: on map walls the reflection does not know where the sun is – it is a fixed sky picture that changes only with the view angle. What reacts to the sun and lights is the relief (normal map, section below); take the gloss as a fine addition, or leave it at 0.",
-      "reference": "By reference: the floors wood/woodfloor005a and 008a in d2_coast_07 (approved 20 Nov) – mean reflection about 0.03 and the fixed reflection map. The button computes the gloss for the current mask range and turns the fixed map on. The map's own cubemap (env_cubemap) gave no visible reflection on that deck."
+      "reference": "By reference: the floors wood/woodfloor005a and 008a in d2_coast_07 (approved 20 Nov) – mean reflection about 0.03 and the fixed reflection map. The button computes the gloss for the current mask range and switches reflections from the map to the fixed map.",
+      "ao": "Joints matte: the gloss mask is multiplied by the asset's AO map – joints and gaps stay matte (brick chimneys). The estimate does not include it; the measured value above does.",
+      "reflect": "Reflections: a fixed reflection map is the same picture everywhere (inside darker, outside sky). From the map = the cubemap the map compiled at that spot – often dark or none; only possible when the HL2 original reflects."
     },
     "cancel": "Stop",
     "cancelling": "Stopping and restoring the previous state…",
@@ -362,6 +360,45 @@
     "strength": "Relief strength",
     "strengthHint": "1 = the asset's normal map; higher values deepen the relief (weak normal maps, e.g. old_wood_floor 2.5). Only the textures are rebuilt (~2 min), no lighting recompute.",
     "reference": "By reference",
-    "fixedCube": "Fixed reflection map (as the reference floors)"
+    "deployed": "Deployed now: mask {mask} × gloss {tint} = reflection strength {strength}",
+    "state": {
+      "Ok": "like the reference",
+      "Weak": "too weak",
+      "Strong": "too strong",
+      "EmptyMask": "empty mask",
+      "LocalCubemap": "map's reflection",
+      "Matte": "matte",
+      "Metal": "metal"
+    },
+    "reflect": "Reflections",
+    "reflectInside": "Fixed – inside",
+    "reflectOutside": "Fixed – outside",
+    "reflectMap": "From the map (env_cubemap)",
+    "reflectFixedHint": "Fixed reflection map – like the reference floors. Inside = darker interior, outside = bright sky.",
+    "reflectMapHint": "The map's own cubemap: on the reference deck it gave no visible reflection.",
+    "reflectNoMap": "The HL2 original has no reflections – only a fixed reflection map is possible.",
+    "glossTitle": "Gloss",
+    "referenceHint": "gloss for a mean reflection of 0.03 in this mask range + fixed reflection map",
+    "glossAo": "Joints matte (by AO)",
+    "maskLiveAo": "Matte joints lower it – the real value shows above after Apply.",
+    "reliefNative": "The HL2 original has a normal map – the relief is in all {n} maps, the strength applies everywhere.",
+    "strengthInactive": "The strength only applies where the material has the relief: check maps below."
+  },
+  "mats": {
+    "title": "Poly Haven materials",
+    "refresh": "Measure again",
+    "onlyOff": "Only off the reference",
+    "hint": "Measured from the deployed textures: reflection strength = mean gloss mask × gloss. Reference (woodfloor005a/008a, d2_coast_07): about 0.03 with the fixed reflection map. Click a row to adjust the material.",
+    "material": "Material",
+    "asset": "Asset",
+    "mask": "Mask",
+    "gloss": "Gloss",
+    "strength": "Strength",
+    "reflect": "Reflections",
+    "reflectMap": "map",
+    "reflectFixed": "fixed",
+    "state": "State",
+    "task": "F7",
+    "hasTask": "task"
   }
 }

@@ -31,11 +31,16 @@ public sealed record ReliefInfo(
     IReadOnlyList<ReliefMap> Maps,
     int SecondsPerMap,
     double NormalStrength = 1.0,
-    bool EnvLocal = true);
+    bool EnvLocal = true,
+    bool OriginalEnvmap = false,
+    bool GlossAo = false,
+    DeployedGloss? Deployed = null,
+    GlossState? State = null,
+    bool HasTask = true);
 
 /// <summary>What the window applies: maps, gloss, environment, gloss mask range, relief strength (recipe <c>normal_strength</c>, 1 = the asset's normal map; null = unchanged).</summary>
 public sealed record ReliefRequest(IReadOnlyList<string> Maps, double Tint, string Env, double? GlossLow = null, double? GlossHigh = null,
-    double? NormalStrength = null, bool? EnvLocal = null);
+    double? NormalStrength = null, bool? EnvLocal = null, bool? GlossAo = null);
 
 public sealed record ReliefApplied(string Material, string Variant, int Maps) : AppEvent;
 
@@ -83,10 +88,26 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
 
     private MapMaterialIndex Index => new(Path.Combine(Root, "out", "app_relief", "map_index.json"));
 
+    /// <summary>Gloss mask range the „spáry matné“ option writes (recipe gloss_ao_low/high; chimney bricks 19 Nov).</summary>
+    public const double AoLow = 0.75;
+
+    public const double AoHigh = 0.90;
+
     public ReliefInfo Info(string taskPath, CancellationToken cancellationToken)
     {
         var task = TaskFile.Load(taskPath);
         var mat = (task.Material ?? throw new InvalidDataException($"Task without material: {taskPath}")).ToLowerInvariant();
+        return InfoFor(mat, task.Map?.ToLowerInvariant(), true, cancellationToken);
+    }
+
+    /// <summary>Every deployed Poly Haven material measured against the reference (the „Poly Haven materials“ list).</summary>
+    public IReadOnlyList<MaterialGloss> Survey() => DeployedGlossReader.Survey(ReadText(ph.Paths.Recipes), ph.Paths.CustomSrc);
+
+    /// <summary>The window for a material – with or without an F7 task (<paramref name="sample"/> = the task's map).</summary>
+    public ReliefInfo InfoFor(string material, string? sample, bool hasTask, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(material);
+        var mat = material.ToLowerInvariant();
         var line = PolyHavenInstall.FindRecipe(ReadText(ph.Paths.Recipes), mat);
         var profiles = ReadText(ph.Paths.Profiles);
         string? reason = line is null ? "noRecipe" : ph.Winner(mat) is not PolyHavenPaths.OutDir ? "notWinner" : null;
@@ -94,6 +115,7 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         var (lo, hi, expl) = line is null ? (RecipeOptions.SurfGlossLow, RecipeOptions.SurfGlossHigh, false) : RecipeOptions.GlossRange(line, profiles);
         var tint = line is null ? 0 : RecipeOptions.Number(line, "tint")
             ?? PolyHavenInstall.ProfileTint(profiles, RecipeOptions.Profile(line) ?? "default");
+        var deployed = DeployedGlossReader.Read(ph.Paths.CustomSrc, mat);
         GlossMaskStats? mask = asset is not null && GlossMask.RoughPath(Root, asset) is { } rough ? GlossMask.Analyze(rough, lo, hi) : null;
 
         var fs = game();
@@ -103,7 +125,6 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         var variant = entry?.Variant ?? ReliefConfig.VariantName(mat, n =>
             fs.Exists($"materials/{n}.vmt") || entries.Values.Any(e => e.Variant == n) || entries.ContainsKey(n)
             || index.Values.Any(m => m.ContainsKey(n)));
-        var sample = task.Map?.ToLowerInvariant();
         var maps = new List<ReliefMap>();
         foreach (var (map, mats) in index)
         {
@@ -121,7 +142,9 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
 
         return new ReliefInfo(mat, reason is null, reason, asset, line is null ? "venku" : RecipeOptions.Env(line), tint, lo, hi, expl, mask,
             variant, sample, maps, SecondsPerMap, line is null ? 1.0 : RecipeOptions.Number(line, "normal_strength") ?? 1.0,
-            line is null || RecipeOptions.Option(line, "env_local") != "0");
+            line is null || RecipeOptions.Option(line, "env_local") != "0",
+            DeployedGlossReader.OriginalHasEnvmap(fs, mat), line is not null && RecipeOptions.Option(line, "gloss_ao_low") is not null,
+            deployed, deployed is null ? null : DeployedGlossReader.Classify(deployed, line is null ? null : RecipeOptions.Profile(line)), hasTask);
     }
 
     /// <summary>
@@ -148,11 +171,20 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         }
     }
 
-    public async Task<InstallOutcome> ApplyAsync(string taskPath, ReliefRequest request, CancellationToken cancellationToken)
+    public Task<InstallOutcome> ApplyAsync(string taskPath, ReliefRequest request, CancellationToken cancellationToken)
+    {
+        var task = TaskFile.Load(taskPath);
+        var mat = task.Material ?? throw new InvalidDataException($"Task without material: {taskPath}");
+        return ApplyMaterialAsync(mat, taskPath, request, cancellationToken);
+    }
+
+    /// <summary>Apply for a material; <paramref name="taskPath"/> null = no F7 task (its state is then not written).</summary>
+    public async Task<InstallOutcome> ApplyMaterialAsync(string material, string? taskPath, ReliefRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var task = TaskFile.Load(taskPath);
-        var mat = (task.Material ?? throw new InvalidDataException($"Task without material: {taskPath}")).ToLowerInvariant();
+        ArgumentNullException.ThrowIfNull(material);
+        var mat = material.ToLowerInvariant();
+        var sample = taskPath is null ? null : TaskFile.Load(taskPath).Map?.ToLowerInvariant();
         if (PolyHavenInstall.FindRecipe(ReadText(ph.Paths.Recipes), mat) is not { } line)
         {
             return new InstallOutcome(InstallStatus.ProcessingFailed, "material nema recept Poly Haven");
@@ -194,7 +226,7 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
             var variant = old?.Variant;
             if (wanted.Count > 0 && variant is null)
             {
-                var info = Info(taskPath, cts.Token);
+                var info = InfoFor(mat, sample, taskPath is not null, cts.Token);
                 variant = info.Variant;
                 var native = info.Maps.Where(m => m.Native).Select(m => m.Map).ToHashSet(StringComparer.Ordinal);
                 wanted = wanted.Where(m => !native.Contains(m)).ToList();
@@ -225,7 +257,7 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         }
     }
 
-    private async Task<InstallOutcome> ApplyCoreAsync(string taskPath, ReliefRequest request, DeployLockHandle handle, string mat, string line,
+    private async Task<InstallOutcome> ApplyCoreAsync(string? taskPath, ReliefRequest request, DeployLockHandle handle, string mat, string line,
         JsonObject root, ReliefEntry? old, List<string> wanted, string? variant, List<string> changedMaps, ApplyProgress progress,
         CancellationTokenSource cts)
     {
@@ -251,6 +283,13 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         {
             // env_local=0: fixed cubemap even when the HL2 original reflects the map's cubemap (20 Nov reference floors)
             newLine = RecipeOptions.With(newLine, "env_local", local ? null : "0");
+        }
+
+        if (request.GlossAo is { } ao)
+        {
+            // joints matte: mask × AO (recipe gloss_ao_low/high, pbrtool); off = the options removed
+            newLine = RecipeOptions.With(RecipeOptions.With(newLine, "gloss_ao_low", ao ? AoLow.ToString("0.00", CultureInfo.InvariantCulture) : null),
+                "gloss_ao_high", ao ? AoHigh.ToString("0.00", CultureInfo.InvariantCulture) : null);
         }
 
         var autoAfterBuild = request.GlossLow is null && tint > 0 && AutoRange(mat, ref newLine) is null;
@@ -316,6 +355,16 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         if (d.Status == DeployStatus.GameRunning)
         {
             return new InstallOutcome(InstallStatus.WaitingForGame, d.Summary, null, d);
+        }
+
+        if (taskPath is null)
+        {
+            if (d.Ok && variant is not null)
+            {
+                events.Publish(new ReliefApplied(mat, variant, wanted.Count));
+            }
+
+            return new InstallOutcome(d.Ok ? InstallStatus.Deployed : InstallStatus.DeployFailed, d.Summary, null, d);
         }
 
         var t = TaskFile.Load(taskPath);
@@ -483,8 +532,13 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         return null;
     }
 
-    private InstallOutcome Fail(string taskPath, string error)
+    private InstallOutcome Fail(string? taskPath, string error)
     {
+        if (taskPath is null)
+        {
+            return new InstallOutcome(InstallStatus.ProcessingFailed, error);
+        }
+
         var t = TaskFile.Load(taskPath);
         t.StateText = $"CHYBA relief ({error})";
         t.Save(taskPath, _writer);

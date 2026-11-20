@@ -670,4 +670,43 @@
   <data name="cli.relief.strength" xml:space="preserve">
     <value>Síla reliéfu (normal_strength, 1 = normálová mapa assetu), např. 2.5</value>
   </data>
+  <data name="cli.relief.reflect" xml:space="preserve">
+    <value>Odrazy: uvnitr / venku (pevná odrazová mapa) nebo mapa (odrazová mapa z mapy)</value>
+  </data>
+  <data name="cli.relief.ao" xml:space="preserve">
+    <value>Spáry matné – maska lesku × AO: on / off</value>
+  </data>
+  <data name="cli.relief.list.description" xml:space="preserve">
+    <value>Nasazené materiály Poly Haven změřené proti vzoru (síla odrazu ~0,03, pevná mapa)</value>
+  </data>
+  <data name="cli.relief.listLine" xml:space="preserve">
+    <value>{0} {1} maska {2}  lesk {3}  síla {4}  {5}  {6}</value>
+  </data>
+  <data name="cli.relief.deployed" xml:space="preserve">
+    <value>Nasazeno: maska {0} × lesk {1} = síla odrazu {2}, odrazy {3}, stav {4}</value>
+  </data>
+  <data name="cli.relief.gloss.Ok" xml:space="preserve">
+    <value>jako vzor</value>
+  </data>
+  <data name="cli.relief.gloss.Weak" xml:space="preserve">
+    <value>moc slabé</value>
+  </data>
+  <data name="cli.relief.gloss.Strong" xml:space="preserve">
+    <value>moc silné</value>
+  </data>
+  <data name="cli.relief.gloss.EmptyMask" xml:space="preserve">
+    <value>prázdná maska</value>
+  </data>
+  <data name="cli.relief.gloss.LocalCubemap" xml:space="preserve">
+    <value>odrazy z mapy</value>
+  </data>
+  <data name="cli.relief.gloss.Matte" xml:space="preserve">
+    <value>matné</value>
+  </data>
+  <data name="cli.relief.gloss.Metal" xml:space="preserve">
+    <value>kov</value>
+  </data>
+  <data name="cli.relief.reflectFixed" xml:space="preserve">
+    <value>pevná</value>
+  </data>
 </root>

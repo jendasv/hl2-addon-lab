@@ -52,6 +52,52 @@ export interface ReliefInfo {
   normalStrength: number
   /** The VMT reflects the map's own cubemap (false = fixed cube, recipe env_local=0). */
   envLocal: boolean
+  /** The HL2 original has $envmap – only then the map's own cubemap is possible. */
+  originalEnvmap: boolean
+  /** Joints matte: gloss mask × AO (recipe gloss_ao_low/high). */
+  glossAo: boolean
+  /** Measured from the deployed VMT and textures; null = not deployed yet. */
+  deployed: DeployedGloss | null
+  state: GlossState | null
+  /** The material has an F7 task (its state is written on apply). */
+  hasTask: boolean
+}
+
+/** Mirrors `AddonLab.Host.Ui.DeployedGlossView`: mask mean × tint = strength. */
+export interface DeployedGloss {
+  maskMean: number
+  tint: number
+  strength: number
+  envmap: string | null
+}
+
+/** Mirrors `AddonLab.Core.Relief.GlossState`. */
+export type GlossState = 'Ok' | 'Weak' | 'Strong' | 'EmptyMask' | 'LocalCubemap' | 'Matte' | 'Metal'
+
+/** Mirrors `AddonLab.Host.Ui.MaterialGlossView` (relief.list). */
+export interface MaterialGloss {
+  material: string
+  asset: string
+  profile: string | null
+  deployed: DeployedGloss
+  state: GlossState
+  aoMask: boolean
+  /** Task folder of the material, null = no F7 task. */
+  folder: string | null
+}
+
+/** List order: what needs work first. */
+export const STATE_ORDER: GlossState[] = ['EmptyMask', 'Weak', 'Strong', 'LocalCubemap', 'Ok', 'Metal', 'Matte']
+
+export function stateType(s: GlossState): 'success' | 'warning' | 'error' | 'info' | 'default' {
+  return s === 'Ok' ? 'success' : s === 'EmptyMask' ? 'error' : s === 'Matte' || s === 'Metal' ? 'default' : 'warning'
+}
+
+/** Where reflections come from: fixed map inside / outside, or the map's own cubemap. */
+export type ReflectSource = 'uvnitr' | 'venku' | 'mapa'
+
+export function reflectOf(i: ReliefInfo): ReflectSource {
+  return i.originalEnvmap && i.envLocal ? 'mapa' : i.env
 }
 
 /** Approved reference (20 Nov, woodfloor005a/008a d2_coast_07): mean reflection ~0.03 with the fixed cubemap. */

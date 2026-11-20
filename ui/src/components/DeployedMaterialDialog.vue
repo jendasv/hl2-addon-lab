@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * „Deployed material“ window (user 19 Nov): gloss, environment and gloss mask range of a deployed Poly Haven material,
- * and relief (normal map in light) per map – by default the map of the F7 sample, further maps as a checkbox list.
- * The relief variant is built once and reused; each new map costs one vrad run (~3 min).
+ * „Deployed material“ window (user 19–20 Nov): reflections, gloss and relief of a deployed Poly Haven material in three
+ * blocks. The approved reference (woodfloor005a/008a, d2_coast_07): mean reflection ~0.03 with the fixed reflection map.
+ * Opens for the selected layer (F7 task) or for any material from the „Poly Haven materials“ list (props).
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,10 +11,13 @@ import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX } from './polyHaven'
-import { changedMaps, defaultSelection, estimate, maskCover, minutes, referenceTint, type ReliefInfo } from './relief'
+import { changedMaps, defaultSelection, estimate, maskCover, minutes, referenceTint, reflectOf, stateType, type ReflectSource, type ReliefInfo } from './relief'
 import StepProgress from './StepProgress.vue'
 
 const open = defineModel<boolean>('show', { required: true })
+/** Material from the „Poly Haven materials“ list; without it the selected layer. */
+const props = defineProps<{ material?: string | null; folder?: string | null }>()
+const emit = defineEmits<{ applied: [] }>()
 
 const { t } = useI18n()
 // the modal is teleported out of the app root, where --al-border lives – take the border from the theme
@@ -26,20 +29,28 @@ const loading = ref(false)
 const applying = ref(false)
 const result = ref<{ ok: boolean; text: string } | null>(null)
 const gloss = ref(0)
-const env = ref<'uvnitr' | 'venku'>('venku')
+const reflect = ref<ReflectSource>('venku')
 const range = ref<[number, number]>([0, 0.45])
 const rangeTouched = ref(false)
 const strength = ref(1)
-const envLocal = ref(true)
-const envLocalTouched = ref(false)
+const glossAo = ref(false)
 /** Answer of relief.cancel while the apply runs (cancelling / packing / idle). */
 const cancelState = ref<string | null>(null)
 const selected = ref<string[]>([])
 
+const target = computed(() => {
+  if (props.material) return { material: props.material, ...(props.folder ? { folder: props.folder } : {}) }
+  const s = tasks.selected
+  return s ? { material: s.material, folder: s.folder } : null
+})
 const blocked = computed(() => !!tasks.running || !!host.status?.busy || !!host.status?.gameRunning)
 const est = computed(() => (info.value ? estimate(info.value, selected.value) : { maps: 0, seconds: 0 }))
 const changed = computed(() => (info.value ? changedMaps(info.value, selected.value) : []))
-/** Live mask of the slider range (null until the roughness map is downloaded). */
+const nativeMaps = computed(() => info.value?.maps.filter((m) => m.native) ?? [])
+const reliefMaps = computed(() => info.value?.maps.filter((m) => !m.native) ?? [])
+/** The relief strength does something: the original has a normal map, or some maps get the relief variant. */
+const strengthActive = computed(() => nativeMaps.value.length > 0 || selected.value.length > 0)
+/** Estimate of the slider range (null until the roughness map is downloaded). */
 const live = computed(() => {
   const m = info.value?.mask
   if (!m?.histogram.length) return null
@@ -52,18 +63,17 @@ function errorText(e: unknown): string {
 }
 
 async function load(): Promise<void> {
-  const s = tasks.selected
-  if (!s) return
+  const tg = target.value
+  if (!tg) return
   loading.value = true
   try {
-    const i = await call<ReliefInfo>('relief.info', { folder: s.folder, material: s.material })
+    const i = await call<ReliefInfo>('relief.info', tg)
     info.value = i
     gloss.value = i.tint
-    env.value = i.env
+    reflect.value = reflectOf(i)
     range.value = [i.glossLow, i.glossHigh]
     strength.value = i.normalStrength
-    envLocal.value = i.envLocal
-    envLocalTouched.value = false
+    glossAo.value = i.glossAo
     rangeTouched.value = false
     selected.value = defaultSelection(i)
   } catch (e) {
@@ -85,7 +95,7 @@ function toggle(map: string, on: boolean): void {
 }
 
 function only(kind: 'sample' | 'all' | 'none'): void {
-  const maps = info.value?.maps.filter((m) => !m.native) ?? []
+  const maps = reliefMaps.value
   selected.value = kind === 'none' ? [] : kind === 'all' ? maps.map((m) => m.map) : maps.filter((m) => m.sample).map((m) => m.map)
 }
 
@@ -98,22 +108,14 @@ async function cancel(): Promise<void> {
   }
 }
 
+/** Reference: gloss for a mean reflection of 0.03 in the current range, fixed reflection map. */
 function useReference(): void {
-  const m = info.value?.mask
-  if (!m) return
-  const tint = referenceTint(m.histogram, range.value[0], range.value[1], GLOSS_MAX)
+  const i = info.value
+  if (!i?.mask) return
+  const tint = referenceTint(i.mask.histogram, range.value[0], range.value[1], GLOSS_MAX)
   if (tint === null) return
   gloss.value = tint
-  envLocal.value = false
-  envLocalTouched.value = true
-}
-
-function useSubtle(): void {
-  const m = info.value?.mask
-  if (!m) return
-  range.value = [m.subtleLow, m.subtleHigh]
-  gloss.value = m.subtleTint
-  rangeTouched.value = true
+  if (reflect.value === 'mapa') reflect.value = i.env
 }
 
 function useSuggested(): void {
@@ -124,25 +126,27 @@ function useSuggested(): void {
 }
 
 async function apply(): Promise<void> {
-  const s = tasks.selected
-  if (!s || !info.value) return
+  const tg = target.value
+  const i = info.value
+  if (!tg || !i) return
   applying.value = true
   cancelState.value = null
   result.value = null
   try {
     const r = await call<OperationResult>('relief.apply', {
-      folder: s.folder,
-      material: s.material,
+      ...tg,
       maps: selected.value,
       tint: gloss.value,
-      env: env.value,
+      env: reflect.value === 'mapa' ? i.env : reflect.value,
       normalStrength: strength.value,
-      ...(envLocalTouched.value ? { envLocal: envLocal.value } : {}),
+      glossAo: glossAo.value,
+      ...(i.originalEnvmap ? { envLocal: reflect.value === 'mapa' } : {}),
       ...(rangeTouched.value ? { glossLow: range.value[0], glossHigh: range.value[1] } : {}),
     })
     cancelState.value = null
     result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
-    await Promise.all([tasks.load(), tasks.loadDetail(), load()])
+    emit('applied')
+    await Promise.all([i.hasTask ? tasks.load() : null, i.hasTask ? tasks.loadDetail() : null, load()])
   } catch (e) {
     result.value = { ok: false, text: errorText(e) }
   } finally {
@@ -155,7 +159,7 @@ async function apply(): Promise<void> {
   <n-modal
     v-model:show="open"
     preset="card"
-    :title="t('dm.title', { material: info?.material ?? tasks.selected?.material ?? '' })"
+    :title="t('dm.title', { material: info?.material ?? target?.material ?? '' })"
     style="width: min(760px, 96vw)"
     data-test="dm-dialog"
   >
@@ -178,32 +182,74 @@ async function apply(): Promise<void> {
           >
             {{ t(`dm.reason.${info.reason}`) }}
           </n-alert>
+          <n-space
+            v-if="info.deployed"
+            align="center"
+            data-test="dm-deployed"
+          >
+            <n-text>
+              {{ t('dm.deployed', { mask: info.deployed.maskMean.toFixed(3), tint: info.deployed.tint.toFixed(2), strength: info.deployed.strength.toFixed(3) }) }}
+            </n-text>
+            <n-tag
+              v-if="info.state"
+              size="small"
+              :type="stateType(info.state)"
+              data-test="dm-state"
+            >
+              {{ t(`dm.state.${info.state}`) }}
+            </n-tag>
+          </n-space>
 
-          <section>
+          <section data-test="dm-reflect-block">
             <n-text strong>
-              {{ t('dm.look') }}
+              {{ t('dm.reflect') }}
+            </n-text>
+            <n-radio-group
+              v-model:value="reflect"
+              size="small"
+              data-test="dm-reflect"
+            >
+              <n-radio-button value="uvnitr">
+                {{ t('dm.reflectInside') }}
+              </n-radio-button>
+              <n-radio-button value="venku">
+                {{ t('dm.reflectOutside') }}
+              </n-radio-button>
+              <n-radio-button
+                value="mapa"
+                :disabled="!info.originalEnvmap"
+              >
+                {{ t('dm.reflectMap') }}
+              </n-radio-button>
+            </n-radio-group>
+            <n-text
+              depth="3"
+              class="hint"
+            >
+              {{ reflect === 'mapa' ? t('dm.reflectMapHint') : info.originalEnvmap ? t('dm.reflectFixedHint') : t('dm.reflectNoMap') }}
+            </n-text>
+          </section>
+
+          <section data-test="dm-gloss-block">
+            <n-text strong>
+              {{ t('dm.glossTitle') }}
             </n-text>
             <n-space align="center">
-              <n-text>{{ t('ph.env') }}</n-text>
-              <n-radio-group
-                v-model:value="env"
+              <n-button
                 size="small"
-                data-test="dm-env"
+                type="primary"
+                :disabled="!info.mask"
+                data-test="dm-reference"
+                @click="useReference"
               >
-                <n-radio-button value="uvnitr">
-                  {{ t('ph.inside') }}
-                </n-radio-button>
-                <n-radio-button value="venku">
-                  {{ t('ph.outside') }}
-                </n-radio-button>
-              </n-radio-group>
-              <n-checkbox
-                :checked="!envLocal"
-                data-test="dm-fixed-cube"
-                @update:checked="(v: boolean) => { envLocal = !v; envLocalTouched = true }"
+                {{ t('dm.reference') }}
+              </n-button>
+              <n-text
+                depth="3"
+                class="hint"
               >
-                {{ t('dm.fixedCube') }}
-              </n-checkbox>
+                {{ t('dm.referenceHint') }}
+              </n-text>
             </n-space>
             <n-space
               align="center"
@@ -239,32 +285,19 @@ async function apply(): Promise<void> {
               />
               <n-text>{{ t('dm.rangeValue', { low: range[0].toFixed(2), high: range[1].toFixed(2) }) }}</n-text>
             </n-space>
-            <n-space
-              v-if="info.mask"
-              align="center"
+            <n-checkbox
+              v-model:checked="glossAo"
+              data-test="dm-ao"
             >
-              <n-text
-                :type="live && live.pct > 60 ? 'warning' : 'default'"
-                data-test="dm-live"
-              >
-                {{ live ? t('dm.maskLive', live) : '' }}
-              </n-text>
-              <n-button
-                size="tiny"
-                type="primary"
-                data-test="dm-reference"
-                @click="useReference"
-              >
-                {{ t('dm.reference') }}
-              </n-button>
-              <n-button
-                size="tiny"
-                data-test="dm-subtle"
-                @click="useSubtle"
-              >
-                {{ t('dm.subtle') }}
-              </n-button>
-            </n-space>
+              {{ t('dm.glossAo') }}
+            </n-checkbox>
+            <n-text
+              v-if="live"
+              :type="live.pct > 60 ? 'warning' : 'default'"
+              data-test="dm-live"
+            >
+              {{ t('dm.maskLive', live) }}{{ glossAo ? ' ' + t('dm.maskLiveAo') : '' }}
+            </n-text>
             <n-text
               v-if="info.mask"
               depth="3"
@@ -300,18 +333,18 @@ async function apply(): Promise<void> {
                 name="help"
               >
                 <div class="help">
+                  <p>{{ t('dm.help.reference') }}</p>
                   <p>{{ t('dm.help.gloss') }}</p>
                   <p>{{ t('dm.help.range') }}</p>
-                  <p>{{ t('dm.help.reference') }}</p>
-                  <p>{{ t('dm.help.subtle') }}</p>
-                  <p>{{ t('dm.help.env') }}</p>
+                  <p>{{ t('dm.help.ao') }}</p>
+                  <p>{{ t('dm.help.reflect') }}</p>
                   <p>{{ t('dm.help.limit') }}</p>
                 </div>
               </n-collapse-item>
             </n-collapse>
           </section>
 
-          <section>
+          <section data-test="dm-relief-block">
             <n-text strong>
               {{ t('dm.relief') }}
             </n-text>
@@ -319,12 +352,15 @@ async function apply(): Promise<void> {
               align="center"
               :wrap="false"
             >
-              <n-text>{{ t('dm.strength') }}</n-text>
+              <n-text :depth="strengthActive ? 1 : 3">
+                {{ t('dm.strength') }}
+              </n-text>
               <n-slider
                 v-model:value="strength"
                 :min="0.5"
                 :max="4"
                 :step="0.25"
+                :disabled="!strengthActive"
                 style="width: 260px"
                 data-test="dm-strength"
               />
@@ -336,82 +372,84 @@ async function apply(): Promise<void> {
               depth="3"
               class="hint"
             >
-              {{ t('dm.strengthHint') }}
+              {{ strengthActive ? t('dm.strengthHint') : t('dm.strengthInactive') }}
             </n-text>
             <n-text
-              depth="3"
+              v-if="nativeMaps.length"
               class="hint"
+              data-test="dm-native"
             >
-              {{ t('dm.reliefHint', { variant: info.variant ?? '-' }) }}
+              {{ t('dm.reliefNative', { n: nativeMaps.length }) }}
             </n-text>
-            <n-space size="small">
-              <n-button
-                size="tiny"
-                data-test="dm-only-sample"
-                @click="only('sample')"
+            <template v-if="reliefMaps.length">
+              <n-text
+                depth="3"
+                class="hint"
               >
-                {{ t('dm.onlySample') }}
-              </n-button>
-              <n-button
-                size="tiny"
-                @click="only('all')"
-              >
-                {{ t('dm.all') }}
-              </n-button>
-              <n-button
-                size="tiny"
-                @click="only('none')"
-              >
-                {{ t('dm.none') }}
-              </n-button>
-            </n-space>
-            <div class="maps">
-              <div
-                v-for="m in info.maps"
-                :key="m.map"
-                class="map"
-                data-test="dm-map"
-              >
-                <n-checkbox
-                  :checked="selected.includes(m.map)"
-                  :disabled="m.native"
-                  :data-map="m.map"
-                  @update:checked="(v: boolean) => toggle(m.map, v)"
-                >
-                  {{ m.map }}
-                </n-checkbox>
-                <n-text depth="3">
-                  {{ t('dm.faces', { n: m.faces }) }}
-                </n-text>
-                <n-tag
-                  v-if="m.sample"
+                {{ t('dm.reliefHint', { variant: info.variant ?? '-' }) }}
+              </n-text>
+              <n-space size="small">
+                <n-button
                   size="tiny"
-                  type="info"
+                  data-test="dm-only-sample"
+                  @click="only('sample')"
                 >
-                  {{ t('dm.sample') }}
-                </n-tag>
-                <n-tag
-                  v-if="m.native"
+                  {{ t('dm.onlySample') }}
+                </n-button>
+                <n-button
                   size="tiny"
+                  @click="only('all')"
                 >
-                  {{ t('dm.native') }}
-                </n-tag>
-                <n-tag
-                  v-else-if="m.built"
+                  {{ t('dm.all') }}
+                </n-button>
+                <n-button
                   size="tiny"
-                  type="success"
+                  @click="only('none')"
                 >
-                  {{ t('dm.built') }}
-                </n-tag>
+                  {{ t('dm.none') }}
+                </n-button>
+              </n-space>
+              <div class="maps">
+                <div
+                  v-for="m in reliefMaps"
+                  :key="m.map"
+                  class="map"
+                  data-test="dm-map"
+                >
+                  <n-checkbox
+                    :checked="selected.includes(m.map)"
+                    :data-map="m.map"
+                    @update:checked="(v: boolean) => toggle(m.map, v)"
+                  >
+                    {{ m.map }}
+                  </n-checkbox>
+                  <n-text depth="3">
+                    {{ t('dm.faces', { n: m.faces }) }}
+                  </n-text>
+                  <n-tag
+                    v-if="m.sample"
+                    size="tiny"
+                    type="info"
+                  >
+                    {{ t('dm.sample') }}
+                  </n-tag>
+                  <n-tag
+                    v-if="m.built"
+                    size="tiny"
+                    type="success"
+                  >
+                    {{ t('dm.built') }}
+                  </n-tag>
+                </div>
               </div>
-            </div>
-            <n-text
-              depth="3"
-              data-test="dm-estimate"
-            >
-              {{ est.maps ? t('dm.estimate', { maps: est.maps, min: minutes(est.seconds) }) : t('dm.noVrad') }}
-              {{ changed.length ? t('dm.changed', { n: changed.length }) : '' }}
-            </n-text>
+              <n-text
+                depth="3"
+                data-test="dm-estimate"
+              >
+                {{ est.maps ? t('dm.estimate', { maps: est.maps, min: minutes(est.seconds) }) : t('dm.noVrad') }}
+                {{ changed.length ? t('dm.changed', { n: changed.length }) : '' }}
+              </n-text>
+            </template>
           </section>
         </template>
 

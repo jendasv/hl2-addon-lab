@@ -10,6 +10,7 @@ import EventsDrawer from './components/EventsDrawer.vue'
 import GameLauncher from './components/GameLauncher.vue'
 import InstallBar from './components/InstallBar.vue'
 import SettingsPage from './components/SettingsPage.vue'
+import MaterialsPage from './components/MaterialsPage.vue'
 import StatusBar from './components/StatusBar.vue'
 import LayerDetail from './components/LayerDetail.vue'
 import TaskList from './components/TaskList.vue'
@@ -59,7 +60,7 @@ const HEADER_HEIGHT = 52
 const showEvents = ref(false)
 const consoleHeight = ref(BAR_HEIGHT)
 /** Right pane: layer detail or settings; picking a layer goes back to the detail. */
-const page = ref<'detail' | 'settings'>('detail')
+const page = ref<'detail' | 'settings' | 'materials'>('detail')
 watch(
   () => tasks.selected,
   () => (page.value = 'detail'),
@@ -96,7 +97,9 @@ onMounted(() => {
           >
             <app-menu
               :settings-open="page === 'settings'"
+              :materials-open="page === 'materials'"
               @settings="page = page === 'settings' ? 'detail' : 'settings'"
+              @materials="page = page === 'materials' ? 'detail' : 'materials'"
             />
             <status-bar
               v-if="hosted"
@@ -147,6 +150,7 @@ onMounted(() => {
           :native-scrollbar="false"
         >
           <settings-page v-if="page === 'settings'" />
+          <materials-page v-else-if="page === 'materials'" />
           <layer-detail v-else />
         </n-layout-content>
       </n-layout>

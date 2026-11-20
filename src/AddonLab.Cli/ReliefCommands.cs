@@ -11,7 +11,8 @@ namespace AddonLab.Cli;
 
 /// <summary>
 /// <c>al relief info &lt;material&gt;</c> and <c>al relief apply &lt;material&gt; [--map m]... [--none] [--gloss x] [--env e]
-/// [--gloss-low a --gloss-high b]</c> – the „deployed material“ window in the terminal.
+/// [--gloss-low a --gloss-high b] [--reflect r] [--ao on|off]</c> and <c>al relief list</c> – the „deployed material“ window and
+/// the „Poly Haven materials“ list in the terminal (a material without an F7 task works too).
 /// </summary>
 internal static class ReliefCommands
 {
@@ -28,13 +29,9 @@ internal static class ReliefCommands
         info.SetAction(async (parse, ct) =>
         {
             var mat = parse.GetValue(material)!;
-            if (TaskOf(mat) is not { } task)
-            {
-                await Console.Error.WriteLineAsync(T("error.task.notFound", mat));
-                return 2;
-            }
-
-            var i = services.GetRequiredService<ReliefService>().Info(task, ct);
+            var task = TaskOf(mat);
+            var i = task is null ? services.GetRequiredService<ReliefService>().InfoFor(mat, null, false, ct)
+                : services.GetRequiredService<ReliefService>().Info(task, ct);
             if (!i.Supported)
             {
                 Console.WriteLine(T("cli.relief.reason." + i.Reason, i.Material));
@@ -42,6 +39,12 @@ internal static class ReliefCommands
 
             Console.WriteLine(T("cli.relief.head", i.Material, i.Asset ?? "-", i.Env, F(i.Tint), F(i.GlossLow), F(i.GlossHigh),
                 i.GlossExplicit ? T("cli.relief.explicit") : string.Empty, i.Variant ?? "-", i.SampleMap ?? "-"));
+            if (i.Deployed is { } dg)
+            {
+                Console.WriteLine(T("cli.relief.deployed", dg.MaskMean.ToString("0.000", CultureInfo.InvariantCulture), F(dg.Tint),
+                    dg.Strength.ToString("0.000", CultureInfo.InvariantCulture), dg.Envmap ?? "-", i.State is { } st ? T("cli.relief.gloss." + st) : "-"));
+            }
+
             Console.WriteLine(i.Mask is { } m
                 ? T("cli.relief.mask", Math.Round(m.Cover * 100).ToString(CultureInfo.InvariantCulture), F(m.SmoothP5), F(m.SmoothP95),
                     F(m.Suggested.Low), F(m.Suggested.High), m.Dead ? T("cli.relief.maskDead") : string.Empty)
@@ -63,18 +66,17 @@ internal static class ReliefCommands
         var low = new Option<double?>("--gloss-low") { CustomParser = CliNumber.Parse, Description = T("cli.relief.glossLow") };
         var high = new Option<double?>("--gloss-high") { CustomParser = CliNumber.Parse, Description = T("cli.relief.glossHigh") };
         var strength = new Option<double?>("--strength") { CustomParser = CliNumber.Parse, Description = T("cli.relief.strength") };
-        var apply = new Command("apply", T("cli.relief.apply.description")) { material, maps, none, gloss, env, low, high, strength };
+        var reflect = new Option<string?>("--reflect") { Description = T("cli.relief.reflect") };
+        reflect.AcceptOnlyFromAmong("uvnitr", "venku", "mapa");
+        var ao = new Option<string?>("--ao") { Description = T("cli.relief.ao") };
+        ao.AcceptOnlyFromAmong("on", "off");
+        var apply = new Command("apply", T("cli.relief.apply.description")) { material, maps, none, gloss, env, low, high, strength, reflect, ao };
         apply.SetAction(async (parse, ct) =>
         {
             var mat = parse.GetValue(material)!;
-            if (TaskOf(mat) is not { } task)
-            {
-                await Console.Error.WriteLineAsync(T("error.task.notFound", mat));
-                return 2;
-            }
-
+            var task = TaskOf(mat);
             var relief = services.GetRequiredService<ReliefService>();
-            var cur = relief.Info(task, ct);
+            var cur = task is null ? relief.InfoFor(mat, null, false, ct) : relief.Info(task, ct);
             if (!cur.Supported)
             {
                 Console.WriteLine(T("cli.relief.reason." + cur.Reason, cur.Material));
@@ -84,11 +86,13 @@ internal static class ReliefCommands
             var chosen = parse.GetValue(none) ? []
                 : parse.GetValue(maps) is { Length: > 0 } m ? m.SelectMany(x => x.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToList()
                 : cur.Maps.Where(x => x.Selected).Select(x => x.Map).ToList();
-            var req = new ReliefRequest(chosen, parse.GetValue(gloss) ?? cur.Tint, parse.GetValue(env) ?? cur.Env, parse.GetValue(low), parse.GetValue(high),
-                parse.GetValue(strength));
+            var rf = parse.GetValue(reflect);
+            var req = new ReliefRequest(chosen, parse.GetValue(gloss) ?? cur.Tint, rf is "uvnitr" or "venku" ? rf : parse.GetValue(env) ?? cur.Env,
+                parse.GetValue(low), parse.GetValue(high), parse.GetValue(strength), rf is null ? null : rf == "mapa",
+                parse.GetValue(ao) is { } a ? a == "on" : null);
             var bus = services.GetRequiredService<IEventBus>();
             using var print = bus.Subscribe<AppEvent>(e => Console.WriteLine(EventText.Format(e, language)));
-            var r = await relief.ApplyAsync(task, req, ct);
+            var r = await relief.ApplyMaterialAsync(mat, task, req, ct);
             Console.WriteLine(T("cli.install.status." + r.Status.ToString().ToLowerInvariant(), r.Summary));
             return r.Status switch
             {
@@ -98,6 +102,20 @@ internal static class ReliefCommands
             };
         });
 
-        return new Command("relief", T("cli.relief.description")) { info, apply };
+        var list = new Command("list", T("cli.relief.list.description"));
+        list.SetAction(_ =>
+        {
+            foreach (var r in services.GetRequiredService<ReliefService>().Survey())
+            {
+                Console.WriteLine(T("cli.relief.listLine", r.Material.PadRight(34), r.Asset.PadRight(26),
+                    r.Deployed.MaskMean.ToString("0.000", CultureInfo.InvariantCulture), F(r.Deployed.Tint),
+                    r.Deployed.Strength.ToString("0.000", CultureInfo.InvariantCulture), (r.Deployed.LocalCubemap ? "env_cubemap" : T("cli.relief.reflectFixed")).PadRight(11),
+                    T("cli.relief.gloss." + r.State)));
+            }
+
+            return 0;
+        });
+
+        return new Command("relief", T("cli.relief.description")) { info, apply, list };
     }
 }

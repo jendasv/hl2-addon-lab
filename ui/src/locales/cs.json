@@ -7,7 +7,8 @@
     "label": "Menu",
     "closeSettings": "Zavřít nastavení",
     "quit": "Ukončit AddonLab",
-    "quitBusy": "Ukončit AddonLab (počkej – běží operace)"
+    "quitBusy": "Ukončit AddonLab (počkej – běží operace)",
+    "closeMaterials": "Zavřít materiály Poly Haven"
   },
   "language": {
     "label": "Jazyk",
@@ -320,7 +321,6 @@
     "open": "Nasazený materiál…",
     "title": "Nasazený materiál – {material}",
     "loading": "Načítám mapy, které materiál používají (poprvé ~10 s)…",
-    "look": "Vzhled",
     "maskRange": "Rozsah masky lesku",
     "maskInfo": "Maska lesku je viditelná na {pct} % plochy (hladkost assetu {low}–{high}).",
     "maskUnknown": "Maska lesku: mapa drsnosti zatím není stažená (ověří se po sestavení).",
@@ -333,7 +333,6 @@
     "none": "Žádná",
     "faces": "{n} ploch",
     "sample": "vzorek",
-    "native": "má bump osvětlení",
     "built": "reliéf hotový",
     "estimate": "Přepočet osvětlení: {maps} map, asi {min} min.",
     "noVrad": "Žádný přepočet osvětlení.",
@@ -344,16 +343,15 @@
       "notWinner": "Hra bere VMT tohoto materiálu z jiného addonu."
     },
     "rangeValue": "{low}–{high}",
-    "maskLive": "Při tomto rozsahu se leskne {pct} % plochy, průměrná síla odrazu {strength}.",
-    "subtle": "Jemný lesk",
+    "maskLive": "Odhad po Použít: leskne se {pct} % plochy, průměrná síla odrazu {strength}.",
     "help": {
       "title": "Jak nastavit lesk a masku lesku",
       "gloss": "Lesk = jak silný je odraz (0 = matné). Násobí celou masku – stejná hodnota vypadá na úzké masce slabě a na plné „mokře“.",
       "range": "Rozsah masky lesku = kde se leskne, podle hladkosti povrchu z mapy drsnosti assetu: pod spodní hodnotou se nic neleskne, nad horní plný lesk, mezi nimi lesk plynule přibývá. Široký rozsah (maska na ~100 % plochy) udělá celou zeď rovnoměrně lesklou – vzhled „gelu“. Úzký rozsah u horní hranice hladkosti assetu nechá lesknout jen nejhladší místa (jednotlivé cihly, hrany) a malta zůstane matná.",
-      "subtle": "Pro jemný lesk: spodní hodnotu dej k nejhladším ~20 % plochy a lesk zvyš tak, aby průměrná síla odrazu byla asi 0,02 – obojí spočítá tlačítko Jemný lesk. Sleduj řádek nahoře: průměrná síla odrazu pod ~0,01 ve hře vůbec není vidět, kolem 0,02 je jemný lesk na jednotlivých cihlách, nad ~0,05 to vypadá mokře (změřeno 19. 11. na cihlách brick_wall_006: 0,007 neviditelné, 0,067 gel). U úzké masky může být lesk vyšší (0,2–0,4) – leskne se jen tam, kde je maska.",
-      "env": "Prostředí: Venku odráží jasnou oblohu (silnější), Uvnitř tmavší interiér. Když je odraz pořád moc, zkus Uvnitř.",
       "limit": "Omezení enginu: na zdech mapy odraz neví, kde je slunce – je to pevný obrázek oblohy, který se mění jen s úhlem pohledu. Na slunce a světla reaguje reliéf (normálová mapa, sekce níže); lesk ber jako jemný doplněk, nebo ho nech na 0.",
-      "reference": "Podle vzoru: podlahy wood/woodfloor005a a 008a v d2_coast_07 (schváleno 20. 11.) – průměrná síla odrazu asi 0,03 a pevná odrazová mapa. Tlačítko spočítá lesk pro nynější rozsah masky a zapne pevnou mapu. Odrazová mapa z místa (env_cubemap) na té palubě viditelný odraz nedala."
+      "reference": "Podle vzoru: podlahy wood/woodfloor005a a 008a v d2_coast_07 (schváleno 20. 11.) – průměrná síla odrazu asi 0,03 a pevná odrazová mapa. Tlačítko spočítá lesk pro nynější rozsah masky a odrazy z mapy přepne na pevnou mapu.",
+      "ao": "Spáry matné: maska lesku se násobí mapou AO assetu – spáry a mezery zůstanou matné (cihly komínů). Odhad to nezahrnuje, změřená hodnota nahoře ano.",
+      "reflect": "Odrazy: pevná odrazová mapa je všude stejný obrázek (uvnitř tmavší, venku obloha). Z mapy = odrazová mapa zkompilovaná v mapě na tom místě – často tmavá nebo žádná; jde jen tam, kde originál HL2 odrážel."
     },
     "cancel": "Zastavit",
     "cancelling": "Zastavuji a vracím předchozí stav…",
@@ -362,6 +360,45 @@
     "strength": "Síla reliéfu",
     "strengthHint": "1 = normálová mapa assetu; vyšší hodnota prohloubí reliéf (slabé normálové mapy, např. old_wood_floor 2,5). Přestaví se jen textury (~2 min), bez přepočtu osvětlení.",
     "reference": "Podle vzoru",
-    "fixedCube": "Pevná odrazová mapa (jako vzorové podlahy)"
+    "deployed": "Teď nasazeno: maska {mask} × lesk {tint} = síla odrazu {strength}",
+    "state": {
+      "Ok": "jako vzor",
+      "Weak": "moc slabé",
+      "Strong": "moc silné",
+      "EmptyMask": "prázdná maska",
+      "LocalCubemap": "odrazy z mapy",
+      "Matte": "matné",
+      "Metal": "kov"
+    },
+    "reflect": "Odrazy",
+    "reflectInside": "Pevná – uvnitř",
+    "reflectOutside": "Pevná – venku",
+    "reflectMap": "Z mapy (env_cubemap)",
+    "reflectFixedHint": "Pevná odrazová mapa – jako vzorové podlahy. Uvnitř = tmavší interiér, venku = jasná obloha.",
+    "reflectMapHint": "Odrazová mapa z místa v mapě: na vzorové palubě viditelný odraz nedala.",
+    "reflectNoMap": "Originál HL2 odrazy nemá – jde jen pevná odrazová mapa.",
+    "glossTitle": "Lesk",
+    "referenceHint": "lesk na průměrnou sílu odrazu 0,03 v tomto rozsahu masky + pevná odrazová mapa",
+    "glossAo": "Spáry matné (podle AO)",
+    "maskLiveAo": "Matné spáry ji sníží – skutečná hodnota se ukáže nahoře po Použít.",
+    "reliefNative": "Originál HL2 má normálovou mapu – reliéf je ve všech {n} mapách, síla platí všude.",
+    "strengthInactive": "Síla působí jen tam, kde má materiál reliéf: zaškrtni mapy níže."
+  },
+  "mats": {
+    "title": "Materiály Poly Haven",
+    "refresh": "Změřit znovu",
+    "onlyOff": "Jen mimo vzor",
+    "hint": "Změřeno z nasazených textur: síla odrazu = průměr masky lesku × lesk. Vzor (woodfloor005a/008a, d2_coast_07): asi 0,03 s pevnou odrazovou mapou. Kliknutím na řádek materiál upravíš.",
+    "material": "Materiál",
+    "asset": "Asset",
+    "mask": "Maska",
+    "gloss": "Lesk",
+    "strength": "Síla",
+    "reflect": "Odrazy",
+    "reflectMap": "z mapy",
+    "reflectFixed": "pevná",
+    "state": "Stav",
+    "task": "F7",
+    "hasTask": "úkol"
   }
 }
