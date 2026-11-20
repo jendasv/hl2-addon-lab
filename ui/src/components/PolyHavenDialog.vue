@@ -5,7 +5,7 @@ import { NAlert, NButton, NCheckbox, NEmpty, NInput, NModal, NPopconfirm, NRadio
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
-import { GLOSS_MAX, initialGloss, phTileSize, type PhAsset, type PhSearch } from './polyHaven'
+import { GLOSS_MAX, initialGloss, phTileSize, sortAssets, type PhAsset, type PhSearch, type PhSort } from './polyHaven'
 import StepProgress from './StepProgress.vue'
 import DeployedMaterialDialog from './DeployedMaterialDialog.vue'
 
@@ -26,6 +26,9 @@ const glossing = ref(false)
 const gloss = ref(0)
 const showDeployed = ref(false)
 const result = ref<{ ok: boolean; text: string } | null>(null)
+const sort = ref<PhSort>('size')
+/** Search results in the chosen order (default: largest real size first). */
+const assets = computed(() => sortAssets(search.value?.assets ?? [], sort.value))
 
 /** Preview box edge in px; both boxes show the same piece of the world: 3×3 game tiles. */
 const BOX = 300
@@ -55,7 +58,7 @@ async function load(): Promise<void> {
   try {
     search.value = await call<PhSearch>('polyhaven.search', { folder: s.folder, material: s.material, query: query.value.trim() || null })
     if (selected.value && !search.value.assets.some((a) => a.id === selected.value!.id)) selected.value = null
-    selected.value ??= search.value.assets.find((a) => a.id === search.value!.current) ?? search.value.assets[0] ?? null
+    selected.value ??= search.value.assets.find((a) => a.id === search.value!.current) ?? assets.value[0] ?? null
     gloss.value = initialGloss(search.value.gloss)
   } catch (e) {
     result.value = { ok: false, text: errorText(e) }
@@ -157,6 +160,29 @@ async function apply(): Promise<void> {
         >
           {{ t('ph.kind', { family: search.family, where: search.floor ? t('ph.floor') : t('ph.wall'), profile: search.profile }) }}
         </n-text>
+        <n-space
+          align="center"
+          size="small"
+        >
+          <n-text
+            depth="3"
+            class="kind"
+          >
+            {{ t('ph.sort') }}
+          </n-text>
+          <n-radio-group
+            v-model:value="sort"
+            size="small"
+            data-test="ph-sort"
+          >
+            <n-radio-button value="size">
+              {{ t('ph.sortSize') }}
+            </n-radio-button>
+            <n-radio-button value="match">
+              {{ t('ph.sortMatch') }}
+            </n-radio-button>
+          </n-radio-group>
+        </n-space>
         <n-spin :show="loading">
           <n-empty
             v-if="search && !search.assets.length"
@@ -164,7 +190,7 @@ async function apply(): Promise<void> {
           />
           <div class="grid">
             <button
-              v-for="a in search?.assets ?? []"
+              v-for="a in assets"
               :key="a.id"
               type="button"
               class="cand"

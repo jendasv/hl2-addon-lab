@@ -286,7 +286,10 @@
     "glossOriginalGlossy": "The HL2 original has reflections – the profile gloss by default.",
     "glossHint": "Reflection strength ($envmaptint). In game compare with mat_specular 0/1.",
     "glossApply": "Change gloss only",
-    "glossing": "Changing the gloss and deploying…"
+    "glossing": "Changing the gloss and deploying…",
+    "sort": "Sort:",
+    "sortSize": "Largest area",
+    "sortMatch": "Best match"
   },
   "region": {
     "title": "Select a 2:1 region – {name}",

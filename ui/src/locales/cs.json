@@ -286,7 +286,10 @@
     "glossOriginalGlossy": "Originál HL2 má odrazy – výchozí je lesk profilu.",
     "glossHint": "Síla odrazů ($envmaptint). Ve hře porovnej s mat_specular 0/1.",
     "glossApply": "Změnit jen lesk",
-    "glossing": "Měním lesk a nasazuji…"
+    "glossing": "Měním lesk a nasazuji…",
+    "sort": "Řadit:",
+    "sortSize": "Největší plocha",
+    "sortMatch": "Shoda s hledáním"
   },
   "region": {
     "title": "Výběr oblasti 2:1 – {name}",

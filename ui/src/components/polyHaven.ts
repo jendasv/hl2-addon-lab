@@ -29,6 +29,14 @@ export interface PhSearch {
   assets: PhAsset[]
 }
 
+/** Order of the search results: largest real size first (user 20 Nov), or as the search ranked them. */
+export type PhSort = 'size' | 'match'
+
+/** Results in the chosen order; `size` = largest area of one repetition first (sizeM²), ties keep the search order. */
+export function sortAssets(assets: readonly PhAsset[], sort: PhSort): PhAsset[] {
+  return sort === 'match' ? [...assets] : [...assets].sort((a, b) => b.sizeM - a.sizeM)
+}
+
 /**
  * Size in px of one Poly Haven repetition in a preview box that shows 3×3 game tiles (`box` px = 3 × tileM metres),
  * so both previews have the same scale as in the game.

@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
 import PolyHavenDialog from '../src/components/PolyHavenDialog.vue'
-import { phTileSize, type PhSearch } from '../src/components/polyHaven'
+import { phTileSize, sortAssets, type PhSearch } from '../src/components/polyHaven'
 import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
 import { MSG_RPC_RESULT, setTestHook } from '../src/host/rpc'
@@ -111,5 +111,14 @@ describe('poly haven dialog', () => {
     expect(document.querySelector('[data-test="ph-unsupported"]')).not.toBeNull()
     expect((document.querySelector('[data-test="ph-apply"]') as HTMLButtonElement).disabled).toBe(true)
     w.unmount()
+  })
+})
+
+describe('Poly Haven result order', () => {
+  it('sorts by the largest real size first, or keeps the search order', () => {
+    const list = [asset('small', 1), asset('big', 4), asset('mid', 2), asset('big2', 4)]
+    expect(sortAssets(list, 'size').map((a) => a.id)).toEqual(['big', 'big2', 'mid', 'small'])
+    expect(sortAssets(list, 'match').map((a) => a.id)).toEqual(['small', 'big', 'mid', 'big2'])
+    expect(list[0]!.id).toBe('small')
   })
 })
