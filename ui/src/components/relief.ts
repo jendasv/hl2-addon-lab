@@ -50,6 +50,19 @@ export interface ReliefInfo {
   secondsPerMap: number
   /** Relief strength (recipe normal_strength; 1 = the asset's normal map). */
   normalStrength: number
+  /** The VMT reflects the map's own cubemap (false = fixed cube, recipe env_local=0). */
+  envLocal: boolean
+}
+
+/** Approved reference (20 Nov, woodfloor005a/008a d2_coast_07): mean reflection ~0.03 with the fixed cubemap. */
+export const REFERENCE_STRENGTH = 0.03
+
+/** Gloss that gives the reference reflection for the mask of a range; null without the smoothness histogram. */
+export function referenceTint(histogram: readonly number[], low: number, high: number, max = 0.6): number | null {
+  if (!histogram.length) return null
+  const { mean } = maskCover(histogram, low, high)
+  if (mean <= 0) return max
+  return Math.round(Math.min(max, Math.max(0.05, REFERENCE_STRENGTH / mean)) * 100) / 100
 }
 
 /**

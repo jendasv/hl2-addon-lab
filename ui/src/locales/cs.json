@@ -352,13 +352,16 @@
       "range": "Rozsah masky lesku = kde se leskne, podle hladkosti povrchu z mapy drsnosti assetu: pod spodní hodnotou se nic neleskne, nad horní plný lesk, mezi nimi lesk plynule přibývá. Široký rozsah (maska na ~100 % plochy) udělá celou zeď rovnoměrně lesklou – vzhled „gelu“. Úzký rozsah u horní hranice hladkosti assetu nechá lesknout jen nejhladší místa (jednotlivé cihly, hrany) a malta zůstane matná.",
       "subtle": "Pro jemný lesk: spodní hodnotu dej k nejhladším ~20 % plochy a lesk zvyš tak, aby průměrná síla odrazu byla asi 0,02 – obojí spočítá tlačítko Jemný lesk. Sleduj řádek nahoře: průměrná síla odrazu pod ~0,01 ve hře vůbec není vidět, kolem 0,02 je jemný lesk na jednotlivých cihlách, nad ~0,05 to vypadá mokře (změřeno 19. 11. na cihlách brick_wall_006: 0,007 neviditelné, 0,067 gel). U úzké masky může být lesk vyšší (0,2–0,4) – leskne se jen tam, kde je maska.",
       "env": "Prostředí: Venku odráží jasnou oblohu (silnější), Uvnitř tmavší interiér. Když je odraz pořád moc, zkus Uvnitř.",
-      "limit": "Omezení enginu: na zdech mapy odraz neví, kde je slunce – je to pevný obrázek oblohy, který se mění jen s úhlem pohledu. Na slunce a světla reaguje reliéf (normálová mapa, sekce níže); lesk ber jako jemný doplněk, nebo ho nech na 0."
+      "limit": "Omezení enginu: na zdech mapy odraz neví, kde je slunce – je to pevný obrázek oblohy, který se mění jen s úhlem pohledu. Na slunce a světla reaguje reliéf (normálová mapa, sekce níže); lesk ber jako jemný doplněk, nebo ho nech na 0.",
+      "reference": "Podle vzoru: podlahy wood/woodfloor005a a 008a v d2_coast_07 (schváleno 20. 11.) – průměrná síla odrazu asi 0,03 a pevná odrazová mapa. Tlačítko spočítá lesk pro nynější rozsah masky a zapne pevnou mapu. Odrazová mapa z místa (env_cubemap) na té palubě viditelný odraz nedala."
     },
     "cancel": "Zastavit",
     "cancelling": "Zastavuji a vracím předchozí stav…",
     "cancelPacking": "Už se balí do hry (VPK) – nejde zastavit, za pár sekund je hotovo.",
     "cancelIdle": "Nic neběží.",
     "strength": "Síla reliéfu",
-    "strengthHint": "1 = normálová mapa assetu; vyšší hodnota prohloubí reliéf (slabé normálové mapy, např. old_wood_floor 2,5). Přestaví se jen textury (~2 min), bez přepočtu osvětlení."
+    "strengthHint": "1 = normálová mapa assetu; vyšší hodnota prohloubí reliéf (slabé normálové mapy, např. old_wood_floor 2,5). Přestaví se jen textury (~2 min), bez přepočtu osvětlení.",
+    "reference": "Podle vzoru",
+    "fixedCube": "Pevná odrazová mapa (jako vzorové podlahy)"
   }
 }

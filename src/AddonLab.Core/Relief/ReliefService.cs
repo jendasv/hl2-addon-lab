@@ -30,11 +30,12 @@ public sealed record ReliefInfo(
     string? SampleMap,
     IReadOnlyList<ReliefMap> Maps,
     int SecondsPerMap,
-    double NormalStrength = 1.0);
+    double NormalStrength = 1.0,
+    bool EnvLocal = true);
 
 /// <summary>What the window applies: maps, gloss, environment, gloss mask range, relief strength (recipe <c>normal_strength</c>, 1 = the asset's normal map; null = unchanged).</summary>
 public sealed record ReliefRequest(IReadOnlyList<string> Maps, double Tint, string Env, double? GlossLow = null, double? GlossHigh = null,
-    double? NormalStrength = null);
+    double? NormalStrength = null, bool? EnvLocal = null);
 
 public sealed record ReliefApplied(string Material, string Variant, int Maps) : AppEvent;
 
@@ -119,7 +120,8 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
         }
 
         return new ReliefInfo(mat, reason is null, reason, asset, line is null ? "venku" : RecipeOptions.Env(line), tint, lo, hi, expl, mask,
-            variant, sample, maps, SecondsPerMap, line is null ? 1.0 : RecipeOptions.Number(line, "normal_strength") ?? 1.0);
+            variant, sample, maps, SecondsPerMap, line is null ? 1.0 : RecipeOptions.Number(line, "normal_strength") ?? 1.0,
+            line is null || RecipeOptions.Option(line, "env_local") != "0");
     }
 
     /// <summary>
@@ -243,6 +245,12 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
             // 1 = the asset's own normal map: no option in the recipe (surf.py default)
             var k = Math.Round(Math.Clamp(ns, 0.5, 5), 2, MidpointRounding.ToEven);
             newLine = RecipeOptions.With(newLine, "normal_strength", k == 1 ? null : k.ToString("0.0#", CultureInfo.InvariantCulture));
+        }
+
+        if (request.EnvLocal is { } local)
+        {
+            // env_local=0: fixed cubemap even when the HL2 original reflects the map's cubemap (20 Nov reference floors)
+            newLine = RecipeOptions.With(newLine, "env_local", local ? null : "0");
         }
 
         var autoAfterBuild = request.GlossLow is null && tint > 0 && AutoRange(mat, ref newLine) is null;

@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, h, ref } from 'vue'
 import DeployedMaterialDialog from '../src/components/DeployedMaterialDialog.vue'
-import { changedMaps, defaultSelection, estimate, maskCover, minutes, type ReliefInfo, type ReliefMap } from '../src/components/relief'
+import { changedMaps, defaultSelection, estimate, maskCover, minutes, referenceTint, type ReliefInfo, type ReliefMap } from '../src/components/relief'
 import { stepKey, stepMap } from '../src/components/stepProgress'
 import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
@@ -29,7 +29,7 @@ const info = (maps: ReliefMap[], o: Partial<ReliefInfo> = {}): ReliefInfo => ({
     cover: 0, mean: 0, dead: true, smoothLow: 0.18, smoothHigh: 0.24, suggestedLow: 0.15, suggestedHigh: 0.25,
     subtleLow: 0.22, subtleHigh: 0.28, subtleTint: 0.1, histogram: hist,
   },
-  variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, normalStrength: 1, ...o,
+  variant: 'brick/brickwall017p', sampleMap: 'd2_coast_07', maps, secondsPerMap: 180, normalStrength: 1, envLocal: true, ...o,
 })
 
 describe('relief logic', () => {
@@ -53,6 +53,13 @@ describe('relief logic', () => {
     expect(c.cover).toBeCloseTo(0.5)
     expect(c.mean).toBeCloseTo(0.5 * (4 / 6))
     expect(maskCover(hist, 0.3, 0.9).cover).toBe(0)
+  })
+
+  it('reference gloss gives a mean reflection of 0.03 for the mask of the range', () => {
+    // mask 0.22–0.28 on this histogram: mean 1/3 → 0.03 / 0.333 = 0.09
+    expect(referenceTint(hist, 0.22, 0.28)).toBe(0.09)
+    expect(referenceTint(hist, 0.3, 0.9)).toBe(0.6)
+    expect(referenceTint([], 0.2, 0.3)).toBeNull()
   })
 
   it('names the relief pipeline steps with their maps', () => {
@@ -98,6 +105,7 @@ describe('deployed material dialog', () => {
     expect(apply.params).toMatchObject({ material: 'brick/brickwall017a', tint: 0.15, env: 'venku', normalStrength: 1 })
     expect([...(apply.params!.maps as string[])].sort()).toEqual(['d1_town_01', 'd2_coast_07'])
     expect(apply.params).not.toHaveProperty('glossLow')
+    expect(apply.params).not.toHaveProperty('envLocal')
     expect(document.body.textContent).toContain('lisi se 0')
     w.unmount()
   })
@@ -112,6 +120,19 @@ describe('deployed material dialog', () => {
     ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
     await flushPromises()
     expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ glossLow: 0.15, glossHigh: 0.25, maps: ['d2_coast_07'] })
+    w.unmount()
+  })
+
+  it('By reference sets the gloss for 0.03 and the fixed reflection map', async () => {
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    const w = mountDialog(info([map('d2_coast_07', { sample: true })], { glossLow: 0.22, glossHigh: 0.28 }), sent)
+    await w.get('#open').trigger('click')
+    await flushPromises()
+    ;(document.querySelector('[data-test="dm-reference"]') as HTMLButtonElement).click()
+    await flushPromises()
+    ;(document.querySelector('[data-test="dm-apply"]') as HTMLButtonElement).click()
+    await flushPromises()
+    expect(sent.find((r) => r.method === 'relief.apply')!.params).toMatchObject({ tint: 0.09, envLocal: false })
     w.unmount()
   })
 

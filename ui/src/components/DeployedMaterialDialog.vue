@@ -11,7 +11,7 @@ import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX } from './polyHaven'
-import { changedMaps, defaultSelection, estimate, maskCover, minutes, type ReliefInfo } from './relief'
+import { changedMaps, defaultSelection, estimate, maskCover, minutes, referenceTint, type ReliefInfo } from './relief'
 import StepProgress from './StepProgress.vue'
 
 const open = defineModel<boolean>('show', { required: true })
@@ -30,6 +30,8 @@ const env = ref<'uvnitr' | 'venku'>('venku')
 const range = ref<[number, number]>([0, 0.45])
 const rangeTouched = ref(false)
 const strength = ref(1)
+const envLocal = ref(true)
+const envLocalTouched = ref(false)
 /** Answer of relief.cancel while the apply runs (cancelling / packing / idle). */
 const cancelState = ref<string | null>(null)
 const selected = ref<string[]>([])
@@ -60,6 +62,8 @@ async function load(): Promise<void> {
     env.value = i.env
     range.value = [i.glossLow, i.glossHigh]
     strength.value = i.normalStrength
+    envLocal.value = i.envLocal
+    envLocalTouched.value = false
     rangeTouched.value = false
     selected.value = defaultSelection(i)
   } catch (e) {
@@ -94,6 +98,16 @@ async function cancel(): Promise<void> {
   }
 }
 
+function useReference(): void {
+  const m = info.value?.mask
+  if (!m) return
+  const tint = referenceTint(m.histogram, range.value[0], range.value[1], GLOSS_MAX)
+  if (tint === null) return
+  gloss.value = tint
+  envLocal.value = false
+  envLocalTouched.value = true
+}
+
 function useSubtle(): void {
   const m = info.value?.mask
   if (!m) return
@@ -123,6 +137,7 @@ async function apply(): Promise<void> {
       tint: gloss.value,
       env: env.value,
       normalStrength: strength.value,
+      ...(envLocalTouched.value ? { envLocal: envLocal.value } : {}),
       ...(rangeTouched.value ? { glossLow: range.value[0], glossHigh: range.value[1] } : {}),
     })
     cancelState.value = null
@@ -182,6 +197,13 @@ async function apply(): Promise<void> {
                   {{ t('ph.outside') }}
                 </n-radio-button>
               </n-radio-group>
+              <n-checkbox
+                :checked="!envLocal"
+                data-test="dm-fixed-cube"
+                @update:checked="(v: boolean) => { envLocal = !v; envLocalTouched = true }"
+              >
+                {{ t('dm.fixedCube') }}
+              </n-checkbox>
             </n-space>
             <n-space
               align="center"
@@ -229,6 +251,14 @@ async function apply(): Promise<void> {
               </n-text>
               <n-button
                 size="tiny"
+                type="primary"
+                data-test="dm-reference"
+                @click="useReference"
+              >
+                {{ t('dm.reference') }}
+              </n-button>
+              <n-button
+                size="tiny"
                 data-test="dm-subtle"
                 @click="useSubtle"
               >
@@ -272,6 +302,7 @@ async function apply(): Promise<void> {
                 <div class="help">
                   <p>{{ t('dm.help.gloss') }}</p>
                   <p>{{ t('dm.help.range') }}</p>
+                  <p>{{ t('dm.help.reference') }}</p>
                   <p>{{ t('dm.help.subtle') }}</p>
                   <p>{{ t('dm.help.env') }}</p>
                   <p>{{ t('dm.help.limit') }}</p>
