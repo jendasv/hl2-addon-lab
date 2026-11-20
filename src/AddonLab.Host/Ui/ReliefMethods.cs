@@ -66,7 +66,9 @@ public sealed record MaterialGlossView(
     [property: JsonPropertyName("deployed")] DeployedGlossView Deployed,
     [property: JsonPropertyName("state")] string State,
     [property: JsonPropertyName("aoMask")] bool AoMask,
-    [property: JsonPropertyName("folder")] string? Folder);
+    [property: JsonPropertyName("folder")] string? Folder,
+    [property: JsonPropertyName("area")] double Area,
+    [property: JsonPropertyName("maps")] int Maps);
 
 /// <summary>„Deployed material“ window: <c>relief.info</c>, <c>relief.apply</c> (spec ui-contract.md).</summary>
 public static class ReliefMethods
@@ -122,9 +124,9 @@ public static class ReliefMethods
             return await System.Threading.Tasks.Task.Run(() => View(task is null ? relief.InfoFor(material, null, false, ct) : relief.Info(task, ct)), ct)
                 .ConfigureAwait(false);
         });
-        host.Register("relief.list", async (_, ct) => await System.Threading.Tasks.Task.Run<object?>(() => relief.Survey()
+        host.Register("relief.list", async (_, ct) => await System.Threading.Tasks.Task.Run<object?>(() => relief.Survey(ct)
             .Select(r => new MaterialGlossView(r.Material, r.Asset, r.Profile, Gloss(r.Deployed)!, r.State.ToString(), r.AoMask,
-                queries.FindTask(r.Material) is { } t ? Path.GetFileName(Path.GetDirectoryName(t)) : null))
+                queries.FindTask(r.Material) is { } t ? Path.GetFileName(Path.GetDirectoryName(t)) : null, r.Area, r.Maps))
             .ToList(), ct).ConfigureAwait(false));
         // not through `exclusive` – it must get through while the apply holds the operation slot
         host.Register("relief.cancel", (_, _) => System.Threading.Tasks.Task.FromResult<object?>(new { state = relief.Cancel().ToString().ToLowerInvariant() }));

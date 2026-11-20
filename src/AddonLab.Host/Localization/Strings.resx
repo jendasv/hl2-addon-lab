@@ -680,7 +680,7 @@
     <value>Deployed Poly Haven materials measured against the reference (reflection ~0.03, fixed map)</value>
   </data>
   <data name="cli.relief.listLine" xml:space="preserve">
-    <value>{0} {1} mask {2}  gloss {3}  strength {4}  {5}  {6}</value>
+    <value>{7} m² {8,3} maps  {0} {1} mask {2}  gloss {3}  strength {4}  {5}  {6}</value>
   </data>
   <data name="cli.relief.deployed" xml:space="preserve">
     <value>Deployed: mask {0} × gloss {1} = reflection strength {2}, reflections {3}, state {4}</value>

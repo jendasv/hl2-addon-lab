@@ -60,4 +60,35 @@ public sealed class DeployedGlossTests : IDisposable
         d.MaskMean.Should().BeApproximately(0.280, 0.01, "gloss_survey.py 20 Nov: 0.280");
         DeployedGlossReader.Classify(d, "wood_floor").Should().Be(GlossState.Ok);
     }
+
+    [Fact]
+    public void Area_counts_renamed_copies_of_the_same_texture_and_sorts_largest_first()
+    {
+        var dir = Path.Combine(_root, "hd", "materials", "wood");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "woodfloor005n.vmt"), "\"LightmappedGeneric\" { \"$basetexture\" \"pbr_surfaces/wood_woodfloor005a\" }");
+        File.WriteAllText(Path.Combine(dir, "woodwall001a.vmt"), "\"LightmappedGeneric\" { \"$basetexture\" \"wood/woodwall001a\" }");
+        var fs = new AddonLab.Core.GameFs.GameFileSystem([new AddonLab.Core.GameFs.Source("hd", AddonLab.Core.GameFs.SourceKind.Dir, Path.Combine(_root, "hd"))]);
+        const double u = 1 / MaterialFaces.SquareMetresPerUnit; // 1 m² in square units
+        var index = new Dictionary<string, IReadOnlyDictionary<string, MaterialFaces>>
+        {
+            ["d2_coast_07"] = new Dictionary<string, MaterialFaces>
+            {
+                ["wood/woodfloor005a"] = new(10, 10, 100 * u),
+                ["wood/woodfloor005n"] = new(5, 5, 50 * u),
+                ["wood/woodwall001a"] = new(5, 0, 900 * u),
+            },
+            ["d2_coast_03"] = new Dictionary<string, MaterialFaces> { ["concrete/concretefloor006a"] = new(3, 0, 300 * u) },
+        };
+        var g = new DeployedGloss(0.3, 0.1, "pbr_surfaces/cube_uvnitr");
+        var rows = new[]
+        {
+            new MaterialGloss("wood/woodfloor005a", "dark_wooden_planks", "wood_floor", g, GlossState.Ok, false),
+            new MaterialGloss("concrete/concretefloor006a", "concrete_floor_01", "concrete_floor", g, GlossState.Ok, false),
+        };
+
+        var r = DeployedGlossReader.WithArea(rows, fs, index);
+
+        r.Select(x => (x.Material, x.Area, x.Maps)).Should().Equal(("concrete/concretefloor006a", 300.0, 1), ("wood/woodfloor005a", 150.0, 1));
+    }
 }

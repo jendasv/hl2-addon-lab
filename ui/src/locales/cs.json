@@ -388,7 +388,7 @@
     "title": "Materiály Poly Haven",
     "refresh": "Změřit znovu",
     "onlyOff": "Jen mimo vzor",
-    "hint": "Změřeno z nasazených textur: síla odrazu = průměr masky lesku × lesk. Vzor (woodfloor005a/008a, d2_coast_07): asi 0,03 s pevnou odrazovou mapou. Kliknutím na řádek materiál upravíš.",
+    "hint": "Největší plocha v mapách nahoře. Změřeno z nasazených textur: síla odrazu = průměr masky lesku × lesk. Vzor (woodfloor005a/008a, d2_coast_07): asi 0,03 s pevnou odrazovou mapou. Plocha počítá i přejmenované kopie se stejnou texturou (např. 005n). Kliknutím na řádek materiál upravíš.",
     "material": "Materiál",
     "asset": "Asset",
     "mask": "Maska",
@@ -399,6 +399,8 @@
     "reflectFixed": "pevná",
     "state": "Stav",
     "task": "F7",
-    "hasTask": "úkol"
+    "hasTask": "úkol",
+    "area": "Plocha m²",
+    "maps": "Map"
   }
 }

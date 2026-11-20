@@ -103,17 +103,17 @@ internal static class ReliefCommands
         });
 
         var list = new Command("list", T("cli.relief.list.description"));
-        list.SetAction(_ =>
+        list.SetAction((_, ct) =>
         {
-            foreach (var r in services.GetRequiredService<ReliefService>().Survey())
+            foreach (var r in services.GetRequiredService<ReliefService>().Survey(ct))
             {
                 Console.WriteLine(T("cli.relief.listLine", r.Material.PadRight(34), r.Asset.PadRight(26),
                     r.Deployed.MaskMean.ToString("0.000", CultureInfo.InvariantCulture), F(r.Deployed.Tint),
                     r.Deployed.Strength.ToString("0.000", CultureInfo.InvariantCulture), (r.Deployed.LocalCubemap ? "env_cubemap" : T("cli.relief.reflectFixed")).PadRight(11),
-                    T("cli.relief.gloss." + r.State)));
+                    T("cli.relief.gloss." + r.State), r.Area.ToString("0.0", CultureInfo.InvariantCulture).PadLeft(8), r.Maps));
             }
 
-            return 0;
+            return Task.FromResult(0);
         });
 
         return new Command("relief", T("cli.relief.description")) { info, apply, list };

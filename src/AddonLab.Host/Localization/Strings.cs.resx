@@ -680,7 +680,7 @@
     <value>Nasazené materiály Poly Haven změřené proti vzoru (síla odrazu ~0,03, pevná mapa)</value>
   </data>
   <data name="cli.relief.listLine" xml:space="preserve">
-    <value>{0} {1} maska {2}  lesk {3}  síla {4}  {5}  {6}</value>
+    <value>{7} m² {8,3} map  {0} {1} maska {2}  lesk {3}  síla {4}  {5}  {6}</value>
   </data>
   <data name="cli.relief.deployed" xml:space="preserve">
     <value>Nasazeno: maska {0} × lesk {1} = síla odrazu {2}, odrazy {3}, stav {4}</value>

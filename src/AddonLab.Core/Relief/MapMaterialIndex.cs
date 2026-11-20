@@ -8,8 +8,15 @@ using AddonLab.Core.Py;
 
 namespace AddonLab.Core.Relief;
 
-/// <summary>Faces of one material in one map and how many of them have bump lightmaps (texinfo SURF_BUMPLIGHT).</summary>
-public readonly record struct MaterialFaces(int Faces, int Bumped);
+/// <summary>
+/// Faces of one material in one map, how many of them have bump lightmaps (texinfo SURF_BUMPLIGHT) and their area in
+/// square units (dface_t.area, written by vbsp).
+/// </summary>
+public readonly record struct MaterialFaces(int Faces, int Bumped, double Area = 0)
+{
+    /// <summary>1 unit = 1 inch.</summary>
+    public const double SquareMetresPerUnit = 0.0254 * 0.0254;
+}
 
 /// <summary>
 /// Which maps the game loads use which world materials (cubemap and WVT patches count as their base material).
@@ -19,7 +26,7 @@ public readonly record struct MaterialFaces(int Faces, int Bumped);
 public sealed partial class MapMaterialIndex(string cacheFile)
 {
     public const int SurfBumpLight = 0x800;
-    private const int Version = 1;
+    private const int Version = 2; // 2: face area (20 Nov)
 
     [GeneratedRegex(@"^maps/[^/]+/(.+?)(?:_-?\d+_-?\d+_-?\d+|_wvt_patch)$", RegexOptions.CultureInvariant)]
     private static partial Regex PatchRe();
@@ -75,7 +82,9 @@ public sealed partial class MapMaterialIndex(string cacheFile)
             }
 
             var cur = res.GetValueOrDefault(n.Name);
-            res[n.Name] = new MaterialFaces(cur.Faces + 1, cur.Bumped + (n.Bump ? 1 : 0));
+            var area = BinaryPrimitives.ReadSingleLittleEndian(fc[((f * 56) + 24)..]);
+            res[n.Name] = new MaterialFaces(cur.Faces + 1, cur.Bumped + (n.Bump ? 1 : 0),
+                cur.Area + (float.IsFinite(area) && area > 0 ? area : 0));
         }
 
         return res;
@@ -98,7 +107,8 @@ public sealed partial class MapMaterialIndex(string cacheFile)
             Dictionary<string, MaterialFaces> mats;
             if (cache[map] is JsonObject e && (string?)e["stamp"] == stamp && e["mats"] is JsonObject jm)
             {
-                mats = jm.ToDictionary(kv => kv.Key, kv => new MaterialFaces((int)kv.Value![0]!, (int)kv.Value![1]!), StringComparer.Ordinal);
+                mats = jm.ToDictionary(kv => kv.Key, kv => new MaterialFaces((int)kv.Value![0]!, (int)kv.Value![1]!, (double)kv.Value![2]!),
+                    StringComparer.Ordinal);
             }
             else
             {
@@ -114,7 +124,7 @@ public sealed partial class MapMaterialIndex(string cacheFile)
             var j = new JsonObject();
             foreach (var (k, v) in mats.OrderBy(x => x.Key, StringComparer.Ordinal))
             {
-                j[k] = new JsonArray(v.Faces, v.Bumped);
+                j[k] = new JsonArray(v.Faces, v.Bumped, Math.Round(v.Area, 1, MidpointRounding.ToEven));
             }
 
             outMaps[map] = new JsonObject { ["stamp"] = stamp, ["mats"] = j };

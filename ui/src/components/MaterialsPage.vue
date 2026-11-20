@@ -1,17 +1,17 @@
 <script setup lang="ts">
 /**
  * „Poly Haven materials“ (user 20 Nov): every deployed Poly Haven material measured against the reference
- * (woodfloor005a/008a: mean reflection ~0.03, fixed reflection map). A row opens the „deployed material“ window –
- * also for materials without an F7 task.
+ * (woodfloor005a/008a: mean reflection ~0.03, fixed reflection map), largest area in the maps first. A row opens the
+ * „deployed material“ window – also for materials without an F7 task.
  */
 import { computed, h, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NAlert, NButton, NDataTable, NSpace, NTag, NText, type DataTableColumns } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import DeployedMaterialDialog from './DeployedMaterialDialog.vue'
-import { STATE_ORDER, stateType, type MaterialGloss } from './relief'
+import { stateType, type MaterialGloss } from './relief'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const rows = ref<MaterialGloss[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -20,11 +20,13 @@ const current = ref<MaterialGloss | null>(null)
 /** Only materials that are not like the reference. */
 const onlyOff = ref(false)
 
+/** Largest area first (user 20 Nov) – the materials that matter most in the game are on top. */
 const visible = computed(() =>
   (onlyOff.value ? rows.value.filter((r) => r.state !== 'Ok' && r.state !== 'Matte' && r.state !== 'Metal') : rows.value)
     .slice()
-    .sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state) || a.material.localeCompare(b.material)),
+    .sort((a, b) => b.area - a.area || a.material.localeCompare(b.material)),
 )
+const areaFormat = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }))
 
 async function load(): Promise<void> {
   loading.value = true
@@ -44,6 +46,8 @@ function openRow(r: MaterialGloss): void {
 }
 
 const columns = computed<DataTableColumns<MaterialGloss>>(() => [
+  { title: t('mats.area'), key: 'area', align: 'right', render: (r) => areaFormat.value.format(r.area) },
+  { title: t('mats.maps'), key: 'maps', align: 'right' },
   { title: t('mats.material'), key: 'material' },
   { title: t('mats.asset'), key: 'asset' },
   { title: t('mats.mask'), key: 'mask', render: (r) => r.deployed.maskMean.toFixed(3) },

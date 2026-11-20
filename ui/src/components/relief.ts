@@ -84,10 +84,12 @@ export interface MaterialGloss {
   aoMask: boolean
   /** Task folder of the material, null = no F7 task. */
   folder: string | null
+  /** Square metres in all maps the game loads (with renamed copies of the same texture). */
+  area: number
+  /** Number of maps that use it. */
+  maps: number
 }
 
-/** List order: what needs work first. */
-export const STATE_ORDER: GlossState[] = ['EmptyMask', 'Weak', 'Strong', 'LocalCubemap', 'Ok', 'Metal', 'Matte']
 
 export function stateType(s: GlossState): 'success' | 'warning' | 'error' | 'info' | 'default' {
   return s === 'Ok' ? 'success' : s === 'EmptyMask' ? 'error' : s === 'Matte' || s === 'Metal' ? 'default' : 'warning'

@@ -40,8 +40,10 @@ public sealed record DeployedGloss(double MaskMean, double Tint, string? Envmap)
     public bool LocalCubemap => string.Equals(Envmap, "env_cubemap", StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>One row of the „Poly Haven materials“ list.</summary>
-public sealed record MaterialGloss(string Material, string Asset, string? Profile, DeployedGloss Deployed, GlossState State, bool AoMask);
+/// <summary>One row of the „Poly Haven materials“ list; <c>Area</c> = square metres in all maps the game loads, with renamed
+/// copies of the same texture (005n, relief variants), <c>Maps</c> = how many maps.</summary>
+public sealed record MaterialGloss(string Material, string Asset, string? Profile, DeployedGloss Deployed, GlossState State, bool AoMask,
+    double Area = 0, int Maps = 0);
 
 /// <summary>
 /// Measures the deployed gloss of Poly Haven materials (custom_src\pbr_surfaces): the mask is the alpha of
@@ -121,6 +123,63 @@ public static partial class DeployedGlossReader
             : gloss.Strength > OkHigh ? GlossState.Strong
             : gloss.LocalCubemap ? GlossState.LocalCubemap
             : GlossState.Ok;
+    }
+
+    [GeneratedRegex("\"?\\$basetexture\"?\\s+\"?([^\"\\s]+)", RegexOptions.IgnoreCase)]
+    private static partial Regex BaseTextureRx();
+
+    /// <summary>
+    /// Area (m²) and number of maps per surveyed material: its own faces plus faces of every other world material whose
+    /// winning VMT (custom_src) uses the same <c>pbr_surfaces/&lt;tag&gt;</c> base texture – map renames like 005n/005r
+    /// and the relief variants.
+    /// </summary>
+    public static IReadOnlyList<MaterialGloss> WithArea(IReadOnlyList<MaterialGloss> rows, GameFileSystem fs,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, MaterialFaces>> index)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(fs);
+        ArgumentNullException.ThrowIfNull(index);
+        var byTex = rows.ToDictionary(r => PolyHavenPaths.OutDir + "/" + r.Material.Replace('/', '_'), r => r.Material, StringComparer.OrdinalIgnoreCase);
+        var owner = rows.ToDictionary(r => r.Material, r => r.Material, StringComparer.Ordinal);
+        foreach (var name in index.Values.SelectMany(m => m.Keys).Distinct(StringComparer.Ordinal))
+        {
+            if (owner.ContainsKey(name))
+            {
+                continue;
+            }
+
+            var rel = $"materials/{name}.vmt";
+            if (fs.Winner(rel) is not { Kind: SourceKind.Dir } src)
+            {
+                continue;
+            }
+
+            if (BaseTextureRx().Match(GamePath.DecodeText(src.Read(rel))) is { Success: true } m
+                && byTex.TryGetValue(m.Groups[1].Value.Replace('\\', '/'), out var mat))
+            {
+                owner[name] = mat;
+            }
+        }
+
+        var area = new Dictionary<string, double>(StringComparer.Ordinal);
+        var maps = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var (map, mats) in index)
+        {
+            foreach (var (name, f) in mats)
+            {
+                if (owner.TryGetValue(name, out var mat))
+                {
+                    area[mat] = area.GetValueOrDefault(mat) + (f.Area * MaterialFaces.SquareMetresPerUnit);
+                    (maps.TryGetValue(mat, out var set) ? set : maps[mat] = new HashSet<string>(StringComparer.Ordinal)).Add(map);
+                }
+            }
+        }
+
+        return rows.Select(r => r with
+        {
+            Area = Math.Round(area.GetValueOrDefault(r.Material), 1, MidpointRounding.ToEven),
+            Maps = maps.TryGetValue(r.Material, out var s) ? s.Count : 0,
+        }).OrderByDescending(r => r.Area).ThenBy(r => r.Material, StringComparer.Ordinal).ToList();
     }
 
     /// <summary>The HL2 original (the first provider that is neither pbr_surfaces nor 0_fixes) has <c>$envmap</c>.</summary>

@@ -388,7 +388,7 @@
     "title": "Poly Haven materials",
     "refresh": "Measure again",
     "onlyOff": "Only off the reference",
-    "hint": "Measured from the deployed textures: reflection strength = mean gloss mask × gloss. Reference (woodfloor005a/008a, d2_coast_07): about 0.03 with the fixed reflection map. Click a row to adjust the material.",
+    "hint": "Largest area in the maps first. Measured from the deployed textures: reflection strength = mean gloss mask × gloss. Reference (woodfloor005a/008a, d2_coast_07): about 0.03 with the fixed reflection map. The area counts renamed copies of the same texture too (e.g. 005n). Click a row to adjust the material.",
     "material": "Material",
     "asset": "Asset",
     "mask": "Mask",
@@ -399,6 +399,8 @@
     "reflectFixed": "fixed",
     "state": "State",
     "task": "F7",
-    "hasTask": "task"
+    "hasTask": "task",
+    "area": "Area m²",
+    "maps": "Maps"
   }
 }

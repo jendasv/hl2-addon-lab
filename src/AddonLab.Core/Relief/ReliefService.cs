@@ -101,7 +101,13 @@ public sealed class ReliefService(PolyHavenInstall ph, Func<GameFileSystem> game
     }
 
     /// <summary>Every deployed Poly Haven material measured against the reference (the „Poly Haven materials“ list).</summary>
-    public IReadOnlyList<MaterialGloss> Survey() => DeployedGlossReader.Survey(ReadText(ph.Paths.Recipes), ph.Paths.CustomSrc);
+    /// <remarks>Sorted by area in the maps, largest first (user 20 Nov); the first call scans all maps (~10 s, then cached).</remarks>
+    public IReadOnlyList<MaterialGloss> Survey(CancellationToken cancellationToken)
+    {
+        var fs = game();
+        return DeployedGlossReader.WithArea(DeployedGlossReader.Survey(ReadText(ph.Paths.Recipes), ph.Paths.CustomSrc), fs,
+            Index.Build(fs, cancellationToken));
+    }
 
     /// <summary>The window for a material – with or without an F7 task (<paramref name="sample"/> = the task's map).</summary>
     public ReliefInfo InfoFor(string material, string? sample, bool hasTask, CancellationToken cancellationToken)
