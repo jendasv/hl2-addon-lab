@@ -361,12 +361,19 @@ public sealed partial class TaskMaker(
     private readonly MapFiles _baseMaps = new(baseFs, baseFs);
     private readonly Dictionary<string, BspMap?> _baseBsp = new(StringComparer.Ordinal);
 
-    /// <summary>The original HL2 map (base file system only, without our <c>0_fixes</c> edits).</summary>
+    /// <summary>
+    /// The map our <c>0_fixes</c> copy was made from: the first game provider that is not <c>0_fixes</c>
+    /// (<c>tools\bsp_rename.py game_bsp</c> – an addon may ship its own recompiled map with different geometry,
+    /// 25 Nov: d1_trainstation_01 from zz_merged, plasterceiling008s), else the HL2 original.
+    /// </summary>
     private BspMap? BaseBsp(string map)
     {
         if (!_baseBsp.TryGetValue(map, out var b))
         {
-            b = _baseMaps.Load(map) is { } raw ? new BspMap(raw) : null;
+            var rel = $"maps/{map}.bsp";
+            var src = game.Providers(rel).FirstOrDefault(s => !string.Equals(s.Label, "0_fixes", StringComparison.OrdinalIgnoreCase));
+            var raw = src is not null ? src.Read(rel) : _baseMaps.Load(map);
+            b = raw is not null ? new BspMap(raw, oracle) : null;
             _baseBsp[map] = b;
         }
 
@@ -381,7 +388,7 @@ public sealed partial class TaskMaker(
         }
 
         var raw = maps.Load(map);
-        return raw is null ? null : _bsp[map] = new BspMap(raw);
+        return raw is null ? null : _bsp[map] = new BspMap(raw, oracle);
     }
 
     /// <summary>Newest <c>*.jpg</c> in the screenshot folder younger than 120 s (tie: first in folder order).</summary>

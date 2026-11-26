@@ -164,3 +164,9 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
 - **Modální okna Naive UI jsou mimo kořen aplikace (19. 11.) [ověřeno uživatelem: rámeček nebyl vidět]**: `n-modal`
   se teleportuje do `<body>`, proměnné `--al-*` z `.al-dark` na kořenovém divu tam neplatí → `var(--al-border)` je
   prázdné a rámeček chybí. Proměnné jsou proto i na `:root` / `.al-dark-root`; v oknech je jistější `useThemeVars()`.
+- **BSP `side` neotáčet rovinu (25. 11.) [ověřeno: d1_trainstation_01, 5319 ploch (0,0) a 3714 (1,1) pro (planenum&1, side)]**:
+  `side` je jen kopie `planenum & 1`, rovina z `planenum` už míří k přední straně. Orákulum `povrch.py` ji podle `side`
+  otáčí znovu → ~41 % ploch (stropy, stěny k -x/-y) má normálu obráceně a paprsek F7 je netrefí (strop `plasterceiling008s`
+  na nádraží: „bez HL2 textury“, úkol nevznikl). `BspMap(raw, oracle)` otáčí jen pro paritu.
+- **Původní mapa k naší kopii = hra bez `0_fixes` (25. 11.)**: `bsp_rename.py` kopíruje vítěze bez `0_fixes`, u nádraží
+  překompilovanou mapu addonu (`zz_merged`, jiná geometrie než HL2). `TaskMaker.BaseBsp` bere tutéž, HL2 jen záložně.

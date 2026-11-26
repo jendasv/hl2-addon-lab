@@ -35,7 +35,7 @@ public sealed class BspParityTests
         CorpusFingerprint.RequireFresh();
         var raw = Maps.Value.Load(map);
         Assert.SkipWhen(raw is null, $"Map {map} not found in the game.");
-        return new BspMap(raw!);
+        return new BspMap(raw!, oracle: true);
     }
 
     private static string FacesText(BspMap bsp)
@@ -155,7 +155,7 @@ public sealed class BspParityTests
                 var r = new JsonObject { ["log"] = name, ["line"] = ev.Line, ["material"] = ev.Material, ["mapa"] = mp };
                 if (raw is not null && ev.Ang is not null)
                 {
-                    var bsp = new BspMap(raw);
+                    var bsp = new BspMap(raw, oracle: true);
                     var eye = new Vec3(ev.Pos![0], ev.Pos[1], ev.Pos[2] + BspMap.Eye);
                     var (center, near) = bsp.Cone(eye, ev.Ang);
                     r["center"] = new JsonArray(center.Take(8).Select(h => (JsonNode?)HitJson(h)).ToArray());

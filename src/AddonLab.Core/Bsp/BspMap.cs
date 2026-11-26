@@ -38,9 +38,21 @@ public sealed class BspMap
     private const int OverlaySize = 352;
 
     private readonly byte[] _raw;
+    private readonly bool _oracle;
     private IReadOnlyList<BspFace>? _faces;
 
-    public BspMap(byte[] raw) => _raw = raw ?? throw new ArgumentNullException(nameof(raw));
+    /// <param name="raw">The BSP file.</param>
+    /// <param name="oracle">
+    /// true = the oracle's face orientation (<c>povrch.py</c> flips the plane when <c>side</c> is set). App deviation (25 Nov):
+    /// <c>side</c> is only <c>planenum &amp; 1</c> (verified on d1_trainstation_01: 5319 faces (0,0), 3714 faces (1,1), nothing
+    /// else), the referenced plane already faces the front – flipping it turned 41 % of the faces (ceilings, walls facing
+    /// -x/-y) away from the player and the ray never hit them.
+    /// </param>
+    public BspMap(byte[] raw, bool oracle = false)
+    {
+        _raw = raw ?? throw new ArgumentNullException(nameof(raw));
+        _oracle = oracle;
+    }
 
     /// <summary><c>lump(raw, i)</c>.</summary>
     public ReadOnlySpan<byte> Lump(int i)
@@ -95,7 +107,7 @@ public sealed class BspMap
 
             var plane = pl[(pn * 20)..];
             double nx = F(plane, 0), ny = F(plane, 4), nz = F(plane, 8), dist = F(plane, 12);
-            if (side != 0)
+            if (_oracle && side != 0)
             {
                 (nx, ny, nz, dist) = (-nx, -ny, -nz, -dist);
             }
