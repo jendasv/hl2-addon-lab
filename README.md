@@ -1,93 +1,94 @@
-# AddonLab Povrchy
+# AddonLab Surfaces
 
-Aplikace pro Windows 11, která usnadňuje výměnu textur povrchů map v **Half-Life 2: MMod** (Source SDK 2013 SP).
-Ve hře zmáčkneš **F7** na povrchu, aplikace z toho založí úkol. U úkolu vybereš novou texturu (vlastní obrázek z
-generátoru, materiál Poly Haven nebo texturu z addonu workshopu), porovnáš ji s originálem a jedním tlačítkem nasadíš do hry.
+A Windows 11 app that makes it easy to replace map surface textures in **Half-Life 2: MMod** (Source SDK 2013 SP).
+Press **F7** on a surface in the game and the app creates a task from it. For the task you pick a new texture (your own
+image from an image generator, a Poly Haven material or a texture from a Workshop addon), compare it with the original
+and deploy it into the game with one click.
 
-- **GUI** `AddonLab.exe` (WPF + WebView2, UI ve Vue 3) a **CLI** `al.exe` nad společným jádrem (.NET 10)
-- česky i anglicky (přepínání v aplikaci)
-- nic se nemaže – přepsané a odebrané soubory se přesouvají do `removed\`, vše jde vrátit
+- **GUI** `AddonLab.exe` (WPF + WebView2, UI in Vue 3) and **CLI** `al.exe` on a shared core (.NET 10)
+- English and Czech (switchable in the app)
+- nothing is deleted – overwritten and removed files are moved to `removed\`, everything can be undone
 
-![Hlavní okno – úkoly vlevo, detail vrstvy vpravo](docs/images/main.png)
+![Main window – tasks on the left, layer detail on the right](docs/images/main.png)
 
-## Rozhraní
+## Interface
 
-- **Horní lišta** – menu (nastavení, materiály Poly Haven), stav hry, zámek nasazení, přepínač hlídače F7, odkaz
-  na Události a spuštění hry (HL2 / Epizoda 1 / Epizoda 2).
-- **Vlevo Úkoly** – složky vzorků F7 a jejich vrstvy se stavem a náhledem; filtr podle stavu a mapy, hledání.
-  Nad seznamem lišta obrázků připravených k nasazení.
-- **Vpravo detail vrstvy** – vše k vybrané vrstvě (viz níže).
-- **Dole konzole agenta** – Claude Code CLI pro úsudek nad obrázkem a textem.
-- **Flash zpráva** – výsledek každé akce (hotovo / pozor / chyba) se na 3 s ukáže pod lištou v barevném boxu
-  s krátkým zvukem a zapíše se do **Událostí**.
+- **Top bar** – menu (settings, Poly Haven materials), F7 watcher switch, Events, game state, deploy lock and game
+  launcher (HL2 / Episode 1 / Episode 2).
+- **Tasks (left)** – F7 sample folders and their layers with state and preview; filter by state and map, search.
+  Above the list: images ready to install.
+- **Layer detail (right)** – everything about the selected layer (see below).
+- **Agent console (bottom)** – Claude Code CLI for judgement over images and text.
+- **Flash message** – the result of every action (done / warning / error) shows for 3 s under the top bar in a
+  coloured box with a short chime, and is written to **Events**.
 
-## Úkol a jeho stavy
+## Task and its states
 
-Jeden vzorek F7 = jedna složka úkolu, každý zasažený materiál (i vrstvy prolínání) = jedna vrstva. Stav vrstvy:
+One F7 sample = one task folder, every hit material (blend layers included) = one layer. Layer states:
 
-| stav | význam |
+| state | meaning |
 |---|---|
-| čeká na obrázek | úkol založen, prompt připraven |
-| zdroj hotový | obrázek zpracovaný na texturu, čeká na nasazení |
-| čeká na zavření hry | nasazení proběhne až po zavření hry |
-| nasazeno | textura je ve hře (ověřeno „lisi se 0“) |
-| chyba zpracování / chyba nasazení | detail v logu vrstvy |
+| waiting for image | task created, prompt ready |
+| source ready | image processed into a texture, waiting for deploy |
+| waiting for game to close | deploy runs once the game is closed |
+| deployed | the texture is in the game (verified: "lisi se 0" = no difference) |
+| processing failed / deploy failed | details in the layer log |
 
-## Detail vrstvy
+## Layer detail
 
-Detail je vidět vpravo na hlavním okně nahoře.
+The detail is shown on the right of the main window above.
 
-- **Záhlaví** – materiál, stav, mapa, `setpos` ke zkopírování (kam se ve hře postavit) a náhledy: originál HL2,
-  co je nasazeno, záběr hry při F7, screenshot.
-- **Instalované povrchy** – dlaždice všeho, co pro vrstvu existuje: vložené obrázky, Poly Haven, addony.
-  Štítek **Nasazeno / Archiv / Nenasazeno**, tlačítka **Nasadit**, **Jen zpracovat**, **Znovu instalovat**.
-  Obrázek vložíš přes Ctrl+V nebo přetažením. U textur 2:1 se z vloženého obrázku vybírá oblast v editoru.
-- **Porovnání** – posuvník, vedle sebe nebo dlaždice 3×3 (je vidět opakování), tlačítko **Zvětšit (2k)**.
-- **Prompt pro generátor** – hotové zadání pro generátor obrázků (měřítko, ráz, rozvržení), **Kopírovat** a
-  **Upřesnit Claudem** (agent prohlédne screenshot a navrhne lepší prompt).
+- **Header** – material, state, map, `setpos` to copy (where to stand in the game) and previews: HL2 original,
+  new texture, the game at sample time (F7), screenshot.
+- **Installed surfaces** – tiles of everything that exists for the layer: pasted images, Poly Haven, addons.
+  Label **Deployed / Archive / Not deployed**, buttons **Deploy**, **Process only**, **Install again**.
+  Paste an image with Ctrl+V or drop it. For 2:1 textures a region of the pasted image is picked in an editor.
+- **Comparison** – slider, side by side or 3×3 tiles (shows repetition), **Enlarge (2k)** button.
+- **Prompt for the image generator** – a ready prompt (scale, mood, layout), **Copy prompt** and
+  **Refine with Claude** (the agent looks at the screenshot and suggests a better prompt).
 
-![Porovnání ve 2k](docs/images/compare.png)
+![Comparison at 2048 px](docs/images/compare.png)
 
-![Prompt pro generátor a konzole agenta](docs/images/prompt.png)
+![Prompt for the image generator and the agent console](docs/images/prompt.png)
 
-## Zdroje nové textury
+## Sources of a new texture
 
-### Instalovat z addonu
+### Install from addon
 
-![Instalovat z addonu](docs/images/addons.png)
+![Install from addon](docs/images/addons.png)
 
-Pravidlo „nejdřív addony“: tlačítko **Instalovat z addonu (N)** ukáže všechny addony workshopu (a rezervy), které
-mají tento materiál. U každého je rozměr, shoda s originálem HL2, verdikt (lepší / bez přínosu / rozmazaná / jiný
-obsah) a úplnost (chybí-li textura, instalovat nejde). **Porovnat** ukáže kandidáta ve 2048 px vedle toho, co je
-teď ve hře, nebo vedle originálu. **Instalovat** zkopíruje soubory do `custom_src\hd_ws_<id>` a nasadí je.
+Rule "addons first": the **Install from addon (N)** button shows every Workshop addon (and the addon reserve) that has
+this material. Each tile shows size, match with the HL2 original, verdict (better / no gain / blurry / different
+content) and completeness (a missing texture blocks the install). **Compare** shows the candidate at 2048 px next to
+what is in the game now, or next to the original. **Install** copies its files into `custom_src\hd_ws_<id>` and deploys.
 
 ### Poly Haven
 
 ![Poly Haven](docs/images/polyhaven.png)
 
-Výběr CC0 materiálu z polyhaven.com seřazený podle velikosti, náhled ve stejném měřítku jako ve hře, otočení,
-odrazy a lesk. Po nasazení jde v okně **Nasazený materiál** doladit masku lesku a reliéf (normálová mapa
-s přepočtem osvětlení map). Přehled všech nasazených materiálů je v menu **Materiály Poly Haven**.
+Pick a CC0 material from polyhaven.com, sorted by area, previewed at the same scale as in the game, with rotation,
+reflections and gloss. After deploy, the **Deployed material** window tunes the gloss mask and relief (normal map
+with map lighting recomputed). All deployed materials are listed in the **Poly Haven materials** menu.
 
-### Vlastní obrázek
+### Own image
 
-Obrázek z generátoru (podle promptu) se vloží do Instalovaných povrchů. **Nasadit** ho převede na bezešvou texturu
-(AI upscale, VTF) a nasadí.
+An image from the generator (made from the prompt) is pasted into Installed surfaces. **Deploy** turns it into a
+seamless texture (AI upscale, VTF) and deploys it.
 
-## Nasazení
+## Deploy
 
-Nasazuje se jen se zavřenou hrou a pod zámkem `out\deploy.lock`, takže dvě nasazení nikdy neběží najednou. Pořadí:
-kontrola před změnou → kontrola masek → opravy a měřítko → kontrola po změně → sestavení VPK → ověření, že hra
-vidí totéž co zdroj („lisi se 0“). Průběh kroků je vidět u tlačítka.
+Deploys run only with the game closed and under the lock `out\deploy.lock`, so two deploys never run at once. Order:
+check before → mask audit → fixes and scale → check after → VPK build → verify the game sees the same files as the
+source ("lisi se 0"). Progress of the steps is shown next to the button.
 
-## Sestavení
+## Build
 
 ```
-build.cmd          # vše: lint, typy, testy, build (Release)
-build.cmd fast     # bez npm ci a dotnet format
+build.cmd          # everything: lint, types, tests, build (Release)
+build.cmd fast     # without npm ci and dotnet format
 ```
 
-Potřeba: .NET 10 SDK, Node.js, WebView2, Python z LibreOffice a nástroje v `C:\addonlab\tools\` (pipeline nasazení).
-CLI: `al --help` (např. `al addons candidates <materiál>`, `al installed list <materiál>`).
+Requires: .NET 10 SDK, Node.js, WebView2, LibreOffice's Python and the tools in `C:\addonlab\tools\` (deploy pipeline).
+CLI: `al --help` (e.g. `al addons candidates <material>`, `al installed list <material>`).
 
-Plán a stav vývoje: [PLAN.md](PLAN.md) · specifikace: [docs/spec](docs/spec) · pravidla pro Claude: [CLAUDE.md](CLAUDE.md)
+Plan and status (Czech): [PLAN.md](PLAN.md) · specs: [docs/spec](docs/spec) · rules for Claude: [CLAUDE.md](CLAUDE.md)
