@@ -7,6 +7,7 @@ import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
 import { MSG_RPC_RESULT, setTestHook } from '../src/host/rpc'
 import { useTasksStore } from '../src/stores/tasks'
+import { useFlashStore } from '../src/stores/flash'
 
 afterEach(() => {
   setTestHook(null)
@@ -45,7 +46,8 @@ describe('region editor', () => {
     expect(sent.find((r) => r.method === 'image.crop')).toMatchObject({
       params: { folder: 'concrete_wall', material: 'concrete/wall', image: 'wall_zdroj_01.png', x: 11, y: 0, w: 1002, h: 501 },
     })
-    expect(document.body.textContent).toContain('wall_03.png')
+    // results go to the global flash message
+    expect(useFlashStore().current?.text).toContain('wall_03.png')
     expect(show.value).toBe(true)
 
     ;(document.querySelector('[data-test="region-close"]') as HTMLButtonElement).click()

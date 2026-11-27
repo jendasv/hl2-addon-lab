@@ -23,6 +23,10 @@ Spouštěj `"{al}" …` (nápověda `"{al}" --help`, u příkazů `--help`):
   `relief info|apply` fungují i pro materiál bez úkolu F7
 - `relief info <materiál>` – nasazený materiál z Poly Haven: lesk, maska lesku, mapy s materiálem a reliéfem;
   `relief apply <materiál> [--map m]… [--none] [--gloss x] [--env uvnitr|venku] [--reflect uvnitr|venku|mapa] [--ao on|off] [--strength k]` – nasadí (jen se zavřenou hrou, vrad ~3 min/mapa)
+- `installed list <materiál>` – instalované povrchy vrstvy (obrázky, Poly Haven, addony) se stavem nasazeno / archiv /
+  nenasazeno; `installed reinstall <materiál> --addon <složka>` – vrátí verzi z addonu (jen se zavřenou hrou, nasadí)
+- `addons candidates <materiál>` – kandidáti z addonů workshopu (rozměr, shoda s HL2, verdikt, úplnost, nasazeno);
+  `addons install <materiál> --id <id workshopu>` – zkopíruje do `custom_src\hd_ws_<id>` a nasadí (jen se zavřenou hrou)
 - `settings …` – nastavení aplikace
 
 ## Kde co je

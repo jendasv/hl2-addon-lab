@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { NAlert, NButton, NCard, NDynamicTags, NForm, NFormItem, NInput, NSelect, NSpace, NSpin, NSwitch, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import LanguageSwitcher from './LanguageSwitcher.vue'
+import { useFlashStore } from '../stores/flash'
 
 /** Mirrors `AddonLab.Host.Ui.SettingsView` / `SettingsInfo`. */
 interface SettingsView {
@@ -41,7 +42,10 @@ const form = ref<SettingsView | null>(null)
 const openaiKey = ref('')
 const loading = ref(false)
 const saving = ref(false)
-const message = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
+/** Settings could not be loaded: shown in place of the form. */
+const loadError = ref<string | null>(null)
 
 const modelOptions = computed(() =>
   (info.value?.models ?? []).map((m) => ({
@@ -66,8 +70,10 @@ async function load(): Promise<void> {
   loading.value = true
   try {
     take(await call<SettingsInfo>('settings.get'))
+    loadError.value = null
   } catch (e) {
-    message.value = { ok: false, text: errorText(e) }
+    loadError.value = errorText(e)
+    flash.error(loadError.value)
   } finally {
     loading.value = false
   }
@@ -76,14 +82,13 @@ async function load(): Promise<void> {
 async function save(): Promise<void> {
   if (!form.value) return
   saving.value = true
-  message.value = null
   try {
     const secrets = openaiKey.value !== '' ? { openai: openaiKey.value } : undefined
     take(await call<SettingsInfo>('settings.save', { settings: form.value, secrets }))
     openaiKey.value = ''
-    message.value = { ok: true, text: t('settings.saved') }
+    flash.success(t('settings.saved'))
   } catch (e) {
-    message.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     saving.value = false
   }
@@ -93,9 +98,9 @@ async function removeKey(): Promise<void> {
   if (!form.value) return
   try {
     take(await call<SettingsInfo>('settings.save', { settings: form.value, secrets: { openai: '' } }))
-    message.value = { ok: true, text: t('settings.keyRemoved') }
+    flash.success(t('settings.keyRemoved'))
   } catch (e) {
-    message.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   }
 }
 
@@ -268,20 +273,12 @@ onMounted(load)
           {{ t('settings.revert') }}
         </n-button>
       </n-space>
-      <n-alert
-        v-if="message"
-        :type="message.ok ? 'success' : 'error'"
-        closable
-        @close="message = null"
-      >
-        {{ message.text }}
-      </n-alert>
     </n-space>
     <n-alert
-      v-else-if="message"
+      v-else-if="loadError"
       type="error"
     >
-      {{ message.text }}
+      {{ loadError }}
     </n-alert>
   </n-spin>
 </template>

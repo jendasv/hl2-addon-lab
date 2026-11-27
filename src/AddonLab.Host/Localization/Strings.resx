@@ -709,4 +709,76 @@
   <data name="cli.relief.reflectFixed" xml:space="preserve">
     <value>fixed</value>
   </data>
+  <data name="event.AddonReinstalled" xml:space="preserve">
+    <value>{0}: addon {1} installed again</value>
+  </data>
+  <data name="cli.installed.description" xml:space="preserve">
+    <value>Installed surfaces of a layer (images, Poly Haven, addons) and installing one again</value>
+  </data>
+  <data name="cli.installed.list.description" xml:space="preserve">
+    <value>List the installed surfaces of the layer with their state</value>
+  </data>
+  <data name="cli.installed.reinstall.description" xml:space="preserve">
+    <value>Install an addon's version of the layer again (its files back from removed\, deploy)</value>
+  </data>
+  <data name="cli.installed.addon" xml:space="preserve">
+    <value>Addon folder in custom_src (as the list shows it)</value>
+  </data>
+  <data name="cli.installed.row" xml:space="preserve">
+    <value>{0,-10} {1,-12} {2,-36} {3}</value>
+  </data>
+  <data name="cli.installed.none" xml:space="preserve">
+    <value>Nothing installed and no images for {0}.</value>
+  </data>
+  <data name="cli.installed.kind.image" xml:space="preserve">
+    <value>image</value>
+  </data>
+  <data name="cli.installed.kind.polyhaven" xml:space="preserve">
+    <value>Poly Haven</value>
+  </data>
+  <data name="cli.installed.kind.addon" xml:space="preserve">
+    <value>addon</value>
+  </data>
+  <data name="cli.installed.state.deployed" xml:space="preserve">
+    <value>deployed</value>
+  </data>
+  <data name="cli.installed.state.archive" xml:space="preserve">
+    <value>archive</value>
+  </data>
+  <data name="cli.installed.state.notDeployed" xml:space="preserve">
+    <value>not deployed</value>
+  </data>
+  <data name="event.AddonInstalled" xml:space="preserve">
+    <value>{0}: workshop addon {2} installed into {1}</value>
+  </data>
+  <data name="reserve.verdict.notInHl2" xml:space="preserve">
+    <value>not in HL2</value>
+  </data>
+  <data name="reserve.verdict.error" xml:space="preserve">
+    <value>decode error</value>
+  </data>
+  <data name="cli.addons.description" xml:space="preserve">
+    <value>Candidates of a layer from workshop addons and their install</value>
+  </data>
+  <data name="cli.addons.candidates.description" xml:space="preserve">
+    <value>List the candidates (size, match with HL2, completeness)</value>
+  </data>
+  <data name="cli.addons.install.description" xml:space="preserve">
+    <value>Install a candidate into custom_src\hd_ws_&lt;id&gt; and deploy</value>
+  </data>
+  <data name="cli.addons.id" xml:space="preserve">
+    <value>Workshop id of the addon (as the list shows it)</value>
+  </data>
+  <data name="cli.addons.row" xml:space="preserve">
+    <value>{0,-12} {1,-28} {2,11} {3,6} {4,-18} {5}</value>
+  </data>
+  <data name="cli.addons.none" xml:space="preserve">
+    <value>No workshop addon has {0}.</value>
+  </data>
+  <data name="cli.addons.deployed" xml:space="preserve">
+    <value>deployed</value>
+  </data>
+  <data name="cli.addons.incomplete" xml:space="preserve">
+    <value>incomplete: {0}</value>
+  </data>
 </root>

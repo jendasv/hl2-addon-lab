@@ -97,6 +97,59 @@ public sealed class UiHostTests : IDisposable
     }
 
     [Fact]
+    public void Installed_surfaces_show_images_Poly_Haven_and_addons_with_deployed_archive_and_not_deployed()
+    {
+        var tasks = Path.Combine(_root, "povrchy");
+        var surfaces = Path.Combine(_root, "surfaces");
+        var custom = Path.Combine(_root, "custom_src");
+        var dir = Path.Combine(tasks, "wood_floor");
+        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(surfaces);
+        File.WriteAllText(Path.Combine(dir, "ukol_floor.json"), """
+            {"material": "wood/floor", "role": "povrch", "soubor": "floor", "rozbor": {"basetex": "wood/floor"},
+             "stav": "NASAZENO 13. 11. 21:27 (Poly Haven planks; lisi se 0)", "obrazek": "floor_02.png",
+             "polyhaven": {"asset": "planks", "otoceni": 90, "prostredi": "uvnitr", "lesk": 0.03, "datum": "2026-11-13 21:27"},
+             "nasazeni": [
+              {"druh": "addon", "addon": "hd_ab_rezerva", "soubory": [], "datum": "2026-11-01 10:00"},
+              {"druh": "polyhaven", "asset": "old_wood", "datum": "2026-11-05 10:00"},
+              {"druh": "obrazek", "obrazek": "floor_02.png", "datum": "2026-11-10 10:00"},
+              {"druh": "polyhaven", "asset": "planks", "otoceni": 90, "prostredi": "uvnitr", "lesk": 0.03, "datum": "2026-11-13 21:27"}]}
+            """);
+        foreach (var f in new[] { "floor_01.png", "floor_02.png" })
+        {
+            File.WriteAllBytes(Path.Combine(surfaces, f), [1]);
+        }
+
+        File.WriteAllBytes(Path.Combine(dir, "novy_floor.png"), [1]);
+        var pbr = Path.Combine(custom, "pbr_surfaces", "materials", "wood", "floor.vmt");
+        Directory.CreateDirectory(Path.GetDirectoryName(pbr)!);
+        File.WriteAllText(pbr, "\"LightmappedGeneric\"\n{\n \"$basetexture\" \"pbr_surfaces/wood_floor\"\n}");
+        var q = new TaskQueries(tasks, surfaces, () => [], null, new AddonLab.Core.Install.SurfaceSources(custom));
+
+        var d = q.Detail("wood_floor", "wood/floor", "cs")!;
+
+        d.Installed!.Select(s => $"{s.State}:{s.Kind}:{s.Name}").Should().Equal(
+            "deployed:polyhaven:planks", "archive:image:floor_02.png", "archive:polyhaven:old_wood", "archive:addon:hd_ab_rezerva",
+            "notDeployed:image:floor_01.png");
+        var ph = d.Installed![0];
+        (ph.Rotate, ph.Env, ph.Tint, ph.Date).Should().Be((true, "uvnitr", 0.03, "2026-11-13 21:27"));
+        ph.Url.Should().StartWith("https://tasks.addonlab.local/wood_floor/novy_floor.png?v=", "the deployed look");
+        d.Installed![2].Url.Should().Be(TaskQueries.PolyHavenThumb("old_wood"));
+        d.Installed![3].Available.Should().BeFalse("no files and no backups are known");
+        d.PolyHaven.Should().Be("planks");
+
+        // an addon wins now (installed by hand): it is deployed, Poly Haven becomes archive
+        File.Delete(pbr);
+        var vtf = Path.Combine(custom, "hd_ab_rezerva", "materials", "wood", "floor.vtf");
+        Directory.CreateDirectory(Path.GetDirectoryName(vtf)!);
+        File.WriteAllBytes(vtf, [1]);
+        d = q.Detail("wood_floor", "wood/floor", "cs")!;
+        d.Installed!.Select(s => $"{s.State}:{s.Kind}:{s.Name}").First().Should().Be("deployed:addon:hd_ab_rezerva");
+        d.Installed!.Single(s => s.Name == "planks").State.Should().Be("archive");
+        d.PolyHaven.Should().BeNull("the preview label only names Poly Haven while it is in the game");
+    }
+
+    [Fact]
     public void Pasted_png_is_saved_under_the_next_free_number_and_non_png_is_refused()
     {
         var surfaces = Path.Combine(_root, "surfaces");

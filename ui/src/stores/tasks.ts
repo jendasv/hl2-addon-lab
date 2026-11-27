@@ -34,6 +34,28 @@ export interface SurfaceImage {
   modified: string
 }
 
+/** A tile of the card "Installed surfaces" (`InstalledSurface` on the host). */
+export interface InstalledSurface {
+  kind: 'image' | 'polyhaven' | 'addon'
+  /** Image file, Poly Haven asset id or addon folder. */
+  name: string
+  url: string | null
+  state: 'deployed' | 'archive' | 'notDeployed'
+  date: string | null
+  ready?: boolean
+  /** Poly Haven: parameters of the last install (for "install again"). */
+  rotate?: boolean | null
+  env?: string | null
+  tint?: number | null
+  /** Addon: its files (or their backups) still exist. */
+  available?: boolean
+}
+
+/** Key of a non-image tile in `RunningInstall.image` (only that tile spins). */
+export function installedKey(s: Pick<InstalledSurface, 'kind' | 'name'>): string {
+  return s.kind === 'image' ? s.name : `${s.kind}:${s.name}`
+}
+
 export interface LayerDetail {
   folder: string
   summary: LayerSummary
@@ -42,7 +64,6 @@ export interface LayerDetail {
   options: string[]
   images: Partial<Record<'hl2' | 'game' | 'new' | 'screen', string>>
   prompt: string | null
-  reserve: string | null
   layerText: string | null
   surfaces: SurfaceImage[]
   nextImage: string
@@ -56,6 +77,41 @@ export interface LayerDetail {
   sources?: SurfaceImage[]
   /** Note put in front of the prompt for the generator (2:1: a 1:1 image with two variants). */
   generatorNote?: string | null
+  /** Card "Installed surfaces": images, Poly Haven and addons with their state (older hosts: missing). */
+  installed?: InstalledSurface[]
+  /** Number of workshop addons with the layer's material (button "Install from addon"); older hosts: missing. */
+  addonCandidates?: number | null
+}
+
+/** A tile of the dialog "Install from addon" (`AddonCandidateView` on the host). */
+export interface AddonCandidate {
+  /** Workshop id. */
+  id: string
+  title: string | null
+  /** 512 px preview of its base texture. */
+  url: string | null
+  w: number
+  h: number
+  hl2W: number
+  /** Width of what the game shows now. */
+  curW: number
+  /** Match with the HL2 original (rezerva.py correlation), null = not rated. */
+  corr: number | null
+  /** `LEPSI`, `JINY OBSAH`, `ROZMAZANA`, `NEPRINOS`, `NOVA`, `CHYBA` (data) and its localized label. */
+  verdict: string | null
+  verdictLabel: string | null
+  fromReserve: boolean
+  /** Every texture its VMT uses exists (in the addon or the game); otherwise no install. */
+  complete: boolean
+  missing: string[]
+  deployed: boolean
+  /** custom_src folder that holds it (`hd_ws_<id>`, older installs). */
+  folder: string | null
+}
+
+/** Key of a workshop candidate in `RunningInstall.image`. */
+export function candidateKey(id: string): string {
+  return `ws:${id}`
 }
 
 /** The only ratio with source images and the region editor for now. */
@@ -186,7 +242,45 @@ export const useTasksStore = defineStore('tasks', () => {
     }
   }
 
-  /** Saves a pasted / dropped image (base64 PNG) as the layer's next `surfaces\<stem>_NN.png`. */
+  /**
+   * Installs a Poly Haven asset (with its last parameters) or an addon of the selected layer again; images use
+   * `install`. Answers when the deploy ends.
+   */
+  async function reinstall(item: InstalledSurface): Promise<OperationResult> {
+    const s = selected.value
+    if (!s) throw new Error('no layer selected')
+    if (item.kind === 'image') return install(item.name, false)
+    running.value = { folder: s.folder, material: s.material, image: installedKey(item), processOnly: false }
+    try {
+      return item.kind === 'polyhaven'
+        ? await call<OperationResult>('polyhaven.apply', {
+            folder: s.folder,
+            material: s.material,
+            asset: item.name,
+            rotate: !!item.rotate,
+            env: item.env === 'venku' ? 'venku' : 'uvnitr',
+            ...(typeof item.tint === 'number' ? { tint: item.tint } : {}),
+          })
+        : await call<OperationResult>('installed.reinstallAddon', { folder: s.folder, material: s.material, addon: item.name })
+    } finally {
+      running.value = null
+      await Promise.all([load(), loadDetail()])
+    }
+  }
+
+  /** Installs a workshop addon's version of the selected layer (into `custom_src\hd_ws_<id>`) and deploys it. */
+  async function installAddon(id: string): Promise<OperationResult> {
+    const s = selected.value
+    if (!s) throw new Error('no layer selected')
+    running.value = { folder: s.folder, material: s.material, image: candidateKey(id), processOnly: false }
+    try {
+      return await call<OperationResult>('addons.install', { folder: s.folder, material: s.material, id })
+    } finally {
+      running.value = null
+      await Promise.all([load(), loadDetail()])
+    }
+  }
+
   /** Saves a PNG (base64) for the selected layer; `region` = a crop from the region editor (never a new source). */
   async function saveImage(data: string, region = false): Promise<SavedImage> {
     const s = selected.value
@@ -224,5 +318,5 @@ export const useTasksStore = defineStore('tasks', () => {
     })
   }
 
-  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install, saveImage, removeImage }
+  return { folders, loading, error, filters, selected, detail, running, filtered, maps, kinds, load, select, loadDetail, install, reinstall, installAddon, saveImage, removeImage }
 })

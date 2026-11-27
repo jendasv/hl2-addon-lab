@@ -164,7 +164,10 @@ public static class UiMethods
             {
             }
         }
-        var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan, services.GetRequiredService<AiContext>().NearArea);
+        var surfaceSwitch = services.GetRequiredService<Core.Install.SurfaceSwitch>();
+        var queries = new TaskQueries(install.Paths.TasksRoot, install.Paths.Surfaces, install.Scan, services.GetRequiredService<AiContext>().NearArea,
+            surfaceSwitch.Sources, new Core.Preservation.PreservingWriter(services.GetRequiredService<Core.Preservation.Preserve>()),
+            services.GetRequiredService<Core.Reserve.AddonCandidates>());
         string? busy = null;
         var gate = new SemaphoreSlim(1, 1);
         string Lang() => store.Load().Language;
@@ -349,6 +352,18 @@ public static class UiMethods
                 return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
             }).ConfigureAwait(false);
         });
+        // card "Installed surfaces": an addon's version of the layer back in the game (images: install.run, Poly Haven: polyhaven.apply)
+        host.Register("installed.reinstallAddon", async (p, ct) =>
+        {
+            var material = UiHost.Str(p, "material");
+            var task = queries.FindTask(UiHost.Str(p, "folder"), material) ?? throw new RpcException(RpcErrors.NotFound, material);
+            var addon = UiHost.Str(p, "addon");
+            return await Exclusive(material, async () =>
+            {
+                var r = await surfaceSwitch.ReinstallAddonAsync(task, addon, ct).ConfigureAwait(false);
+                return new OperationResult(r.Status.ToString(), r.Summary, r.Preview);
+            }).ConfigureAwait(false);
+        });
         host.Register("deploy.pending", async (_, ct) => await Exclusive("deploy", async () =>
         {
             var d = await install.DeployPendingAsync(ct).ConfigureAwait(false);
@@ -358,6 +373,7 @@ public static class UiMethods
         GameMethods.Register(host, services);
         PolyHavenMethods.Register(host, services, queries, Exclusive);
         ReliefMethods.Register(host, services, queries, Exclusive);
+        AddonCandidateMethods.Register(host, services, queries, Lang, Exclusive);
         var auto = new AutoRefiner(services.GetRequiredService<Core.Events.IEventBus>(), () => store.Load().Ai.Agent.AutoRefine,
             async (folder, stem, ct) =>
             {

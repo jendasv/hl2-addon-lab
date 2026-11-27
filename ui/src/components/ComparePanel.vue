@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NCard, NEmpty, NRadioButton, NRadioGroup, NSelect, NSlider, NSpace } from 'naive-ui'
+import { NButton, NCard, NEmpty, NRadioButton, NRadioGroup, NSelect, NSlider, NSpace } from 'naive-ui'
 import { useTasksStore } from '../stores/tasks'
 import { compareSources, defaultPair } from './compare'
+import CompareDialog, { type CompareMode } from './CompareDialog.vue'
 
 const { t } = useI18n()
 const tasks = useTasksStore()
 
-type Mode = 'slider' | 'side' | 'tile'
-const mode = ref<Mode>('slider')
+const mode = ref<CompareMode>('slider')
+const big = ref(false)
 const left = ref<string | null>(null)
 const right = ref<string | null>(null)
 const split = ref(50)
@@ -38,6 +39,15 @@ watch(
     data-test="compare"
   >
     <template #header-extra>
+      <n-button
+        size="small"
+        style="margin-right: 8px"
+        :disabled="sources.length < 1"
+        data-test="compare-2k"
+        @click="big = true"
+      >
+        {{ t('compare.open2k') }}
+      </n-button>
       <n-radio-group
         v-model:value="mode"
         size="small"
@@ -134,6 +144,15 @@ watch(
         :style="{ backgroundImage: url(left) ? `url('${url(left)}')` : 'none' }"
       />
     </n-space>
+    <compare-dialog
+      v-model:show="big"
+      v-model:mode="mode"
+      v-model:left="left"
+      v-model:right="right"
+      v-model:split="split"
+      :sources="sources"
+      :options="options"
+    />
   </n-card>
 </template>
 

@@ -39,12 +39,10 @@
     "noPrompt": "Vrstva zatím nemá prompt.",
     "saveAs": "Obrázek ulož jako:",
     "options": "Volby receptu: {list}",
-    "images": "Vygenerované obrázky",
     "noImages": "Zatím žádný obrázek. Vygeneruj ho podle promptu a ulož jako {name}.",
     "install": "Nasadit",
     "processOnly": "Jen zpracovat",
     "gameRunning": "Hra běží – nasazení počká, až se zavře.",
-    "reserve": "Kandidáti z rezervy addonů",
     "layerText": "Celý blok vrstvy z prompt.txt",
     "log": "Log zpracování",
     "image": {
@@ -64,7 +62,56 @@
     "removeYes": "Smazat",
     "removeNo": "Zrušit",
     "removed": "{name} přesunut do {backup}",
-    "removeIcon": "✕"
+    "removeIcon": "✕",
+    "installed": "Instalované povrchy",
+    "installedHint": "Obrázky, Poly Haven a addony, které se pro tuto vrstvu instalovaly. Nasazeno = teď ve hře, archiv = dřív nasazené (návrat tlačítkem Znovu instalovat), nenasazeno = obrázek, který ve hře nikdy nebyl.",
+    "hl2Original": "Ve hře je teď originál HL2 (nevyhrává žádný obrázek, Poly Haven ani addon této vrstvy).",
+    "kind": {
+      "image": "Obrázek",
+      "polyhaven": "Poly Haven",
+      "addon": "Addon"
+    },
+    "istate": {
+      "deployed": "Nasazeno",
+      "archive": "Archiv",
+      "notDeployed": "Nenasazeno"
+    },
+    "reinstall": "Znovu instalovat",
+    "reinstalling": "instaluji…",
+    "reinstallConfirm": "Znovu instalovat {name}? Co je teď ve hře, přejde do archivu (soubory do removed\\), pak proběhne nasazení.",
+    "reinstallYes": "Instalovat",
+    "addonDeployed": "Ve hře z addonu (nasazeno ručně)",
+    "addonMissing": "Soubory addonu už nejsou (ani známá záloha) – znovu instalovat nejde.",
+    "phOpen": "Poly Haven…"
+  },
+  "addons": {
+    "open": "Instalovat z addonu ({n})",
+    "openNone": "Instalovat z addonu",
+    "title": "Instalovat z addonu – {material}",
+    "hint": "Addony workshopu (…\\workshop\\content\\220) a rezervy, které mají tento materiál. Shoda = jak moc se textura podobá originálu HL2 (1 = stejný obsah). Instalovat zkopíruje soubory do custom_src\\hd_ws_(id addonu) a nasadí. Porovnat ukáže texturu ve 2048 px vedle originálu nebo nasazeného vzhledu.",
+    "loading": "Prohledávám addony a hodnotím jejich textury…",
+    "none": "Žádný addon workshopu tento materiál nemá.",
+    "size": "{w} × {h}",
+    "sizeHint": "Rozměr textury; HL2 {hl2} px, ve hře teď {cur} px",
+    "corr": "shoda {v}",
+    "reserve": "rezerva",
+    "reserveHint": "Ohodnoceno v rezervě addonů (tools\\rezerva.py)",
+    "vmtOnly": "jen VMT",
+    "incomplete": "neúplný",
+    "incompleteHint": "Chybí textury (nejsou v addonu ani ve hře): {list}",
+    "deployed": "Nasazeno",
+    "install": "Instalovat",
+    "installing": "instaluji…",
+    "installConfirm": "Instalovat addon {id} do custom_src\\hd_ws_{id}? Co je teď ve hře, přejde do archivu (soubory do removed\\), pak proběhne nasazení.",
+    "installYes": "Instalovat",
+    "compare": "Porovnat",
+    "compareTitle": "Porovnání – addon {id} – 2048 px",
+    "folder": "V custom_src: {folder}",
+    "source": {
+      "candidate": "Addon {id}",
+      "hl2": "Originál HL2",
+      "deployed": "Teď nasazeno (ve hře)"
+    }
   },
   "install": {
     "status": {
@@ -164,7 +211,15 @@
     "tile": "Dlaždice 3×3",
     "none": "Zatím nejsou obrázky k porovnání.",
     "version": "Verze {name}",
-    "hint": "Návrat ke starší verzi: u ní zmáčkni Nasadit – znovu se zpracuje a nasadí."
+    "hint": "Návrat ke starší verzi: u ní zmáčkni Nasadit – znovu se zpracuje a nasadí.",
+    "open2k": "Zvětšit (2k)",
+    "dialogTitle": "Porovnání – 2048 px",
+    "size": "Velikost:",
+    "size2k": "2048 px",
+    "sizeFit": "Přizpůsobit oknu",
+    "smoothing": "Zvětšení:",
+    "smooth": "Vyhlazené",
+    "pixelated": "Pixely"
   },
   "refine": {
     "button": "Upřesnit Claudem",

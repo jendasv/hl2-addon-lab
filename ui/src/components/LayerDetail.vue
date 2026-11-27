@@ -15,18 +15,23 @@ import {
 import {
   MSG_IMAGE_EDIT_REGION,
   REGION_RATIO,
+  installedKey,
   promptForClipboard,
   useTasksStore,
+  type InstalledSurface,
   type OperationResult,
   type SurfaceImage,
 } from '../stores/tasks'
 import { useHostStore } from '../stores/host'
 import { on } from '../host/bridge'
+import AddonCandidatesDialog from './AddonCandidatesDialog.vue'
 import ComparePanel from './ComparePanel.vue'
 import PromptRefine from './PromptRefine.vue'
 import PolyHavenDialog from './PolyHavenDialog.vue'
 import RegionEditor from './RegionEditor.vue'
+import StepProgress from './StepProgress.vue'
 import { stateKey, stateTagType } from './stateTag'
+import { useFlashStore } from '../stores/flash'
 
 const { t } = useI18n()
 const tasks = useTasksStore()
@@ -34,8 +39,11 @@ const host = useHostStore()
 
 const d = computed(() => tasks.detail)
 const copied = ref<string | null>(null)
-const result = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
 const showPolyHaven = ref(false)
+/** Dialog "Install from addon" (workshop addons with this material; replaces the old reserve text, user 26 Nov). */
+const showAddons = ref(false)
 
 /** Region editor (2:1 layers): only for pasted sources `<stem>_zdroj_NN.png`. */
 const sources = computed(() => d.value?.sources ?? [])
@@ -69,6 +77,40 @@ const previews = computed(() => {
 })
 
 const blocked = computed(() => !!tasks.running || !!host.status?.busy)
+
+/**
+ * Tiles of the card "Installed surfaces" (user 26 Nov): images, Poly Haven and addons with their state. An older host
+ * without `installed` gets the images only (deployed = the task image in a deployed state).
+ */
+const tiles = computed<InstalledSurface[]>(() => {
+  const v = d.value
+  if (!v) return []
+  if (v.installed) return v.installed
+  return v.surfaces.map((s) => ({
+    kind: 'image' as const,
+    name: s.name,
+    url: s.url,
+    state: s.name === v.summary.image && v.summary.state.kind === 'Deployed' ? ('deployed' as const) : ('notDeployed' as const),
+    date: null,
+    ready: s.ready,
+  }))
+})
+
+/** Nothing of the layer wins in the game: the HL2 original is what it shows. */
+const hl2Original = computed(() => !!d.value?.installed?.length && !d.value.installed.some((s) => s.state === 'deployed'))
+
+const stateTypes = { deployed: 'success', archive: 'default', notDeployed: 'warning' } as const
+
+/** The task's own state (processed / error …) of its image wins over the tile state while it says more. */
+function showsTaskState(s: InstalledSurface): boolean {
+  return !!d.value && s.kind === 'image' && s.name === d.value.summary.image && s.state !== 'deployed' && d.value.summary.state.kind !== 'Deployed'
+}
+
+/** A Poly Haven / addon tile being installed again from this window. */
+function isReinstalling(s: InstalledSurface): boolean {
+  const r = tasks.running
+  return s.kind !== 'image' && !!r && !!d.value && r.folder === d.value.folder && r.material === d.value.summary.material && r.image === installedKey(s)
+}
 
 /** The image is the task's processed source waiting for a deploy: Install only deploys (no second processing). */
 function isProcessed(image: string): boolean {
@@ -104,16 +146,15 @@ const dragging = ref(false)
 
 async function saveBlob(blob: Blob | null): Promise<void> {
   if (!d.value) return
-  result.value = null
   saving.value = true
   try {
     if (!blob) throw new ImageInputError('noImage')
     const r = await tasks.saveImage(await pngBase64(blob))
     const args = { path: r.path, w: r.width, h: r.height }
-    result.value = { ok: true, text: r.source ? t('paste.savedSource', args) : t('paste.saved', args) }
+    flash.success(r.source ? t('paste.savedSource', args) : t('paste.saved', args))
     if (r.source) openRegion(r.name)
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     saving.value = false
   }
@@ -123,7 +164,7 @@ async function pasteButton(): Promise<void> {
   try {
     await saveBlob(await imageFromClipboard())
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   }
 }
 
@@ -147,7 +188,7 @@ async function onDrop(e: DragEvent): Promise<void> {
   const file = imageFromTransfer(e.dataTransfer)
   const url = file ? null : dataUrlFromTransfer(e.dataTransfer)
   if (!file && !url) {
-    result.value = { ok: false, text: t('paste.error.dropUrl') }
+    flash.error(t('paste.error.dropUrl'))
     return
   }
   await saveBlob(file ?? (await blobFromDataUrl(url!)))
@@ -168,23 +209,29 @@ onBeforeUnmount(() => {
 })
 
 async function install(image: string, processOnly: boolean): Promise<void> {
-  result.value = null
   try {
     const r: OperationResult = await tasks.install(image, processOnly)
-    const ok = r.status === 'Deployed' || r.status === 'Processed'
-    result.value = { ok, text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    flash.status(r.status, `${t(`install.status.${r.status}`, r.status)}: ${r.summary}`)
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
+  }
+}
+
+async function reinstall(s: InstalledSurface): Promise<void> {
+  try {
+    const r: OperationResult = await tasks.reinstall(s)
+    flash.status(r.status, `${t(`install.status.${r.status}`, r.status)}: ${r.summary}`)
+  } catch (e) {
+    flash.error(errorText(e))
   }
 }
 
 async function removeImage(image: string): Promise<void> {
-  result.value = null
   try {
     const backup = await tasks.removeImage(image)
-    result.value = { ok: true, text: t('detail.removed', { name: image, backup }) }
+    flash.success(t('detail.removed', { name: image, backup }))
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   }
 }
 </script>
@@ -262,10 +309,18 @@ async function removeImage(image: string): Promise<void> {
 
     <n-card
       size="small"
-      :title="t('detail.images')"
+      :title="t('detail.installed')"
+      data-test="installed-card"
     >
       <template #header-extra>
         <n-space :size="6">
+          <n-button
+            size="small"
+            data-test="open-addons"
+            @click="showAddons = true"
+          >
+            {{ d.addonCandidates ? t('addons.open', { n: d.addonCandidates }) : t('addons.openNone') }}
+          </n-button>
           <n-button
             size="small"
             data-test="open-polyhaven"
@@ -287,7 +342,21 @@ async function removeImage(image: string): Promise<void> {
         depth="3"
         style="display: block; margin-bottom: 8px"
       >
+        {{ t('detail.installedHint') }}
+      </n-text>
+      <n-text
+        depth="3"
+        style="display: block; margin-bottom: 8px"
+      >
         {{ t('paste.hint', { name: d.nextImage }) }}
+      </n-text>
+      <n-text
+        v-if="hl2Original"
+        depth="3"
+        style="display: block; margin-bottom: 8px"
+        data-test="hl2-original"
+      >
+        {{ t('detail.hl2Original') }}
       </n-text>
       <n-text
         v-if="d.ratio === REGION_RATIO"
@@ -372,18 +441,28 @@ async function removeImage(image: string): Promise<void> {
           </div>
         </div>
         <div
-          v-for="s in d.surfaces"
-          :key="s.name"
+          v-for="s in tiles"
+          :key="`${s.kind}:${s.name}`"
           class="surface"
+          :class="{ deployed: s.state === 'deployed' }"
+          :data-test="`installed-${s.kind}`"
         >
           <div class="thumb">
             <n-image
+              v-if="s.url"
               :src="s.url"
               :alt="s.name"
               object-fit="contain"
               :img-props="thumbImg"
             />
+            <n-text
+              v-else
+              depth="3"
+            >
+              {{ t(`detail.kind.${s.kind}`) }}
+            </n-text>
             <n-popconfirm
+              v-if="s.kind === 'image'"
               :positive-text="t('detail.removeYes')"
               :negative-text="t('detail.removeNo')"
               @positive-click="removeImage(s.name)"
@@ -407,22 +486,38 @@ async function removeImage(image: string): Promise<void> {
           </div>
           <n-text
             class="name"
-            :strong="s.name === d.summary.image"
-            :title="s.name"
+            :strong="s.state === 'deployed'"
+            :title="s.date ? `${s.name} · ${s.date}` : s.name"
           >
             {{ s.name }}
           </n-text>
           <div class="tags">
             <n-tag
-              v-if="isRunning(s.name, false) || isRunning(s.name, true)"
+              v-if="s.kind !== 'image'"
+              size="small"
+              :bordered="false"
+              data-test="installed-kind"
+            >
+              {{ t(`detail.kind.${s.kind}`) }}
+            </n-tag>
+            <n-tag
+              v-if="isRunning(s.name, false) || isRunning(s.name, true) || isReinstalling(s)"
               size="small"
               type="info"
               data-test="image-running"
             >
-              {{ isRunning(s.name, true) ? t('detail.processing') : isProcessed(s.name) ? t('detail.deployingOnly') : t('detail.deploying') }}
+              {{
+                isReinstalling(s)
+                  ? t('detail.reinstalling')
+                  : isRunning(s.name, true)
+                    ? t('detail.processing')
+                    : isProcessed(s.name)
+                      ? t('detail.deployingOnly')
+                      : t('detail.deploying')
+              }}
             </n-tag>
             <n-tag
-              v-else-if="s.name === d.summary.image"
+              v-else-if="showsTaskState(s)"
               size="small"
               :type="stateTagType(d.summary.state.kind)"
               :title="d.summary.state.label"
@@ -430,39 +525,77 @@ async function removeImage(image: string): Promise<void> {
             >
               {{ t(stateKey(d.summary.state.kind)) }}
             </n-tag>
+            <n-tag
+              v-else
+              size="small"
+              :type="stateTypes[s.state]"
+              :title="s.date ?? undefined"
+              data-test="installed-state"
+            >
+              {{ t(`detail.istate.${s.state}`) }}
+            </n-tag>
           </div>
           <div class="actions">
+            <template v-if="s.kind === 'image'">
+              <n-button
+                size="small"
+                type="primary"
+                :disabled="blocked"
+                :loading="isRunning(s.name, false)"
+                data-test="install"
+                @click="install(s.name, false)"
+              >
+                {{ isProcessed(s.name) ? t('detail.deployOnly') : t('detail.install') }}
+              </n-button>
+              <n-button
+                size="small"
+                :disabled="blocked"
+                :loading="isRunning(s.name, true)"
+                data-test="process-only"
+                @click="install(s.name, true)"
+              >
+                {{ t('detail.processOnly') }}
+              </n-button>
+            </template>
             <n-button
+              v-else-if="s.kind === 'polyhaven' && s.state === 'deployed'"
               size="small"
-              type="primary"
-              :disabled="blocked"
-              :loading="isRunning(s.name, false)"
-              data-test="install"
-              @click="install(s.name, false)"
+              data-test="installed-ph-open"
+              @click="showPolyHaven = true"
             >
-              {{ isProcessed(s.name) ? t('detail.deployOnly') : t('detail.install') }}
+              {{ t('detail.phOpen') }}
             </n-button>
-            <n-button
-              size="small"
-              :disabled="blocked"
-              :loading="isRunning(s.name, true)"
-              data-test="process-only"
-              @click="install(s.name, true)"
+            <n-text
+              v-else-if="s.kind === 'addon' && s.state === 'deployed'"
+              depth="3"
+              class="note"
             >
-              {{ t('detail.processOnly') }}
-            </n-button>
+              {{ t('detail.addonDeployed') }}
+            </n-text>
+            <n-popconfirm
+              v-else
+              :positive-text="t('detail.reinstallYes')"
+              :negative-text="t('detail.removeNo')"
+              @positive-click="reinstall(s)"
+            >
+              <template #trigger>
+                <n-button
+                  size="small"
+                  type="primary"
+                  :disabled="blocked || s.available === false"
+                  :loading="isReinstalling(s)"
+                  :title="s.available === false ? t('detail.addonMissing') : undefined"
+                  data-test="reinstall"
+                >
+                  {{ t('detail.reinstall') }}
+                </n-button>
+              </template>
+              {{ t('detail.reinstallConfirm', { name: s.name }) }}
+            </n-popconfirm>
           </div>
         </div>
       </div>
-      <n-alert
-        v-if="result"
-        :type="result.ok ? 'success' : 'error'"
-        style="margin-top: 8px"
-        closable
-        @close="result = null"
-      >
-        {{ result.text }}
-      </n-alert>
+      <step-progress :active="!!tasks.running" />
       <n-alert
         v-if="host.status?.gameRunning"
         type="warning"
@@ -539,19 +672,13 @@ async function removeImage(image: string): Promise<void> {
       <prompt-refine />
     </n-card>
     <poly-haven-dialog v-model:show="showPolyHaven" />
+    <addon-candidates-dialog v-model:show="showAddons" />
     <region-editor
       v-model:show="showRegion"
       :image="regionImage"
     />
 
     <n-collapse>
-      <n-collapse-item
-        v-if="d.reserve"
-        :title="t('detail.reserve')"
-        name="reserve"
-      >
-        <pre class="text">{{ d.reserve }}</pre>
-      </n-collapse-item>
       <n-collapse-item
         v-if="d.layerText"
         :title="t('detail.layerText')"
@@ -587,7 +714,9 @@ async function removeImage(image: string): Promise<void> {
 }
 .thumb :deep(.n-image) { display: flex; align-items: center; justify-content: center; max-width: 100%; max-height: 100%; }
 .name { width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tags { min-height: 22px; display: flex; align-items: center; justify-content: center; }
+.tags { min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
+.surface.deployed { border-color: var(--al-accent); }
+.note { font-size: 12px; text-align: center; }
 .actions { margin-top: auto; display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
 .thumb .remove { position: absolute; top: 4px; right: 4px; opacity: 0; transition: opacity 0.15s; }
 .thumb:hover .remove, .thumb .remove:focus-visible { opacity: 1; }

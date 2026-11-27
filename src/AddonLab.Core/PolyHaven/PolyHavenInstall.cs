@@ -70,8 +70,13 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
     Func<string, bool?>? originalGloss = null)
 {
     private readonly PreservingWriter _writer = new(preserve);
+    private readonly SurfaceSources _sources = new(paths.CustomSrc, m => FindRecipe(
+        File.Exists(paths.Recipes) ? File.ReadAllText(paths.Recipes, Encoding.UTF8) : string.Empty, m) is { } l ? RecipeAsset(l) : null);
 
     public PolyHavenPaths Paths => paths;
+
+    /// <summary>Winners in custom_src (Poly Haven asset of a material from its recipe line when the task has none).</summary>
+    public SurfaceSources Sources => _sources;
 
     /// <summary>Only plain surfaces: blend layers read textures directly, overlays need alpha – <c>surf.py</c> does neither.</summary>
     public static bool Supported(TaskFile task)
@@ -147,17 +152,19 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         var gloss = Math.Round(tint ?? Gloss(mat, profile).Default, 2, MidpointRounding.ToEven);
         WriteRecipe(mat, RecipeLine(mat, asset.Id, profile, env, rotate, gloss, time.GetLocalNow()));
         previous["scale_fix"] = DropScaleFix(mat);
+        var pre = TaskFile.Load(taskPath);
+        _sources.NoteCurrent(pre, Date()); // an addon in the game now goes into the history with its files
         var moved = new JsonArray();
         foreach (var c in Conflicts(mat))
         {
             if (preserve.MoveAway(c.Path) is { } backup)
             {
                 moved.Add(new JsonObject { ["cesta"] = c.Path, ["zaloha"] = backup });
+                DeployHistory.SetBackup(pre, c.Path, backup);
             }
         }
 
         previous["presunuto"] = moved;
-        var pre = TaskFile.Load(taskPath);
         pre.Root[PreviousKey] = previous;
         pre.Save(taskPath, _writer);
 
@@ -188,8 +195,14 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
             ["otoceni"] = rotate ? 90 : 0,
             ["prostredi"] = env,
             ["lesk"] = gloss,
-            ["datum"] = time.GetLocalNow().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+            ["datum"] = Date(),
         };
+        if (d.Ok)
+        {
+            DeployHistory.Append(t, InstalledKind.PolyHaven, asset.Id, Date(),
+                new JsonObject { ["otoceni"] = rotate ? 90 : 0, ["prostredi"] = env, ["lesk"] = gloss });
+        }
+
         t.StateText = d.Ok ? $"NASAZENO {stamp} (Poly Haven {asset.Id}; {d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
         t.Save(taskPath, _writer);
         WritePreview(taskPath, asset.SizeM);
@@ -291,6 +304,11 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         else
         {
             t.Root.Remove("polyhaven");
+        }
+
+        if (d.Ok && _sources.Current(t) is { Kind: { } kind, Key: { } key })
+        {
+            DeployHistory.Append(t, kind, key, Date());
         }
 
         t.StateText = d.Ok ? $"NASAZENO {stamp} (vraceno pred Poly Haven: {restored}; {d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
@@ -434,6 +452,11 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         if (t.Root["polyhaven"] is JsonObject ph)
         {
             ph["lesk"] = gloss;
+        }
+
+        if (d.Ok && RecipeAsset(line) is { } glossAsset)
+        {
+            DeployHistory.Append(t, InstalledKind.PolyHaven, glossAsset, Date(), new JsonObject { ["lesk"] = gloss });
         }
 
         var stamp = time.GetLocalNow().ToString("dd. MM. HH:mm", CultureInfo.InvariantCulture);
@@ -674,6 +697,43 @@ public sealed class PolyHavenInstall(PolyHavenPaths paths, DeployService deploy,
         var nl = text.Contains("\r\n", StringComparison.Ordinal) || !File.Exists(paths.ScaleFix) ? "\r\n" : "\n";
         _writer.Write(paths.ScaleFix, new UTF8Encoding(false).GetBytes(PyJson.Dumps(a, indent: 1).Replace("\n", nl, StringComparison.Ordinal)));
     }
+
+    /// <summary>
+    /// Takes the Poly Haven material out of the game for a switch to another source (image, addon): the recipe line is
+    /// removed, the <c>pbr_surfaces</c> VMT moved to <c>removed\</c> (textures stay, nothing refers to them) and the task keys
+    /// <c>polyhaven</c> / <c>polyhaven_predchozi</c> dropped – the history keeps the parameters for a new install. The caller
+    /// holds the deploy lock, runs the pipeline and saves <paramref name="task"/>. Returns the VMT backup or null.
+    /// </summary>
+    public string? Withdraw(TaskFile task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+        var mat = task.Material ?? throw new InvalidDataException("Task without material");
+        if (FindRecipe(ReadRecipes(), mat) is { } line && RecipeAsset(line) is { } asset && asset != "-")
+        {
+            // the recipe line is what the game has: its gloss, environment and rotation go into the record
+            var rec = DeployHistory.Find(task, InstalledKind.PolyHaven, asset);
+            var tokens = line.Split('#', 2)[0].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var fields = new JsonObject
+            {
+                ["otoceni"] = tokens.Contains("rot=90", StringComparer.Ordinal) ? 90 : 0,
+                ["prostredi"] = tokens.Length > 3 && tokens[3] == "venku" ? "venku" : "uvnitr",
+            };
+            if ((RecipeTint(line) ?? (double?)rec?["lesk"]) is { } tint)
+            {
+                fields["lesk"] = tint;
+            }
+
+            DeployHistory.Append(task, InstalledKind.PolyHaven, asset, (string?)rec?["datum"] ?? Date(), fields);
+        }
+
+        WriteRecipe(mat, null);
+        var vmt = Path.Combine(paths.CustomSrc, PolyHavenPaths.OutDir, "materials", mat.Replace('/', Path.DirectorySeparatorChar) + ".vmt");
+        task.Root.Remove("polyhaven");
+        task.Root.Remove(PreviousKey);
+        return preserve.MoveAway(vmt);
+    }
+
+    private string Date() => time.GetLocalNow().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     private void Mark(string taskPath, string state)
     {

@@ -37,6 +37,23 @@ public sealed record SurfaceImage(
     [property: JsonPropertyName("ready")] bool Ready,
     [property: JsonPropertyName("modified")] string Modified);
 
+/// <summary>
+/// A tile of the card "Installed surfaces" (user 26 Nov): a generator image, a Poly Haven asset or an addon, with its state
+/// <c>deployed</c> (in the game now) / <c>archive</c> (was deployed) / <c>notDeployed</c> (an image never deployed).
+/// Poly Haven tiles carry the parameters of their last install (for "install again").
+/// </summary>
+public sealed record InstalledSurface(
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("url")] string? Url,
+    [property: JsonPropertyName("state")] string State,
+    [property: JsonPropertyName("date")] string? Date,
+    [property: JsonPropertyName("ready")] bool Ready = false,
+    [property: JsonPropertyName("rotate")] bool? Rotate = null,
+    [property: JsonPropertyName("env")] string? Env = null,
+    [property: JsonPropertyName("tint")] double? Tint = null,
+    [property: JsonPropertyName("available")] bool Available = true);
+
 /// <summary>Everything the layer detail screen shows.</summary>
 public sealed record LayerDetail(
     [property: JsonPropertyName("folder")] string Folder,
@@ -46,7 +63,6 @@ public sealed record LayerDetail(
     [property: JsonPropertyName("options")] IReadOnlyList<string> Options,
     [property: JsonPropertyName("images")] IReadOnlyDictionary<string, string> Images,
     [property: JsonPropertyName("prompt")] string? Prompt,
-    [property: JsonPropertyName("reserve")] string? Reserve,
     [property: JsonPropertyName("layerText")] string? LayerText,
     [property: JsonPropertyName("surfaces")] IReadOnlyList<SurfaceImage> Surfaces,
     [property: JsonPropertyName("nextImage")] string NextImage,
@@ -55,14 +71,17 @@ public sealed record LayerDetail(
     [property: JsonPropertyName("polyHaven")] string? PolyHaven = null,
     [property: JsonPropertyName("ratio")] string? Ratio = null,
     [property: JsonPropertyName("sources")] IReadOnlyList<SurfaceImage>? Sources = null,
-    [property: JsonPropertyName("generatorNote")] string? GeneratorNote = null);
+    [property: JsonPropertyName("generatorNote")] string? GeneratorNote = null,
+    [property: JsonPropertyName("installed")] IReadOnlyList<InstalledSurface>? Installed = null,
+    [property: JsonPropertyName("addonCandidates")] int? AddonCandidates = null);
 
 /// <summary>
 /// Read-only views of the task folders for the UI. Files are served by WebView2 virtual hosts
 /// (<see cref="TasksHost"/> → tasks root, <see cref="SurfacesHost"/> → <c>surfaces\</c>); URLs carry <c>?v=&lt;mtime&gt;</c>
 /// so a rewritten preview is reloaded.
 /// </summary>
-public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, Func<IReadOnlyList<ImageCandidate>> readyImages, string? nearArea = null)
+public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, Func<IReadOnlyList<ImageCandidate>> readyImages, string? nearArea = null,
+    SurfaceSources? sources = null, Core.Preservation.PreservingWriter? writer = null, Core.Reserve.AddonCandidates? candidates = null)
 {
     public const string TasksHost = "tasks.addonlab.local";
     public const string SurfacesHost = "surfaces.addonlab.local";
@@ -102,22 +121,142 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             }
         }
 
-        string? prompt = null, reserve = null, layerText = null;
+        string? prompt = null, layerText = null;
         var pt = Path.Combine(dir, "prompt.txt");
         if (File.Exists(pt) && PromptFile.Load(pt).FindLayer(material) is { } b)
         {
             layerText = b.Text;
             prompt = b.PromptText;
-            reserve = b.ReserveRange is { } r ? b.Text[r] : null;
         }
 
         var log = Path.Combine(dir, $"zpracovani_{stem}.log");
         var next = NextImage(stem);
         var hl2 = Path.Combine(dir, $"hl2_{stem}.png");
         var ratio = LayerRatio(layerText, hl2);
-        return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, reserve, layerText,
-            Surfaces(stem), next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, (string?)u.Root["polyhaven"]?["asset"],
-            ratio, Sources(stem), prompt is null ? null : GeneratorNote(u.Material, layerText, prompt, hl2, ratio));
+        var surfaces = Surfaces(stem);
+
+        // "Deployed – Poly Haven …" under the new-texture preview only while Poly Haven is what the game has
+        var polyHaven = (string?)u.Root["polyhaven"]?["asset"];
+        if (sources is not null && sources.Current(u).Kind != InstalledKind.PolyHaven)
+        {
+            polyHaven = null;
+        }
+
+        return new LayerDetail(folder, Summary(path, language), u.BlendOf, Setpos(u.Root), u.Options, images, prompt, layerText,
+            surfaces, next, Path.Combine(surfacesRoot, next), File.Exists(log) ? File.ReadAllText(log) : null, polyHaven,
+            ratio, Sources(stem), prompt is null ? null : GeneratorNote(u.Material, layerText, prompt, hl2, ratio), Installed(folder, u, surfaces),
+            candidates?.Count(u));
+    }
+
+    /// <summary>Poly Haven thumbnail (the catalog's default URL scheme).</summary>
+    public static string PolyHavenThumb(string asset) =>
+        $"https://cdn.polyhaven.com/asset_img/thumbs/{Uri.EscapeDataString(asset)}.png?width=256&height=256";
+
+    private const string Deployed = "deployed";
+    private const string Archive = "archive";
+    private const string NotDeployed = "notDeployed";
+
+    /// <summary>
+    /// Tiles of the card "Installed surfaces": every image of the layer, every Poly Haven asset and addon from the
+    /// history (<see cref="DeployHistory"/>) plus what is in the game now. Order: deployed, archive (newest first), images
+    /// never deployed (by name).
+    /// </summary>
+    private List<InstalledSurface> Installed(string folder, TaskFile u, IReadOnlyList<SurfaceImage> surfaces)
+    {
+        var history = DeployHistory.Read(u).ToList();
+        var now = sources?.Current(u) ?? new DeployedSource(null, null, null);
+        bool IsNow(InstalledKind kind, string name) => now.Kind == kind && string.Equals(now.Key, name, StringComparison.OrdinalIgnoreCase);
+        JsonObject? Rec(InstalledKind kind, string name) => history.LastOrDefault(r =>
+            DeployHistory.ParseKind((string?)r["druh"]) == kind && string.Equals(DeployHistory.RecordKey(r), name, StringComparison.OrdinalIgnoreCase));
+        int Order(JsonObject? r) => r is null ? -1 : history.IndexOf(r);
+        List<string> Keys(InstalledKind kind) =>
+            history.Where(r => DeployHistory.ParseKind((string?)r["druh"]) == kind).Select(DeployHistory.RecordKey).OfType<string>().ToList();
+        var tiles = new List<(InstalledSurface Tile, int Order)>();
+
+        foreach (var s in surfaces)
+        {
+            var rec = Rec(InstalledKind.Image, s.Name);
+            var state = IsNow(InstalledKind.Image, s.Name) ? Deployed : rec is not null ? Archive : NotDeployed;
+            tiles.Add((new InstalledSurface("image", s.Name, s.Url, state, (string?)rec?["datum"], s.Ready), Order(rec)));
+        }
+
+        var newPreview = TaskUrl(folder, $"novy_{u.Stem}.png");
+        var assets = Keys(InstalledKind.PolyHaven);
+        if (now is { Kind: InstalledKind.PolyHaven, Key: { } nowAsset })
+        {
+            assets.Add(nowAsset);
+        }
+
+        foreach (var a in assets.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var rec = Rec(InstalledKind.PolyHaven, a);
+            var deployed = IsNow(InstalledKind.PolyHaven, a);
+            var rotate = rec?["otoceni"] is JsonValue o && o.TryGetValue(out int deg) ? deg == 90 : (bool?)null;
+            var tint = rec?["lesk"] is JsonValue l && l.TryGetValue(out double g) ? g : (double?)null;
+            tiles.Add((new InstalledSurface("polyhaven", a, deployed && newPreview is not null ? newPreview : PolyHavenThumb(a), deployed ? Deployed : Archive,
+                (string?)rec?["datum"], false, rotate, (string?)rec?["prostredi"], tint), deployed ? int.MaxValue : Order(rec)));
+        }
+
+        var addons = Keys(InstalledKind.Addon);
+        if (now is { Kind: InstalledKind.Addon, Addon: { } nowAddon })
+        {
+            addons.Add(nowAddon);
+        }
+
+        foreach (var a in addons.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var rec = Rec(InstalledKind.Addon, a);
+            var deployed = now.Kind == InstalledKind.Addon && string.Equals(now.Addon, a, StringComparison.OrdinalIgnoreCase);
+            var available = deployed || (rec is not null && DeployHistory.Files(rec).Any(f => File.Exists(f.Path) || (f.Backup is not null && File.Exists(f.Backup))));
+            tiles.Add((new InstalledSurface("addon", a, AddonPreview(folder, u, a, rec), deployed ? Deployed : Archive, (string?)rec?["datum"], false,
+                null, null, null, available), deployed ? int.MaxValue : Order(rec)));
+        }
+
+        return tiles
+            .OrderBy(t => t.Tile.State switch { Deployed => 0, Archive => 1, _ => 2 })
+            .ThenByDescending(t => t.Order)
+            .ThenBy(t => t.Tile.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(t => t.Tile)
+            .ToList();
+    }
+
+    /// <summary>
+    /// <c>addon_&lt;addon&gt;_&lt;stem&gt;.png</c> in the task folder from the addon's base texture (or its backup when a switch
+    /// moved it); rewritten only when the texture is newer. Without a writer only an existing preview is shown.
+    /// </summary>
+    private string? AddonPreview(string folder, TaskFile u, string addon, JsonObject? rec)
+    {
+        if (sources is null)
+        {
+            return null;
+        }
+
+        var name = $"addon_{addon}_{u.Stem}.png";
+        var png = Path.Combine(tasksRoot, folder, name);
+        string? vtf = sources.AddonBaseTexture(addon, u);
+        if (!File.Exists(vtf))
+        {
+            var original = vtf;
+            vtf = rec is null ? null : DeployHistory.Files(rec)
+                .Where(f => string.Equals(Path.GetFullPath(f.Path), Path.GetFullPath(original), StringComparison.OrdinalIgnoreCase))
+                .Select(f => f.Backup).FirstOrDefault();
+        }
+
+        if (writer is not null && vtf is not null && File.Exists(vtf) && (!File.Exists(png) || File.GetLastWriteTimeUtc(png) < File.GetLastWriteTimeUtc(vtf)))
+        {
+            try
+            {
+                writer.Write(png, AddonLab.Imaging.Png.PngCodec.EncodeRgb(AddonLab.Imaging.Vtf.VtfDecoder.Decode(File.ReadAllBytes(vtf), 512).Image));
+            }
+#pragma warning disable CA1031 // an unreadable addon texture must not break the detail; the tile shows without a picture
+            catch (Exception)
+#pragma warning restore CA1031
+            {
+                return null;
+            }
+        }
+
+        return TaskUrl(folder, name);
     }
 
     /// <summary>
@@ -318,6 +457,9 @@ public sealed partial class TaskQueries(string tasksRoot, string surfacesRoot, F
             }
         }
     }
+
+    /// <summary>URL of a file in a task folder (served by <see cref="TasksHost"/>); null when it does not exist.</summary>
+    public string? FileUrl(string folder, string file) => TaskUrl(folder, file);
 
     private string? TaskUrl(string folder, string file)
     {

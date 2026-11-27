@@ -8,6 +8,7 @@ import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX, initialGloss, phTileSize, sortAssets, type PhAsset, type PhSearch, type PhSort } from './polyHaven'
 import StepProgress from './StepProgress.vue'
 import DeployedMaterialDialog from './DeployedMaterialDialog.vue'
+import { useFlashStore } from '../stores/flash'
 
 const open = defineModel<boolean>('show', { required: true })
 
@@ -25,7 +26,8 @@ const reverting = ref(false)
 const glossing = ref(false)
 const gloss = ref(0)
 const showDeployed = ref(false)
-const result = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
 const sort = ref<PhSort>('size')
 /** Search results in the chosen order (default: largest real size first). */
 const assets = computed(() => sortAssets(search.value?.assets ?? [], sort.value))
@@ -61,7 +63,7 @@ async function load(): Promise<void> {
     selected.value ??= search.value.assets.find((a) => a.id === search.value!.current) ?? assets.value[0] ?? null
     gloss.value = initialGloss(search.value.gloss)
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     loading.value = false
   }
@@ -69,7 +71,6 @@ async function load(): Promise<void> {
 
 watch(open, (v) => {
   if (!v) return
-  result.value = null
   query.value = ''
   selected.value = null
   search.value = null
@@ -84,13 +85,12 @@ async function revert(): Promise<void> {
   const s = tasks.selected
   if (!s) return
   reverting.value = true
-  result.value = null
   try {
     const r = await call<OperationResult>('polyhaven.revert', { folder: s.folder, material: s.material })
-    result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    flash.status(r.status, `${t(`install.status.${r.status}`, r.status)}: ${r.summary}`)
     await Promise.all([tasks.load(), tasks.loadDetail(), load()])
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     reverting.value = false
   }
@@ -100,13 +100,12 @@ async function changeGloss(): Promise<void> {
   const s = tasks.selected
   if (!s) return
   glossing.value = true
-  result.value = null
   try {
     const r = await call<OperationResult>('polyhaven.gloss', { folder: s.folder, material: s.material, tint: gloss.value })
-    result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    flash.status(r.status, `${t(`install.status.${r.status}`, r.status)}: ${r.summary}`)
     await Promise.all([tasks.load(), tasks.loadDetail(), load()])
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     glossing.value = false
   }
@@ -116,7 +115,6 @@ async function apply(): Promise<void> {
   const s = tasks.selected
   if (!s || !selected.value) return
   applying.value = true
-  result.value = null
   try {
     const r = await call<OperationResult>('polyhaven.apply', {
       folder: s.folder,
@@ -126,10 +124,10 @@ async function apply(): Promise<void> {
       env: env.value,
       tint: gloss.value,
     })
-    result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    flash.status(r.status, `${t(`install.status.${r.status}`, r.status)}: ${r.summary}`)
     await Promise.all([tasks.load(), tasks.loadDetail(), load()])
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     applying.value = false
   }
@@ -391,14 +389,6 @@ async function apply(): Promise<void> {
           </n-text>
         </n-space>
         <step-progress :active="applying || reverting || glossing" />
-        <n-alert
-          v-if="result"
-          :type="result.ok ? 'success' : 'error'"
-          closable
-          @close="result = null"
-        >
-          {{ result.text }}
-        </n-alert>
         <n-text
           depth="3"
           class="license"

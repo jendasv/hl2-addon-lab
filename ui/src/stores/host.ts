@@ -54,6 +54,12 @@ export const useHostStore = defineStore('host', () => {
 
   const overview = ref<InstallOverview>({ ready: [], pending: [] })
 
+  /** Adds an entry of the UI itself (flash message) to the event log; listeners are not called (no refresh burst). */
+  function logLocal(event: HostEvent): void {
+    events.value.push(event)
+    if (events.value.length > MAX_EVENTS) events.value.splice(0, events.value.length - MAX_EVENTS)
+  }
+
   function clearEvents(): void {
     events.value = []
   }
@@ -76,5 +82,5 @@ export const useHostStore = defineStore('host', () => {
     await call('watch.stop')
   }
 
-  return { status, events, overview, clearEvents, refreshStatus, refreshOverview, startWatch, stopWatch }
+  return { status, events, overview, logLocal, clearEvents, refreshStatus, refreshOverview, startWatch, stopWatch }
 })

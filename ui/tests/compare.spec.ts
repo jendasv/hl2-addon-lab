@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import ComparePanel from '../src/components/ComparePanel.vue'
@@ -16,7 +16,6 @@ function detail(images: LayerDetail['images'], versions: string[]): LayerDetail 
     options: [],
     images,
     prompt: null,
-    reserve: null,
     layerText: null,
     surfaces: versions.map((name) => ({ name, url: `https://surfaces.addonlab.local/${name}`, ready: false, modified: '' })),
     nextImage: 'x_03.png',
@@ -24,6 +23,10 @@ function detail(images: LayerDetail['images'], versions: string[]): LayerDetail 
     log: null,
   }
 }
+
+afterEach(() => {
+  document.body.innerHTML = ''
+})
 
 describe('compare', () => {
   it('lists previews then versions; default pair is hl2 vs new, else the first two', () => {
@@ -47,5 +50,28 @@ describe('compare', () => {
 
     await w.findAll('input[type="radio"]')[2]!.setValue(true)
     expect(w.get('[data-test="compare-tile"]').attributes('style')).toContain('hl2_x.png')
+  })
+
+  it('Enlarge (2k) opens the dialog with the choice of the card at 2048 px; Fit shrinks it', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const tasks = useTasksStore()
+    tasks.detail = detail({ hl2: 'https://tasks.addonlab.local/f/hl2_x.png', new: 'https://tasks.addonlab.local/f/novy_x.png' }, [])
+    const w = mount(ComparePanel, { attachTo: document.body, global: { plugins: [pinia, createAppI18n()] } })
+    await nextTick()
+    expect(document.querySelector('[data-test="compare-dialog"]')).toBeNull()
+    await w.get('[data-test="compare-2k"]').trigger('click')
+    await flushPromises()
+
+    const stage = () => document.querySelector('[data-test="compare-dialog-slider"]') as HTMLElement
+    expect([...stage().querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual([
+      'https://tasks.addonlab.local/f/novy_x.png',
+      'https://tasks.addonlab.local/f/hl2_x.png',
+    ])
+    expect(stage().style.width).toBe('2048px')
+    ;(document.querySelector('[data-test="compare-size-fit"] input') as HTMLInputElement).click()
+    await flushPromises()
+    expect(stage().style.width).not.toBe('2048px')
+    w.unmount()
   })
 })

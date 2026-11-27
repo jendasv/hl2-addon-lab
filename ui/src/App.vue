@@ -7,6 +7,7 @@ import AppMenu from './components/AppMenu.vue'
 import AgentConsolePanel from './components/AgentConsolePanel.vue'
 import { BAR_HEIGHT } from './components/agentConsole'
 import EventsDrawer from './components/EventsDrawer.vue'
+import FlashMessage from './components/FlashMessage.vue'
 import GameLauncher from './components/GameLauncher.vue'
 import InstallBar from './components/InstallBar.vue'
 import SettingsPage from './components/SettingsPage.vue'
@@ -162,6 +163,8 @@ onMounted(() => {
       />
     </n-layout>
     <events-drawer v-model:show="showEvents" />
+    <!-- results of actions: one global box under the header (user 26 Nov) -->
+    <flash-message :top="HEADER_HEIGHT + 8" />
   </n-config-provider>
 </template>
 

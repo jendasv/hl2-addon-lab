@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NModal, NSpace, NSpin, NText } from 'naive-ui'
+import { NButton, NModal, NSpace, NSpin, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useTasksStore, type SavedImage, type SurfaceImage } from '../stores/tasks'
 import { halfPreset, maxFrame, moveFrame, resizeFromCorner, type Corner, type Frame } from './regionFrame'
+import { useFlashStore } from '../stores/flash'
 
 /**
  * Region editor for a pasted source `<stem>_zdroj_NN.png` of a 2:1 layer: a 2:1 frame (drag to move, corners to resize
@@ -22,7 +23,8 @@ const rows = ref<number[] | undefined>(undefined)
 const frame = ref<Frame | null>(null)
 const loading = ref(false)
 const saving = ref(false)
-const result = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
 const shown = ref<HTMLImageElement | null>(null)
 const scale = ref(1)
 const corners: Corner[] = ['nw', 'ne', 'sw', 'se']
@@ -41,7 +43,6 @@ async function load(): Promise<void> {
   size.value = null
   frame.value = null
   rows.value = undefined
-  result.value = null
   if (!props.image) return
   loading.value = true
   try {
@@ -50,7 +51,7 @@ async function load(): Promise<void> {
     rows.value = r.rows
     frame.value = halfPreset('bottom', r.width, r.height, r.rows)
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     loading.value = false
   }
@@ -119,13 +120,12 @@ function preset(which: 'top' | 'bottom' | 'all'): void {
 async function confirm(): Promise<void> {
   if (!frame.value || !props.image) return
   saving.value = true
-  result.value = null
   try {
     const r = await call<SavedImage>('image.crop', { ...layer(), image: props.image.name, ...frame.value })
     await tasks.loadDetail()
-    result.value = { ok: true, text: t('region.saved', { name: r.name, w: r.width, h: r.height }) }
+    flash.success(t('region.saved', { name: r.name, w: r.width, h: r.height }))
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     saving.value = false
   }
@@ -186,14 +186,6 @@ async function confirm(): Promise<void> {
       >
         {{ t('region.info', { x: frame.x, y: frame.y, w: frame.w, h: frame.h }) }}
       </n-text>
-      <n-alert
-        v-if="result"
-        :type="result.ok ? 'success' : 'error'"
-        closable
-        @close="result = null"
-      >
-        {{ result.text }}
-      </n-alert>
     </n-space>
     <template #footer>
       <n-space justify="space-between">

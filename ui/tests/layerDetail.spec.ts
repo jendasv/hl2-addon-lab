@@ -25,7 +25,6 @@ const detail: Detail = {
   options: [],
   images: {},
   prompt: null,
-  reserve: null,
   layerText: null,
   surfaces: ['woodfloor007a_01.png', 'woodfloor007a_02.png'].map((name) => ({ name, url: name, ready: false, modified: '' })),
   nextImage: 'woodfloor007a_03.png',
@@ -81,6 +80,66 @@ describe('layer detail', () => {
     expect(backup).toBe('C:/addonlab/removed/x.png')
     expect(sent.find((r) => r.method === 'image.remove')).toMatchObject({ method: 'image.remove', params: { folder: detail.folder, material: detail.summary.material, image: 'woodfloor007a_01.png' } })
     expect(sent.at(-1)!.method).toBe('task.detail')
+  })
+
+  it('installed surfaces: images, Poly Haven and an addon with their state, reinstall only for the archive', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const tasks = useTasksStore()
+    const d: Detail = {
+      ...detail,
+      summary: { ...detail.summary, state: { kind: 'Deployed', text: 'NASAZENO', label: 'deployed' } },
+      installed: [
+        { kind: 'polyhaven', name: 'planks', url: 'novy.png', state: 'deployed', date: '2026-11-13 21:27', rotate: true, env: 'uvnitr', tint: 0.03 },
+        { kind: 'image', name: 'woodfloor007a_02.png', url: 'b.png', state: 'archive', date: null },
+        { kind: 'addon', name: 'hd_ab_rezerva_lepsi', url: null, state: 'archive', date: null, available: true },
+        { kind: 'polyhaven', name: 'old_wood', url: 'thumb.png', state: 'archive', date: null, rotate: false, env: 'venku', tint: null },
+        { kind: 'image', name: 'woodfloor007a_01.png', url: 'a.png', state: 'notDeployed', date: null },
+      ],
+    }
+    tasks.selected = { folder: d.folder, material: d.summary.material }
+    tasks.detail = d
+    const sent: { method: string; params?: Record<string, unknown> }[] = []
+    setTestHook((r) => {
+      sent.push(r)
+      const result = r.method === 'task.detail' ? d : r.method === 'tasks.list' ? [] : { status: 'Deployed', summary: 'lisi se 0', preview: null }
+      queueMicrotask(() => dispatch({ type: MSG_RPC_RESULT, payload: { id: r.id, ok: true, result } }))
+    })
+    const w = mount(LayerDetail, { global: { plugins: [pinia, createAppI18n()] } })
+
+    expect(w.get('[data-test="installed-card"]').text()).toContain('Installed surfaces')
+    // the old reserve text is gone; the card offers "Install from addon" (count from the host when known)
+    expect(w.get('[data-test="open-addons"]').text()).toBe('Install from addon')
+    expect(w.text()).not.toContain('Candidates from the addon reserve')
+    tasks.detail = { ...d, addonCandidates: 3 }
+    await nextTick()
+    expect(w.get('[data-test="open-addons"]').text()).toBe('Install from addon (3)')
+    tasks.detail = d
+    await nextTick()
+    const cards = w.findAll('.surface')
+    expect(cards.map((c) => c.get('.name').text())).toEqual(['planks', 'woodfloor007a_02.png', 'hd_ab_rezerva_lepsi', 'old_wood', 'woodfloor007a_01.png'])
+    expect(cards.map((c) => c.find('[data-test="installed-state"]').text())).toEqual(['Deployed', 'Archive', 'Archive', 'Archive', 'Not deployed'])
+    expect(cards[0]!.get('[data-test="installed-kind"]').text()).toBe('Poly Haven')
+    expect(cards[2]!.get('[data-test="installed-kind"]').text()).toBe('Addon')
+    // images keep install / process only and the delete cross; Poly Haven and addons have no cross
+    expect(cards[1]!.find('[data-test="install"]').exists()).toBe(true)
+    expect(cards[0]!.find('[data-test="remove-image"]').exists()).toBe(false)
+    expect(cards[0]!.find('[data-test="reinstall"]').exists()).toBe(false)
+    expect(cards[0]!.find('[data-test="installed-ph-open"]').exists()).toBe(true)
+    expect(cards[2]!.find('[data-test="reinstall"]').exists()).toBe(true)
+    expect(cards[3]!.find('[data-test="reinstall"]').exists()).toBe(true)
+    expect(w.find('[data-test="hl2-original"]').exists()).toBe(false)
+
+    await tasks.reinstall(d.installed![3]!)
+    await tasks.reinstall(d.installed![2]!)
+    await flushPromises()
+    expect(sent.find((r) => r.method === 'polyhaven.apply')).toMatchObject({
+      params: { folder: d.folder, material: d.summary.material, asset: 'old_wood', rotate: false, env: 'venku' },
+    })
+    expect(sent.find((r) => r.method === 'polyhaven.apply')!.params).not.toHaveProperty('tint')
+    expect(sent.find((r) => r.method === 'installed.reinstallAddon')).toMatchObject({
+      params: { folder: d.folder, material: d.summary.material, addon: 'hd_ab_rezerva_lepsi' },
+    })
   })
 
   it('2:1 layer: note first in the prompt, the pasted source has only the region editor, crops install as before', async () => {

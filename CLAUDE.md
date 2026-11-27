@@ -53,7 +53,8 @@ univerzální vrstva `IAgentProvider`, ADR-17) jen pro úsudek nad obrázkem/tex
 10. **Nic neinstalovat přímo do herního `custom`.** Zdroj je `C:\addonlab\custom_src`, hra čte jen
     `custom\zz_volne` + `addonlab_vpk\pak_dir.vpk` (sestaví VpkBuild). Ve hře max. ~120 složek v `custom`, jinak padá.
 11. **Vzorek povrchu → nejdřív addony**: hledat povrch v rezervě addonů (`out\rezerva\`); teprve když není nebo nevyhovuje,
-    generovat (ChatGPT) / AI upscale. V aplikaci = kandidáti z rezervy vždy zobrazit u vrstvy.
+    generovat (ChatGPT) / AI upscale. V aplikaci = počet kandidátů z addonů workshopu + rezervy vždy vidět u vrstvy
+    (tlačítko **Instalovat z addonu (N)** v kartě Instalované povrchy, od 26. 11.).
 12. **Po každé dávce test ve hře** (uživatel, `setpos` z úkolu) a vždy vycházet ze souboru, který hra opravdu načte
     (vítěz ve FS – addon může mít vlastní VMT/mapu), ne z originálu.
 13. Výsledek ověřit, ne odhadnout (kontroly, „lisi se 0“, log hry). Zálohu `C:\addonlab\backup\` a

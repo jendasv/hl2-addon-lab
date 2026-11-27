@@ -80,10 +80,12 @@ public sealed class TaskMakerTests : IDisposable
     /// <summary>
     /// 25 Nov, d1_trainstation_01 ceiling: plaster/plasterceiling008s is our rename (bsp_rename) of a map that comes from
     /// an addon (zz_merged, recompiled, other geometry than HL2) → the ray goes into that map, not into the HL2 one.
+    /// 26 Nov: the rename was dropped (user keeps the HD 008a from addon 3621323671) → the ray hits 008a directly; the test
+    /// still guards the ceiling ray (BSP side) and that a stale 008s crosshair ends in the 008a task.
     /// </summary>
     [Fact]
     [Trait("Category", "Slow")]
-    public void Renamed_material_in_an_addon_map_resolves_from_the_addon_map()
+    public void Ceiling_of_the_addon_map_is_hit_by_the_ray()
     {
         var layout = GameLayout.Default;
         if (!File.Exists(Path.Combine(layout.SourceTree, "zz_merged", "maps", "d1_trainstation_01.bsp")))
@@ -104,7 +106,6 @@ public sealed class TaskMakerTests : IDisposable
             [-3403.335693, -276.828430, 32.031250], false, [-58.238541, -20.553347, -0.006842], null));
 
         Path.GetFileName(folder).Should().Be("plaster_plasterceiling008a");
-        events.OfType<RenamedMaterialResolved>().Should().ContainSingle();
         events.OfType<LayerWithoutHl2Texture>().Should().BeEmpty();
     }
 

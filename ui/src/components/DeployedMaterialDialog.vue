@@ -13,6 +13,7 @@ import { useTasksStore, type OperationResult } from '../stores/tasks'
 import { GLOSS_MAX } from './polyHaven'
 import { changedMaps, defaultSelection, estimate, maskCover, minutes, referenceTint, reflectOf, stateType, type ReflectSource, type ReliefInfo } from './relief'
 import StepProgress from './StepProgress.vue'
+import { useFlashStore } from '../stores/flash'
 
 const open = defineModel<boolean>('show', { required: true })
 /** Material from the „Poly Haven materials“ list; without it the selected layer. */
@@ -27,7 +28,8 @@ const host = useHostStore()
 const info = ref<ReliefInfo | null>(null)
 const loading = ref(false)
 const applying = ref(false)
-const result = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
 const gloss = ref(0)
 const reflect = ref<ReflectSource>('venku')
 const range = ref<[number, number]>([0, 0.45])
@@ -77,7 +79,7 @@ async function load(): Promise<void> {
     rangeTouched.value = false
     selected.value = defaultSelection(i)
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     loading.value = false
   }
@@ -85,7 +87,6 @@ async function load(): Promise<void> {
 
 watch(open, (v) => {
   if (!v) return
-  result.value = null
   info.value = null
   void load()
 })
@@ -104,7 +105,7 @@ async function cancel(): Promise<void> {
     const r = await call<{ state: string }>('relief.cancel')
     cancelState.value = r.state
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   }
 }
 
@@ -131,7 +132,6 @@ async function apply(): Promise<void> {
   if (!tg || !i) return
   applying.value = true
   cancelState.value = null
-  result.value = null
   try {
     const r = await call<OperationResult>('relief.apply', {
       ...tg,
@@ -144,11 +144,11 @@ async function apply(): Promise<void> {
       ...(rangeTouched.value ? { glossLow: range.value[0], glossHigh: range.value[1] } : {}),
     })
     cancelState.value = null
-    result.value = { ok: r.status === 'Deployed', text: `${t(`install.status.${r.status}`, r.status)}: ${r.summary}` }
+    flash.status(r.status, `${t(`install.status.${r.status}`, r.status)}: ${r.summary}`)
     emit('applied')
     await Promise.all([i.hasTask ? tasks.load() : null, i.hasTask ? tasks.loadDetail() : null, load()])
   } catch (e) {
-    result.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     applying.value = false
   }
@@ -490,14 +490,6 @@ async function apply(): Promise<void> {
           </n-text>
         </n-space>
         <step-progress :active="applying" />
-        <n-alert
-          v-if="result"
-          :type="result.ok ? 'success' : 'error'"
-          closable
-          @close="result = null"
-        >
-          {{ result.text }}
-        </n-alert>
       </div>
     </n-spin>
   </n-modal>

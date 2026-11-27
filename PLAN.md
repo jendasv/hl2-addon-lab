@@ -358,6 +358,54 @@ Každá fáze má DoD (Definition of Done). Stav se zapisuje sem, nejnovější 
 | **F8 – cutover** | `app\legacy\povrch.py` a `hlidac_povrchu.cmd` do `removed\`; F7 bind ukazuje na aplikaci; sdílené nástroje (own_surface, tile_prep, pbrtool) zůstávají pro ostatní workflow; self-contained publish | celý tok povrchu jen přes aplikaci; 1 týden provozu bez regrese |
 
 ### Stav
+- **26. 11. 2026 – globální flash zpráva místo rámečků u akcí (přání uživatele)**: výsledek akce (hotovo / selhalo /
+  pozor) se ukáže v jednom boxu pod horní lištou, nad všemi vrstvami včetně dialogů (`ui\src\components\FlashMessage.vue`,
+  store `ui\src\stores\flash.ts`): max. 30 % šířky okna, jeden řádek s „…“ (celý text v tooltipu), barvy success /
+  warning / error, vjede shora, 3 s, odjede nahoru (klik zavře dřív). Stav hostitele → barva: `Deployed/Processed/Applied`
+  zelená, `WaitingForGame/GameRunning/Locked/Cancelled` oranžová, jinak červená. Každá zpráva jde i do Událostí (kód
+  `UiResult`, obarvená podle úrovně). Při zobrazení zazní krátké cinknutí (`ui\src\host\sound.ts`, Web Audio, bez
+  souboru; success dva stoupající tóny, warning dva stejné, error dva klesající, hlasitost `CHIME_VOLUME` 0,18). Převedeno: detail vrstvy, Instalovat z addonu, Poly Haven, Nasazený materiál, lišta
+  čekajících nasazení, editor oblasti, upřesnění promptu, nastavení. Na místě zůstala stavová upozornění („Hra běží“,
+  konflikty, chyba načtení nastavení/materiálů). Ověřeno: `build.cmd fast` OK (UI 76 testů, nový `flash.spec`).
+  **Čeká na vyzkoušení uživatelem v GUI.**
+- **26. 11. 2026 – „Instalovat z addonu“ místo sekce Kandidáti z rezervy (přání uživatele)**: sbalovací text REZERVA
+  z detailu pryč (blok v prompt.txt zůstává). V kartě Instalované povrchy tlačítko **Instalovat z addonu (N)** →
+  podokno `ui\src\components\AddonCandidatesDialog.vue` s dlaždicemi: náhled, addon (název + id), rozměr, shoda s HL2,
+  verdikt (z rezervy přednostně), neúplný, **Instalovat** / štítek **Nasazeno**, **Porovnat** (stávající 2k dialog
+  `CompareDialog.vue`: kandidát vs. **Teď nasazeno (ve hře)** – vždy v nabídce, skutečně načítaná textura dekódovaná
+  hostitelem na 2048 px `nasazeno_<stem>_2k.png` (`AddonCandidates.CurrentPreview`) – a originál HL2).
+  - Rozhodnutí uživatele: zdroj = **všechny addony workshopu + rezerva**; instalace do **`custom_src\hd_ws_<id>`**
+    (vlastní složka na addon); na dlaždici **rozlišení + shoda s HL2**.
+  - Core: `Reserve\WorkshopIndex.cs` (index workshopu v paměti, ~2 MB VPK adresářů), `Reserve\AddonCandidates.cs`
+    (hodnocení jako `rezerva.py`, úplnost, náhledy `kand_<id>_<stem>.png`), `SurfaceSwitch.InstallFromWorkshopAsync`
+    (konec sdílí s `ReinstallAddonAsync`). RPC `addons.candidates / preview2k / install`, CLI `al addons`. Spec
+    `docs\spec\reserve.md` §3.
+  - Ověřeno: `build.cmd fast` OK (862 testů, 0 selhání; nové `AddonCandidatesTests` 4, vitest `addonCandidates.spec`
+    4); `al addons candidates` na skutečných úkolech (např. `brick/brickwall031a`: 3 kandidáti, 3621323671 správně
+    „nasazeno“ v `hd_ab_rezerva_lepsi` podle shodné textury, ~1,6 s). **Instalace na skutečných datech zatím
+    nevyzkoušena – čeká na uživatele v GUI (se zavřenou hrou), pak test ve hře.**
+- **26. 11. 2026 – Porovnání ve 2k (přání uživatele)**: v kartě Porovnání tlačítko **Zvětšit (2k)** → podokno
+  `ui\src\components\CompareDialog.vue` se stejnými režimy (posuvník – čáru jde tahat i myší po obrázku, vedle sebe,
+  dlaždice 3×3) na ploše 2048 px (scroll) nebo „Přizpůsobit oknu“; volba zvětšení Vyhlazené / Pixely. Výběr a režim
+  sdílí s kartou. Jen UI, náhledy se nezvětšují v datech (hl2_ 512, hra_/novy_ 1024 px). Ověřeno: `build.cmd fast` OK
+  (UI 68 testů). **Čeká na vyzkoušení uživatelem v GUI.**
+- **26. 11. 2026 – karta „Instalované povrchy“ v detailu vrstvy (přání uživatele)**: dřívější „Vygenerované obrázky“.
+  Dlaždice (stejné jako dosud) pro zkopírované obrázky, Poly Haven a addony se stavem **Nasazeno / Archiv / Nenasazeno**
+  a tlačítkem **Znovu instalovat** u archivu. Pořadí: Nasazeno, Archiv (nejnovější první), Nenasazeno.
+  - Evidence v úkolu: klíč `nasazeni` (`Core\Tasks\DeployHistory.cs`). U starších úkolů se odvodí z `obrazek`, stavu,
+    `polyhaven` a `polyhaven_predchozi`, migrace není potřeba.
+  - Co je ve hře, se čte ze souborů v `custom_src` (`SurfaceSources.Current`), ne z klíčů úkolu.
+  - Přepínání (`Core\Install\SurfaceSwitch.cs`):
+    - Obrázek: před nasazením obrázku se stáhne vyhrávající Poly Haven / VMT addonu.
+    - Poly Haven: `polyhaven.apply` s uloženými parametry.
+    - Addon (`installed.reinstallAddon`, `al installed reinstall <mat> --addon <složka>`): soubory addonu zpět ze záloh,
+      naše soubory přes Preserve do `removed\`, pipeline se `scale_fix_update`, kontrola vítěze.
+    - Soubory addonu, které přepnutí přesune, se zapíší do evidence, takže addon jde vrátit.
+  - Addon se do evidence zapíše až ve chvíli, kdy ho přepnutí odsouvá. Při pouhém zobrazení detailu se nic nezapisuje.
+  - `al installed list <mat>`. Ověřeno: `build.cmd fast` OK (UI 67, .NET 807 + 51 přeskočeno). Výpis nad skutečnými
+    daty: woodfloor007a = Poly Haven nasazeno, `_02` archiv; concretefloor027a a plasterwall029e = `hd_ab_rezerva_lepsi`
+    nasazeno (ručně 23. 11.), Poly Haven / obrázek archiv.
+  - **Čeká na test uživatele v GUI**: Znovu instalovat naostro (addon i Poly Haven) a pak test ve hře. Z testů se nic nenasazovalo.
 - **20. 11. 2026 – okno „Nasazený materiál“ přestavěno + seznam „Materiály Poly Haven“ (dohoda s uživatelem: dřív
   jsem lesk nastavoval mimo aplikaci)**: vzor = podlahy woodfloor005a/008a v d2_coast_07 (síla odrazu ~0,03, pevná
   odrazová mapa). Okno má tři bloky: **Odrazy** (jedna volba Pevná uvnitř / Pevná venku / Z mapy – poslední jen když

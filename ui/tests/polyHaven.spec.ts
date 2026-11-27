@@ -8,6 +8,7 @@ import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
 import { MSG_RPC_RESULT, setTestHook } from '../src/host/rpc'
 import { useTasksStore } from '../src/stores/tasks'
+import { useFlashStore } from '../src/stores/flash'
 
 afterEach(() => {
   setTestHook(null)
@@ -62,7 +63,8 @@ describe('poly haven dialog', () => {
     expect(sent.find((r) => r.method === 'polyhaven.apply')).toMatchObject({
       params: { material: 'wood/woodfloor007a', asset: 'old_planks_02', rotate: true, env: 'uvnitr' },
     })
-    expect(document.body.textContent).toContain('lisi se 0')
+    // results go to the global flash message
+    expect(useFlashStore().current?.text).toContain('lisi se 0')
     w.unmount()
   })
 

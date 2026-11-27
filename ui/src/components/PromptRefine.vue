@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NSpace, NText } from 'naive-ui'
+import { NButton, NSpace, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useTasksStore } from '../stores/tasks'
+import { useFlashStore } from '../stores/flash'
 
 /** Mirrors `AddonLab.Host.Ui.PromptProposal`. */
 interface PromptProposal {
@@ -18,7 +19,8 @@ const tasks = useTasksStore()
 const proposal = ref<PromptProposal | null>(null)
 const refining = ref(false)
 const applying = ref(false)
-const message = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
 
 function params(): Record<string, unknown> | null {
   const s = tasks.selected
@@ -33,7 +35,6 @@ async function loadProposal(reset = true): Promise<void> {
   const p = params()
   if (reset) {
     proposal.value = null
-    message.value = null
   }
   if (!p) return
   try {
@@ -47,11 +48,10 @@ async function refine(): Promise<void> {
   const p = params()
   if (!p) return
   refining.value = true
-  message.value = null
   try {
     proposal.value = await call<PromptProposal | null>('prompt.refine', p)
   } catch (e) {
-    message.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     refining.value = false
   }
@@ -63,11 +63,10 @@ async function apply(): Promise<void> {
   applying.value = true
   try {
     const r = await call<{ outcome: string }>('prompt.apply', p)
-    const ok = r.outcome === 'Applied' || r.outcome === 'AlreadyApplied'
-    message.value = { ok, text: t(`refine.outcome.${r.outcome}`) }
+    flash.status(r.outcome, t(`refine.outcome.${r.outcome}`))
     await Promise.all([tasks.loadDetail(), loadProposal(false)])
   } catch (e) {
-    message.value = { ok: false, text: errorText(e) }
+    flash.error(errorText(e))
   } finally {
     applying.value = false
   }
@@ -124,14 +123,6 @@ watch(() => `${tasks.selected?.folder}|${tasks.selected?.material}`, () => loadP
         {{ t('refine.apply') }}
       </n-button>
     </template>
-    <n-alert
-      v-if="message"
-      :type="message.ok ? 'success' : 'error'"
-      closable
-      @close="message = null"
-    >
-      {{ message.text }}
-    </n-alert>
   </n-space>
 </template>
 

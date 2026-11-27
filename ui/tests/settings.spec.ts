@@ -5,6 +5,7 @@ import SettingsPage from '../src/components/SettingsPage.vue'
 import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
 import { MSG_RPC_RESULT, setTestHook } from '../src/host/rpc'
+import { useFlashStore } from '../src/stores/flash'
 
 const info = {
   settings: {
@@ -45,6 +46,7 @@ describe('settings page', () => {
     expect((save.params!.settings as typeof info.settings).ai.agent.model).toBe('sonnet')
     expect(save.params!.secrets).toEqual({ openai: 'sk-1' })
     expect((w.get('[data-test="openai-key"] input').element as HTMLInputElement).value).toBe('')
-    expect(w.text()).toContain('Saved. Restart the app to apply.')
+    // results go to the global flash message
+    expect(useFlashStore().current?.text).toContain('Saved. Restart the app to apply.')
   })
 })

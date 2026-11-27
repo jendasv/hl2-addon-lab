@@ -14,6 +14,8 @@ export interface HostEvent {
   time: string
   /** Parameters of the event record (camelCase), e.g. `{ material, image, source }`. */
   data?: Record<string, unknown> | null
+  /** Result shown by the UI's flash message (`stores/flash.ts`): only in the event log, not sent to listeners. */
+  level?: 'success' | 'warning' | 'error'
 }
 
 export type EventHandler = (event: HostEvent) => void

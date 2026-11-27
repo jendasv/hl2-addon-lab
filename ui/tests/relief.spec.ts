@@ -9,6 +9,7 @@ import { createAppI18n } from '../src/i18n'
 import { dispatch } from '../src/host/bridge'
 import { MSG_RPC_RESULT, setTestHook } from '../src/host/rpc'
 import { useTasksStore } from '../src/stores/tasks'
+import { useFlashStore } from '../src/stores/flash'
 
 afterEach(() => {
   setTestHook(null)
@@ -109,7 +110,8 @@ describe('deployed material dialog', () => {
     expect([...(apply.params!.maps as string[])].sort()).toEqual(['d1_town_01', 'd2_coast_07'])
     expect(apply.params).not.toHaveProperty('glossLow')
     expect(apply.params).not.toHaveProperty('envLocal')
-    expect(document.body.textContent).toContain('lisi se 0')
+    // results go to the global flash message
+    expect(useFlashStore().current?.text).toContain('lisi se 0')
     w.unmount()
   })
 
@@ -198,7 +200,8 @@ describe('deployed material dialog', () => {
     finishApply!()
     await flushPromises()
     expect(document.querySelector('[data-test="dm-cancel"]')).toBeNull()
-    expect(document.body.textContent).toContain('vraceno do stavu pred Pouzit')
+    // results go to the global flash message
+    expect(useFlashStore().current?.text).toContain('vraceno do stavu pred Pouzit')
     w.unmount()
   })
 })

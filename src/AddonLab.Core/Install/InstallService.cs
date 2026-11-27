@@ -50,7 +50,8 @@ public sealed partial class InstallService(
     Func<string?, OwnSurface> ownSurface,
     PreservingWriter writer,
     IEventBus events,
-    TimeProvider time)
+    TimeProvider time,
+    SurfaceSwitch? surfaceSwitch = null)
 {
     public const string Holder = "app";
 
@@ -213,6 +214,7 @@ public sealed partial class InstallService(
             return new InstallOutcome(InstallStatus.WaitingForGame, color ?? mat, preview);
         }
 
+        surfaceSwitch?.ClearForImage(taskPath); // Poly Haven / an addon VMT would win over our texture
         var d = await deploy.RunLockedAsync(handle, [mat], (bool?)u.Root[FullScaleKey] == true, cancellationToken).ConfigureAwait(false);
         MarkDeployed([taskPath], d);
         return new InstallOutcome(d.Ok ? InstallStatus.Deployed : d.Status == DeployStatus.GameRunning ? InstallStatus.WaitingForGame : InstallStatus.DeployFailed,
@@ -229,8 +231,26 @@ public sealed partial class InstallService(
         var pending = Pending();
         var tasks = pending.Select(TaskFile.Load).ToList();
         var full = tasks.Any(t => (bool?)t.Root[FullScaleKey] == true);
-        var d = await deploy.DeployAsync(Holder, tasks.Select(t => t.Material!).Distinct(StringComparer.Ordinal).ToList(), full, cancellationToken)
-            .ConfigureAwait(false);
+        var materials = tasks.Select(t => t.Material!).Distinct(StringComparer.Ordinal).ToList();
+        if (deploy.Game.IsRunning())
+        {
+            events.Publish(new WaitingForGameExit(materials));
+            return new DeployOutcome(DeployStatus.GameRunning, "hra bezi", []);
+        }
+
+        // like DeployService.DeployAsync, but under the lock our textures are made to win first
+        using var handle = deploy.TryLock(Holder, materials.Count == 1 ? materials[0] : null, out var by);
+        if (handle is null)
+        {
+            return new DeployOutcome(DeployStatus.Locked, by!.Message, [], by);
+        }
+
+        foreach (var p in pending)
+        {
+            surfaceSwitch?.ClearForImage(p);
+        }
+
+        var d = await deploy.RunLockedAsync(handle, materials, full, cancellationToken).ConfigureAwait(false);
         MarkDeployed(pending, d);
         return d;
     }
@@ -246,6 +266,11 @@ public sealed partial class InstallService(
         foreach (var p in taskPaths)
         {
             var u = TaskFile.Load(p);
+            if (d.Ok && u.Image is { } image)
+            {
+                DeployHistory.Append(u, InstalledKind.Image, image, time.GetLocalNow().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+            }
+
             u.StateText = d.Ok ? $"NASAZENO {stamp} ({d.Summary})" : $"CHYBA nasazeni ({d.Summary})";
             u.Save(p, writer);
             UpdatePrompt(p, u, d.Ok ? $"nasazeno {stamp}" : "chyba nasazení – viz stav úkolu");

@@ -39,12 +39,10 @@
     "noPrompt": "The layer has no prompt yet.",
     "saveAs": "Save the image as:",
     "options": "Recipe options: {list}",
-    "images": "Generated images",
     "noImages": "No image yet. Generate one from the prompt and save it as {name}.",
     "install": "Install",
     "processOnly": "Process only",
     "gameRunning": "The game is running – the deploy will wait until it closes.",
-    "reserve": "Candidates from the addon reserve",
     "layerText": "Whole layer block of prompt.txt",
     "log": "Processing log",
     "image": {
@@ -64,7 +62,56 @@
     "removeYes": "Delete",
     "removeNo": "Cancel",
     "removed": "{name} moved to {backup}",
-    "removeIcon": "✕"
+    "removeIcon": "✕",
+    "installed": "Installed surfaces",
+    "installedHint": "Images, Poly Haven and addons that were installed for this layer. Deployed = in the game now, archive = deployed before (install it again to go back), not deployed = an image that never went into the game.",
+    "hl2Original": "The game shows the HL2 original now (no image, Poly Haven or addon of this layer wins).",
+    "kind": {
+      "image": "Image",
+      "polyhaven": "Poly Haven",
+      "addon": "Addon"
+    },
+    "istate": {
+      "deployed": "Deployed",
+      "archive": "Archive",
+      "notDeployed": "Not deployed"
+    },
+    "reinstall": "Install again",
+    "reinstalling": "installing…",
+    "reinstallConfirm": "Install {name} again? What is in the game now goes to the archive (its files to removed\\), then the deploy runs.",
+    "reinstallYes": "Install",
+    "addonDeployed": "In the game from the addon (installed by hand)",
+    "addonMissing": "The addon files are gone (no backup known) – it cannot be installed again.",
+    "phOpen": "Poly Haven…"
+  },
+  "addons": {
+    "open": "Install from addon ({n})",
+    "openNone": "Install from addon",
+    "title": "Install from addon – {material}",
+    "hint": "Workshop addons (…\\workshop\\content\\220) and the addon reserve that have this material. Match = how much the texture resembles the HL2 original (1 = same content). Install copies its files into custom_src\\hd_ws_(addon id) and deploys. Compare shows it at 2048 px next to the original or the deployed look.",
+    "loading": "Searching the addons and rating their textures…",
+    "none": "No workshop addon has this material.",
+    "size": "{w} × {h}",
+    "sizeHint": "Texture size; HL2 {hl2} px, in the game now {cur} px",
+    "corr": "match {v}",
+    "reserve": "reserve",
+    "reserveHint": "Rated in the addon reserve (tools\\rezerva.py)",
+    "vmtOnly": "VMT only",
+    "incomplete": "incomplete",
+    "incompleteHint": "Missing textures (neither in the addon nor in the game): {list}",
+    "deployed": "Deployed",
+    "install": "Install",
+    "installing": "installing…",
+    "installConfirm": "Install addon {id} into custom_src\\hd_ws_{id}? What the game shows now goes to the archive (files to removed\\), then it deploys.",
+    "installYes": "Install",
+    "compare": "Compare",
+    "compareTitle": "Compare – addon {id} – 2048 px",
+    "folder": "In custom_src: {folder}",
+    "source": {
+      "candidate": "Addon {id}",
+      "hl2": "HL2 original",
+      "deployed": "Deployed now (in the game)"
+    }
   },
   "install": {
     "status": {
@@ -164,7 +211,15 @@
     "tile": "Tile 3×3",
     "none": "No images to compare yet.",
     "version": "Version {name}",
-    "hint": "To go back to an older version, press Install on it – it is processed and deployed again."
+    "hint": "To go back to an older version, press Install on it – it is processed and deployed again.",
+    "open2k": "Enlarge (2k)",
+    "dialogTitle": "Comparison – 2048 px",
+    "size": "Size:",
+    "size2k": "2048 px",
+    "sizeFit": "Fit to window",
+    "smoothing": "Scaling:",
+    "smooth": "Smooth",
+    "pixelated": "Pixels"
   },
   "refine": {
     "button": "Refine with Claude",

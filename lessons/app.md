@@ -170,3 +170,23 @@ Zkušenosti se Source enginem a povrchy patří do `C:\addonlab\lessons\` (hlavn
   na nádraží: „bez HL2 textury“, úkol nevznikl). `BspMap(raw, oracle)` otáčí jen pro paritu.
 - **Původní mapa k naší kopii = hra bez `0_fixes` (25. 11.)**: `bsp_rename.py` kopíruje vítěze bez `0_fixes`, u nádraží
   překompilovanou mapu addonu (`zz_merged`, jiná geometrie než HL2). `TaskMaker.BaseBsp` bere tutéž, HL2 jen záložně.
+- **`<id>` v textu i18n = „HTML zpráva“ (26. 11.) [ověřeno lintem]**: `@intlify/vue-i18n/no-html-messages` bere
+  `hd_ws_<id>` jako HTML a s `--max-warnings 0` build spadne → v překladech psát `hd_ws_(id addonu)`.
+- **Starší instalace z rezervy nemají id addonu v názvu složky (26. 11.) [ověřeno na `hd_ab_rezerva_lepsi`]**:
+  `install_rezerva.py` dával addony do společné `hd_ab_rezerva_lepsi` (README říká jen poslední id) → „nasazeno“ u
+  kandidáta poznat i podle shodné základní textury (bajt po bajtu), ne jen podle názvu složky `…_<id>`.
+- **Workshop HL2: VPK adresáře jsou malé (26. 11.) [ověřeno: 225 × `workshop_dir.vpk` = 2,2 MB]**: index celého workshopu
+  stačí v paměti, žádná cache na disku; 12 složek bez VPK je prázdných (jen `.txt` / sound cache).
+- **Výjimky `no-unused-keys` v `eslint.config` jsou regex v JS řetězci (26. 11.) [ověřeno lintem]**: `'/^detail\.image\./'`
+  v jednoduchých uvozovkách = `/^detail.image./` (JS `\.` → `.`), takže pokryje i `detail.images` a nepoužitý klíč lint
+  nenahlásí. Dynamické klíče (`t(`detail.kind.${k}`)`) do výjimek přidat hned, jinak `build.cmd` spadne; nepoužité klíče
+  hledat i ručně.
+- **Co je ve hře: nestačí vítěz VMT (26. 11.) [ověřeno testy `InstalledSurfacesTests` + skutečná data]**: vítěz VMT
+  (bez `0_fixes`) → jeho `$basetexture` → vítěz VTF. Náš obrázek je jen VTF v `hd_aa_vlastni_povrchy` (VMT jen někdy),
+  takže addon s VMT, který jmenuje texturu HL2, ho ukáže, ale VMT z `pbr_surfaces` nebo addonu s vlastní texturou
+  ho přebije. Kopie z `0_tex` (fáze 4) patří složce, ze které byla zkopírována. Skutečná data 26. 11.: u
+  `concretefloor027a` a `plasterwall029e` vyhrává ručně nasazený `hd_ab_rezerva_lepsi` (23. 11.), ačkoli úkol měl
+  klíč `polyhaven` → stav ve hře číst ze souborů, ne z klíčů úkolu.
+- **„Nasadit“ u obrázku po Poly Haven dřív nemuselo vyhrát (26. 11.) [odhad z kódu]**: po Použít Poly Haven zůstal VMT
+  v `pbr_surfaces`; OwnSurface píše vlastní VMT jen u některých receptů, jinak vyhrál dál Poly Haven. Teď to řeší
+  `SurfaceSwitch.ClearForImage` před nasazením (stáhne Poly Haven i s řádkem receptu).

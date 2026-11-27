@@ -54,7 +54,21 @@ public static class HostServices
                 new InstallPaths(Path.Combine(settings.Paths.AddonlabRoot, "surfaces"), settings.Paths.CustomSrc, watch.Paths.StateFile, settings.Paths.Tasks),
                 sp.GetRequiredService<DeployService>(),
                 upscaler => game.CreateOwnSurface(preserve, time, ai.CreateUpscaler(settings.Language, upscaler)),
-                new PreservingWriter(preserve), sp.GetRequiredService<IEventBus>(), time);
+                new PreservingWriter(preserve), sp.GetRequiredService<IEventBus>(), time, sp.GetRequiredService<SurfaceSwitch>());
+        });
+        services.AddSingleton(sp =>
+        {
+            var ph = sp.GetRequiredService<PolyHavenInstall>();
+            return new SurfaceSwitch(ph.Sources, ph, sp.GetRequiredService<DeployService>(), sp.GetRequiredService<Preserve>(),
+                sp.GetRequiredService<IEventBus>(), sp.GetRequiredService<TimeProvider>());
+        });
+        // dialog "Install from addon": workshop addons with the layer's material (index and ratings kept in memory)
+        services.AddSingleton(sp =>
+        {
+            var paths = sp.GetRequiredService<SettingsStore>().Load().Paths;
+            var game = sp.GetRequiredService<GameContext>();
+            return new AddonLab.Core.Reserve.AddonCandidates(new AddonLab.Core.Reserve.WorkshopIndex(paths.Workshop), game.Reserve,
+                sp.GetRequiredService<PolyHavenInstall>().Sources, () => game.Base, new PreservingWriter(sp.GetRequiredService<Preserve>()));
         });
         services.AddSingleton(sp => new WatchContext(sp.GetRequiredService<GameContext>(), sp.GetRequiredService<Preserve>(),
             sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<IEventBus>()));

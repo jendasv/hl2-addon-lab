@@ -709,4 +709,76 @@
   <data name="cli.relief.reflectFixed" xml:space="preserve">
     <value>pevná</value>
   </data>
+  <data name="event.AddonReinstalled" xml:space="preserve">
+    <value>{0}: addon {1} znovu nainstalován</value>
+  </data>
+  <data name="cli.installed.description" xml:space="preserve">
+    <value>Instalované povrchy vrstvy (obrázky, Poly Haven, addony) a jejich nová instalace</value>
+  </data>
+  <data name="cli.installed.list.description" xml:space="preserve">
+    <value>Vypsat instalované povrchy vrstvy se stavem</value>
+  </data>
+  <data name="cli.installed.reinstall.description" xml:space="preserve">
+    <value>Znovu nainstalovat verzi vrstvy z addonu (soubory zpět z removed\, nasadit)</value>
+  </data>
+  <data name="cli.installed.addon" xml:space="preserve">
+    <value>Složka addonu v custom_src (jak ji ukazuje výpis)</value>
+  </data>
+  <data name="cli.installed.row" xml:space="preserve">
+    <value>{0,-10} {1,-12} {2,-36} {3}</value>
+  </data>
+  <data name="cli.installed.none" xml:space="preserve">
+    <value>U {0} není nic instalováno a nejsou obrázky.</value>
+  </data>
+  <data name="cli.installed.kind.image" xml:space="preserve">
+    <value>obrázek</value>
+  </data>
+  <data name="cli.installed.kind.polyhaven" xml:space="preserve">
+    <value>Poly Haven</value>
+  </data>
+  <data name="cli.installed.kind.addon" xml:space="preserve">
+    <value>addon</value>
+  </data>
+  <data name="cli.installed.state.deployed" xml:space="preserve">
+    <value>nasazeno</value>
+  </data>
+  <data name="cli.installed.state.archive" xml:space="preserve">
+    <value>archiv</value>
+  </data>
+  <data name="cli.installed.state.notDeployed" xml:space="preserve">
+    <value>nenasazeno</value>
+  </data>
+  <data name="event.AddonInstalled" xml:space="preserve">
+    <value>{0}: addon workshopu {2} nainstalován do {1}</value>
+  </data>
+  <data name="reserve.verdict.notInHl2" xml:space="preserve">
+    <value>není v HL2</value>
+  </data>
+  <data name="reserve.verdict.error" xml:space="preserve">
+    <value>chyba dekódování</value>
+  </data>
+  <data name="cli.addons.description" xml:space="preserve">
+    <value>Kandidáti vrstvy z addonů workshopu a jejich instalace</value>
+  </data>
+  <data name="cli.addons.candidates.description" xml:space="preserve">
+    <value>Vypsat kandidáty (rozměr, shoda s HL2, úplnost)</value>
+  </data>
+  <data name="cli.addons.install.description" xml:space="preserve">
+    <value>Nainstalovat kandidáta do custom_src\hd_ws_&lt;id&gt; a nasadit</value>
+  </data>
+  <data name="cli.addons.id" xml:space="preserve">
+    <value>Id addonu ve workshopu (jak ho ukazuje výpis)</value>
+  </data>
+  <data name="cli.addons.row" xml:space="preserve">
+    <value>{0,-12} {1,-28} {2,11} {3,6} {4,-18} {5}</value>
+  </data>
+  <data name="cli.addons.none" xml:space="preserve">
+    <value>Žádný addon workshopu nemá {0}.</value>
+  </data>
+  <data name="cli.addons.deployed" xml:space="preserve">
+    <value>nasazeno</value>
+  </data>
+  <data name="cli.addons.incomplete" xml:space="preserve">
+    <value>neúplný: {0}</value>
+  </data>
 </root>

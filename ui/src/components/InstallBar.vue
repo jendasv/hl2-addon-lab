@@ -1,28 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAlert, NButton, NSpace, NText } from 'naive-ui'
+import { NButton, NSpace, NText } from 'naive-ui'
 import { RpcError, call } from '../host/rpc'
 import { useHostStore } from '../stores/host'
 import { useTasksStore, type OperationResult } from '../stores/tasks'
+import { useFlashStore } from '../stores/flash'
 
 const { t } = useI18n()
 const host = useHostStore()
 const tasks = useTasksStore()
 const deploying = ref(false)
-const result = ref<{ ok: boolean; text: string } | null>(null)
+/** Results of actions go to the global flash message (and the event log). */
+const flash = useFlashStore()
 
 const o = computed(() => host.overview)
 const blocked = computed(() => deploying.value || !!tasks.running || !!host.status?.busy)
 
 async function deployPending(): Promise<void> {
   deploying.value = true
-  result.value = null
   try {
     const r = await call<OperationResult>('deploy.pending')
-    result.value = { ok: r.status === 'Deployed', text: `${t(`deploy.status.${r.status}`)}: ${r.summary}` }
+    flash.status(r.status, `${t(`deploy.status.${r.status}`)}: ${r.summary}`)
   } catch (e) {
-    result.value = { ok: false, text: e instanceof RpcError ? `${t(`rpc.error.${e.code}`)} ${e.message}` : String(e) }
+    flash.error(e instanceof RpcError ? `${t(`rpc.error.${e.code}`)} ${e.message}` : String(e))
   } finally {
     deploying.value = false
     await Promise.all([host.refreshOverview(), tasks.load(), tasks.loadDetail()])
@@ -32,7 +33,7 @@ async function deployPending(): Promise<void> {
 
 <template>
   <n-space
-    v-if="o.ready.length || o.pending.length || result"
+    v-if="o.ready.length || o.pending.length"
     vertical
     :size="6"
     class="install-bar"
@@ -75,14 +76,6 @@ async function deployPending(): Promise<void> {
         {{ t('installBar.deployPending') }}
       </n-button>
     </n-space>
-    <n-alert
-      v-if="result"
-      :type="result.ok ? 'success' : 'error'"
-      closable
-      @close="result = null"
-    >
-      {{ result.text }}
-    </n-alert>
   </n-space>
 </template>
 
